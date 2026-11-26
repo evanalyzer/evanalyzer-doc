@@ -54,21 +54,21 @@ See [Citation](/citation/) - it has the reference for this application, for the 
 <details>
 <summary>Which download do I need?</summary>
 
-Pick your operating system, then your processor - **x86-64** (Intel or AMD, most PCs) or **ARM64** (e.g. Snapdragon laptops, ARM servers; macOS is always Apple Silicon) - then **No CUDA** unless you have an NVIDIA GPU and use AI segmentation. The [download picker](/getting-started/installation/#downloading) finds the matching file for you.
+Pick your operating system, then your processor - **x86-64** (Intel or AMD, most PCs) or **ARM64** (e.g. Snapdragon laptops, ARM servers; macOS is always Apple Silicon) - and the **Desktop app** (the **Command line only** package is for Linux servers and clusters). The [download picker](/getting-started/installation/#downloading) finds the matching file for you.
 
 </details>
 
 <details>
-<summary>Do I need an NVIDIA GPU?</summary>
+<summary>Do I need a graphics card (GPU)?</summary>
 
-No. Every feature, including the AI segmentation steps, runs on the CPU. A [CUDA build](/getting-started/system-requirements/#operating-systems) with a supported NVIDIA GPU only makes the AI steps faster.
+No. Every feature, including the AI segmentation steps, runs on the CPU. A discrete graphics card (NVIDIA, AMD or Intel Arc) with a current driver only makes the AI steps faster - EVAnalyzer uses it by itself, the download is the same. **EVA › About › System** shows whether it does: see [Checking the GPU](/getting-started/installation/#checking-the-gpu).
 
 </details>
 
 <details>
 <summary>Do I need to install anything, or admin rights?</summary>
 
-No. Download one archive, extract it anywhere - also into your own user folder - and start EVAnalyzer. Everything it needs is inside: the image reader, the AI runtime and, in the CUDA builds, the CUDA libraries. Only GPU acceleration uses something from your computer: the NVIDIA graphics driver.
+No. Download one archive, extract it anywhere - also into your own user folder - and start EVAnalyzer. Everything it needs is inside, the image reader and the AI runtime included. Only GPU acceleration uses something from your computer: the graphics driver.
 
 </details>
 
@@ -194,7 +194,7 @@ Several factors influence the processing speed of a pipeline:
 - The longer the pipeline, the longer the analysis time.
 - The more objects detected in an image, the longer the analysis time.
 - [Rolling Ball](/commands/image-processing/rolling-ball/), [Watershed](/commands/segmentation/watershed/), and [Rank Filter](/commands/image-processing/rank-filter/) are commands that cost a lot of time.
-- Classical object segmentation is faster than AI-based object detection - and AI segmentation steps run substantially faster on a [CUDA build](/getting-started/installation/#downloading) with a compatible NVIDIA GPU.
+- Classical object segmentation is faster than AI-based object detection - and AI segmentation steps run substantially faster on a discrete GPU (see [Checking the GPU](/getting-started/installation/#checking-the-gpu)).
 
 EVAnalyzer tries to use all available CPU cores to run an analysis (see the [`--threads` CLI option](/cli/cli/#analyze)). Using a machine with more cores can significantly reduce processing time.
 

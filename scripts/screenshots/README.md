@@ -49,21 +49,20 @@ python3 scripts/screenshots/take.py pipeline compare   # only these
 
 `take.py` uses `tools/evanalyzer-linux-x86_64/evanalyzer` (set `EVA_APP` for
 another one) - a release download, or a build of the app's `main` when the
-docs describe features not released yet. To build one (Linux, about 11 min
-on 22 cores, ~4 GB in `target/`):
+docs describe features not released yet. To build one (Linux, about 15 min
+on 22 cores, ~5 GB in `target/`):
 
 ```sh
 curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
 sudo apt-get install libxkbcommon-dev libxcursor-dev libwayland-dev libudev-dev \
     libfontconfig-dev mold cmake clang
 git clone https://github.com/evanalyzer/evanalyzer && cd evanalyzer
-cargo build --target x86_64-unknown-linux-gnu --release --no-default-features --features gui
+cargo build --target x86_64-unknown-linux-gnu --release
 cp target/x86_64-unknown-linux-gnu/release/evanalyzer <docs>/tools/evanalyzer-linux-x86_64/
 ```
 
-`--no-default-features --features gui` keeps the desktop app but leaves out
-the libtorch AI plugin, which needs a
-multi-GB download and isn't needed for the screenshots. If it needs a newer glibc than the system has, `setup.sh`
+The binary is self-contained (the AI models run in it, on the CPU on the
+virtual display). If it needs a newer glibc than the system has, `setup.sh`
 unpacks Debian trixie's glibc and libstdc++ into `.cache/screenshots/glibc`
 and `take.py` starts the app through that loader. The system's libraries
 stay as they are.

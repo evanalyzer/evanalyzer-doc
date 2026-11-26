@@ -30,130 +30,58 @@
         "notes": ""
       },
       {
-        "id": 4,
-        "color": "#3399ff",
+        "id": 1,
+        "color": "#3366ff",
         "name": "dapi@nucleus",
         "notes": ""
       },
       {
-        "id": 11,
-        "color": "#33ff99",
+        "id": 2,
+        "color": "#b0c4de",
         "name": "brightfield@cell-area",
         "notes": ""
       },
       {
-        "id": 12,
-        "color": "#66ff33",
+        "id": 3,
+        "color": "#00ff00",
         "name": "brightfield@cells",
         "notes": ""
       },
       {
-        "id": 21,
-        "color": "#33cfff",
-        "name": "ch1@spot",
-        "notes": ""
-      },
-      {
-        "id": 1,
-        "color": "#d2ff00",
-        "name": "ch2@spot",
-        "notes": ""
-      },
-      {
-        "id": 2,
-        "color": "#ff3366",
-        "name": "ch3@spot",
-        "notes": ""
-      },
-      {
-        "id": 13,
-        "color": "#33cfff",
+        "id": 4,
+        "color": "#ff00ff",
         "name": "ch1@in-cell-spots",
         "notes": ""
       },
       {
-        "id": 3,
-        "color": "#33cfff",
+        "id": 5,
+        "color": "#ffff00",
         "name": "ch2@in-cell-spots",
         "notes": ""
       },
       {
-        "id": 5,
-        "color": "#33cfff",
+        "id": 6,
+        "color": "#00ffff",
         "name": "ch3@in-cell-spots",
         "notes": ""
       },
       {
-        "id": 6,
-        "color": "#9933ff",
-        "name": "ch1@ in-cell-spots coloc ch2",
-        "notes": ""
-      },
-      {
-        "id": 14,
-        "color": "#9933ff",
-        "name": "ch1@ in-cell-spots coloc ch3",
-        "notes": ""
-      },
-      {
         "id": 7,
-        "color": "#9933ff",
-        "name": "ch1@ in-cell-spots coloc ch2and3",
-        "notes": ""
+        "color": "#ff9900",
+        "notes": "",
+        "name": "ch1@outside-cell-spots"
       },
       {
         "id": 8,
-        "color": "#9933ff",
-        "name": "ch2@ in-cell-spots coloc ch1",
-        "notes": ""
+        "color": "#ff1493",
+        "notes": "",
+        "name": "ch2@outside-cell-spots"
       },
       {
         "id": 9,
-        "color": "#9933ff",
-        "name": "ch2@ in-cell-spots coloc ch3",
-        "notes": ""
-      },
-      {
-        "id": 10,
-        "color": "#9933ff",
-        "name": "ch2@ in-cell-spots coloc ch1and3",
-        "notes": ""
-      },
-      {
-        "id": 15,
-        "color": "#9933ff",
-        "name": "ch3@ in-cell-spots coloc ch1",
-        "notes": ""
-      },
-      {
-        "id": 16,
-        "color": "#9933ff",
-        "name": "ch3@ in-cell-spots coloc ch2",
-        "notes": ""
-      },
-      {
-        "id": 17,
-        "color": "#9933ff",
-        "name": "ch3@ in-cell-spots coloc ch1and2",
-        "notes": ""
-      },
-      {
-        "id": 18,
-        "color": "#9933ff",
-        "name": "ch1@ in-cell-spots non coloc",
-        "notes": ""
-      },
-      {
-        "id": 19,
-        "color": "#9933ff",
-        "name": "ch2@ in-cell-spots non coloc",
-        "notes": ""
-      },
-      {
-        "id": 20,
-        "color": "#9933ff",
-        "name": "ch3@ in-cell-spots non coloc",
-        "notes": ""
+        "color": "#7b00ff",
+        "notes": "",
+        "name": "ch3@outside-cell-spots"
       }
     ]
   },
@@ -219,7 +147,7 @@
           }
         ],
         "creationTime": "2026-06-11T00:00:00Z",
-        "version": 2,
+        "version": 3,
         "category": "Colocalization",
         "tags": [
           "assay",
@@ -245,7 +173,7 @@
           "module": {
             "key": "NUCLEI_DETECTION",
             "values": {
-              "nuclei": "4",
+              "nuclei": "1",
               "threshold_method": "Triangle",
               "min_threshold": 0.0,
               "min_area": 1000.0
@@ -266,7 +194,7 @@
           "module": {
             "key": "CELL_AREA_BRIGHTFIELD",
             "values": {
-              "cell_area": "11",
+              "cell_area": "2",
               "threshold_method": "Min Error",
               "min_area": 2000.0,
               "thresholds_1_min_threshold": 0.0
@@ -279,15 +207,15 @@
           "command": {
             "type": "VORONOI",
             "centers": {
-              "GLOBAL": 4
+              "GLOBAL": 1
             },
             "centerFilterClasses": [],
             "mask": {
-              "GLOBAL": 11
+              "GLOBAL": 2
             },
             "maskFilterClasses": [],
             "outputClass": {
-              "GLOBAL": 12
+              "GLOBAL": 3
             },
             "unit": "PIXELS",
             "maxRadius": 0.0,
@@ -309,7 +237,7 @@
           "module": {
             "key": "EV_IN_CELL_DETECTION",
             "values": {
-              "evs_in_cells": "21",
+              "evs_in_cells": "4",
               "threshold_method": "Manual",
               "min_threshold": 200.0,
               "min_area": 5.0
@@ -320,40 +248,17 @@
           "id": 8,
           "enabled": true,
           "command": {
-            "type": "COLOCALIZE_OBJECTS",
-            "classesToColoc": [
-              {
-                "GLOBAL": 21
-              },
-              {
-                "GLOBAL": 12
-              }
-            ],
-            "filterClasses": [],
-            "classForOverlappingAreas": {
-              "GLOBAL": 13
-            },
-            "multiplicity": "MANY_TO_MANY",
-            "sizeUnit": "PIXELS",
-            "minColocSize": 0.0,
-            "excludeClasses": []
-          }
-        },
-        {
-          "id": 9,
-          "enabled": true,
-          "command": {
             "type": "LOAD_CHANNEL",
             "channel": 3
           }
         },
         {
-          "id": 10,
+          "id": 9,
           "enabled": true,
           "module": {
             "key": "EV_IN_CELL_DETECTION",
             "values": {
-              "evs_in_cells": "1",
+              "evs_in_cells": "5",
               "threshold_method": "Manual",
               "min_threshold": 200.0,
               "min_area": 5.0
@@ -361,30 +266,7 @@
           }
         },
         {
-          "id": 11,
-          "enabled": true,
-          "command": {
-            "type": "COLOCALIZE_OBJECTS",
-            "classesToColoc": [
-              {
-                "GLOBAL": 1
-              },
-              {
-                "GLOBAL": 12
-              }
-            ],
-            "filterClasses": [],
-            "classForOverlappingAreas": {
-              "GLOBAL": 3
-            },
-            "multiplicity": "MANY_TO_MANY",
-            "sizeUnit": "PIXELS",
-            "minColocSize": 0.0,
-            "excludeClasses": []
-          }
-        },
-        {
-          "id": 12,
+          "id": 10,
           "enabled": true,
           "command": {
             "type": "LOAD_CHANNEL",
@@ -392,12 +274,12 @@
           }
         },
         {
-          "id": 13,
+          "id": 11,
           "enabled": true,
           "module": {
             "key": "EV_IN_CELL_DETECTION",
             "values": {
-              "evs_in_cells": "2",
+              "evs_in_cells": "6",
               "threshold_method": "Manual",
               "min_threshold": 200.0,
               "min_area": 5.0
@@ -405,53 +287,133 @@
           }
         },
         {
+          "id": 12,
+          "enabled": true,
+          "command": {
+            "type": "CLASSIFY_OBJECTS",
+            "inputClasses": [
+              {
+                "GLOBAL": 4
+              }
+            ],
+            "matchHandling": "RECLASSIFY_IF_NOT_MATCH",
+            "outputClass": {
+              "GLOBAL": 7
+            },
+            "overlappingWith": {
+              "GLOBAL": 3
+            },
+            "originSegmentation": [],
+            "minIntersectionSize": 0.0,
+            "sizeUnit": "PIXELS",
+            "minSize": 0.0,
+            "maxSize": 2147483600.0,
+            "minCircularity": 0.0,
+            "maxCircularity": 1.0,
+            "minSolidity": 0.0,
+            "maxSolidity": 1.0,
+            "minAspectRatio": 0.0,
+            "maxAspectRatio": 2147483600.0,
+            "minEccentricity": 0.0,
+            "maxEccentricity": 1.0,
+            "minFeret": 0.0,
+            "maxFeret": 2147483600.0,
+            "allowEdgeTouching": true
+          }
+        },
+        {
+          "id": 13,
+          "enabled": true,
+          "command": {
+            "type": "CLASSIFY_OBJECTS",
+            "inputClasses": [
+              {
+                "GLOBAL": 5
+              }
+            ],
+            "matchHandling": "RECLASSIFY_IF_NOT_MATCH",
+            "outputClass": {
+              "GLOBAL": 8
+            },
+            "overlappingWith": {
+              "GLOBAL": 3
+            },
+            "originSegmentation": [],
+            "minIntersectionSize": 0.0,
+            "sizeUnit": "PIXELS",
+            "minSize": 0.0,
+            "maxSize": 2147483600.0,
+            "minCircularity": 0.0,
+            "maxCircularity": 1.0,
+            "minSolidity": 0.0,
+            "maxSolidity": 1.0,
+            "minAspectRatio": 0.0,
+            "maxAspectRatio": 2147483600.0,
+            "minEccentricity": 0.0,
+            "maxEccentricity": 1.0,
+            "minFeret": 0.0,
+            "maxFeret": 2147483600.0,
+            "allowEdgeTouching": true
+          }
+        },
+        {
           "id": 14,
           "enabled": true,
           "command": {
-            "type": "COLOCALIZE_OBJECTS",
-            "classesToColoc": [
+            "type": "CLASSIFY_OBJECTS",
+            "inputClasses": [
               {
-                "GLOBAL": 2
-              },
-              {
-                "GLOBAL": 12
+                "GLOBAL": 6
               }
             ],
-            "filterClasses": [],
-            "classForOverlappingAreas": {
-              "GLOBAL": 5
+            "matchHandling": "RECLASSIFY_IF_NOT_MATCH",
+            "outputClass": {
+              "GLOBAL": 9
             },
-            "multiplicity": "MANY_TO_MANY",
+            "overlappingWith": {
+              "GLOBAL": 3
+            },
+            "originSegmentation": [],
+            "minIntersectionSize": 0.0,
             "sizeUnit": "PIXELS",
-            "minColocSize": 0.0,
-            "excludeClasses": []
+            "minSize": 0.0,
+            "maxSize": 2147483600.0,
+            "minCircularity": 0.0,
+            "maxCircularity": 1.0,
+            "minSolidity": 0.0,
+            "maxSolidity": 1.0,
+            "minAspectRatio": 0.0,
+            "maxAspectRatio": 2147483600.0,
+            "minEccentricity": 0.0,
+            "maxEccentricity": 1.0,
+            "minFeret": 0.0,
+            "maxFeret": 2147483600.0,
+            "allowEdgeTouching": true
           }
         },
         {
           "id": 15,
           "enabled": true,
           "command": {
-            "type": "COLOCALIZE_OBJECTS",
-            "classesToColoc": [
+            "type": "RELATE_OBJECTS",
+            "childClasses": [
               {
-                "GLOBAL": 13
+                "GLOBAL": 4
               },
+              {
+                "GLOBAL": 5
+              },
+              {
+                "GLOBAL": 6
+              }
+            ],
+            "parentClasses": [
               {
                 "GLOBAL": 3
               }
             ],
-            "filterClasses": [],
-            "classForOverlappingAreas": "UNSET",
-            "multiplicity": "MANY_TO_MANY",
-            "sizeUnit": "PERCENT",
-            "minColocSize": 1.0,
-            "excludeClasses": [],
-            "markObjectsOf": {
-              "GLOBAL": 13
-            },
-            "markAs": {
-              "GLOBAL": 6
-            }
+            "rule": "LARGEST_OVERLAP",
+            "removeWithoutParent": false
           }
         },
         {
@@ -461,24 +423,24 @@
             "type": "COLOCALIZE_OBJECTS",
             "classesToColoc": [
               {
-                "GLOBAL": 3
+                "GLOBAL": 4
               },
               {
-                "GLOBAL": 13
+                "GLOBAL": 5
+              },
+              {
+                "GLOBAL": 6
               }
             ],
-            "filterClasses": [],
-            "classForOverlappingAreas": "UNSET",
-            "multiplicity": "MANY_TO_MANY",
-            "sizeUnit": "PERCENT",
-            "minColocSize": 1.0,
+            "allCombinations": true,
             "excludeClasses": [],
-            "markObjectsOf": {
-              "GLOBAL": 3
-            },
-            "markAs": {
-              "GLOBAL": 8
-            }
+            "minColocSize": 1.0,
+            "sizeUnit": "PERCENT",
+            "multiplicity": "MANY_TO_MANY",
+            "classForOverlappingAreas": "UNSET",
+            "markObjectsOf": "UNSET",
+            "markAs": "UNSET",
+            "filterClasses": []
           }
         },
         {
@@ -488,305 +450,8 @@
             "type": "COLOCALIZE_OBJECTS",
             "classesToColoc": [
               {
-                "GLOBAL": 13
+                "GLOBAL": 7
               },
-              {
-                "GLOBAL": 5
-              }
-            ],
-            "filterClasses": [],
-            "classForOverlappingAreas": "UNSET",
-            "multiplicity": "MANY_TO_MANY",
-            "sizeUnit": "PERCENT",
-            "minColocSize": 1.0,
-            "excludeClasses": [],
-            "markObjectsOf": {
-              "GLOBAL": 13
-            },
-            "markAs": {
-              "GLOBAL": 14
-            }
-          }
-        },
-        {
-          "id": 18,
-          "enabled": true,
-          "command": {
-            "type": "COLOCALIZE_OBJECTS",
-            "classesToColoc": [
-              {
-                "GLOBAL": 5
-              },
-              {
-                "GLOBAL": 13
-              }
-            ],
-            "filterClasses": [],
-            "classForOverlappingAreas": "UNSET",
-            "multiplicity": "MANY_TO_MANY",
-            "sizeUnit": "PERCENT",
-            "minColocSize": 1.0,
-            "excludeClasses": [],
-            "markObjectsOf": {
-              "GLOBAL": 5
-            },
-            "markAs": {
-              "GLOBAL": 15
-            }
-          }
-        },
-        {
-          "id": 19,
-          "enabled": true,
-          "command": {
-            "type": "COLOCALIZE_OBJECTS",
-            "classesToColoc": [
-              {
-                "GLOBAL": 3
-              },
-              {
-                "GLOBAL": 5
-              }
-            ],
-            "filterClasses": [],
-            "classForOverlappingAreas": "UNSET",
-            "multiplicity": "MANY_TO_MANY",
-            "sizeUnit": "PERCENT",
-            "minColocSize": 1.0,
-            "excludeClasses": [],
-            "markObjectsOf": {
-              "GLOBAL": 3
-            },
-            "markAs": {
-              "GLOBAL": 9
-            }
-          }
-        },
-        {
-          "id": 20,
-          "enabled": true,
-          "command": {
-            "type": "COLOCALIZE_OBJECTS",
-            "classesToColoc": [
-              {
-                "GLOBAL": 5
-              },
-              {
-                "GLOBAL": 3
-              }
-            ],
-            "filterClasses": [],
-            "classForOverlappingAreas": "UNSET",
-            "multiplicity": "MANY_TO_MANY",
-            "sizeUnit": "PERCENT",
-            "minColocSize": 1.0,
-            "excludeClasses": [],
-            "markObjectsOf": {
-              "GLOBAL": 5
-            },
-            "markAs": {
-              "GLOBAL": 16
-            }
-          }
-        },
-        {
-          "id": 21,
-          "enabled": true,
-          "command": {
-            "type": "COLOCALIZE_OBJECTS",
-            "classesToColoc": [
-              {
-                "GLOBAL": 13
-              },
-              {
-                "GLOBAL": 3
-              },
-              {
-                "GLOBAL": 5
-              }
-            ],
-            "filterClasses": [],
-            "classForOverlappingAreas": "UNSET",
-            "multiplicity": "MANY_TO_MANY",
-            "sizeUnit": "PERCENT",
-            "minColocSize": 1.0,
-            "excludeClasses": [],
-            "markObjectsOf": {
-              "GLOBAL": 13
-            },
-            "markAs": {
-              "GLOBAL": 7
-            }
-          }
-        },
-        {
-          "id": 22,
-          "enabled": true,
-          "command": {
-            "type": "COLOCALIZE_OBJECTS",
-            "classesToColoc": [
-              {
-                "GLOBAL": 3
-              },
-              {
-                "GLOBAL": 13
-              },
-              {
-                "GLOBAL": 5
-              }
-            ],
-            "filterClasses": [],
-            "classForOverlappingAreas": "UNSET",
-            "multiplicity": "MANY_TO_MANY",
-            "sizeUnit": "PERCENT",
-            "minColocSize": 1.0,
-            "excludeClasses": [],
-            "markObjectsOf": {
-              "GLOBAL": 3
-            },
-            "markAs": {
-              "GLOBAL": 10
-            }
-          }
-        },
-        {
-          "id": 23,
-          "enabled": true,
-          "command": {
-            "type": "COLOCALIZE_OBJECTS",
-            "classesToColoc": [
-              {
-                "GLOBAL": 5
-              },
-              {
-                "GLOBAL": 13
-              },
-              {
-                "GLOBAL": 3
-              }
-            ],
-            "filterClasses": [],
-            "classForOverlappingAreas": "UNSET",
-            "multiplicity": "MANY_TO_MANY",
-            "sizeUnit": "PERCENT",
-            "minColocSize": 1.0,
-            "excludeClasses": [],
-            "markObjectsOf": {
-              "GLOBAL": 5
-            },
-            "markAs": {
-              "GLOBAL": 17
-            }
-          }
-        },
-        {
-          "id": 24,
-          "enabled": true,
-          "command": {
-            "type": "CLASSIFY_OBJECTS",
-            "inputClasses": [
-              {
-                "GLOBAL": 13
-              }
-            ],
-            "matchHandling": "ADD_OUTPUT_CLASS_IF_MATCH",
-            "outputClass": {
-              "GLOBAL": 18
-            },
-            "overlappingWith": "UNSET",
-            "originSegmentation": [],
-            "minIntersectionSize": 0.0,
-            "sizeUnit": "PIXELS",
-            "minSize": 0.0,
-            "maxSize": 2147483600.0,
-            "minCircularity": 0.0,
-            "maxCircularity": 1.0,
-            "minSolidity": 0.0,
-            "maxSolidity": 1.0,
-            "minAspectRatio": 0.0,
-            "maxAspectRatio": 2147483600.0,
-            "minEccentricity": 0.0,
-            "maxEccentricity": 1.0,
-            "minFeret": 0.0,
-            "maxFeret": 2147483600.0,
-            "allowEdgeTouching": true
-          }
-        },
-        {
-          "id": 25,
-          "enabled": true,
-          "command": {
-            "type": "CLASSIFY_OBJECTS",
-            "inputClasses": [
-              {
-                "GLOBAL": 6
-              },
-              {
-                "GLOBAL": 14
-              }
-            ],
-            "matchHandling": "REMOVE_OUTPUT_CLASS_IF_MATCH",
-            "outputClass": {
-              "GLOBAL": 18
-            },
-            "overlappingWith": "UNSET",
-            "originSegmentation": [],
-            "minIntersectionSize": 0.0,
-            "sizeUnit": "PIXELS",
-            "minSize": 0.0,
-            "maxSize": 2147483600.0,
-            "minCircularity": 0.0,
-            "maxCircularity": 1.0,
-            "minSolidity": 0.0,
-            "maxSolidity": 1.0,
-            "minAspectRatio": 0.0,
-            "maxAspectRatio": 2147483600.0,
-            "minEccentricity": 0.0,
-            "maxEccentricity": 1.0,
-            "minFeret": 0.0,
-            "maxFeret": 2147483600.0,
-            "allowEdgeTouching": true
-          }
-        },
-        {
-          "id": 26,
-          "enabled": true,
-          "command": {
-            "type": "CLASSIFY_OBJECTS",
-            "inputClasses": [
-              {
-                "GLOBAL": 3
-              }
-            ],
-            "matchHandling": "ADD_OUTPUT_CLASS_IF_MATCH",
-            "outputClass": {
-              "GLOBAL": 19
-            },
-            "overlappingWith": "UNSET",
-            "originSegmentation": [],
-            "minIntersectionSize": 0.0,
-            "sizeUnit": "PIXELS",
-            "minSize": 0.0,
-            "maxSize": 2147483600.0,
-            "minCircularity": 0.0,
-            "maxCircularity": 1.0,
-            "minSolidity": 0.0,
-            "maxSolidity": 1.0,
-            "minAspectRatio": 0.0,
-            "maxAspectRatio": 2147483600.0,
-            "minEccentricity": 0.0,
-            "maxEccentricity": 1.0,
-            "minFeret": 0.0,
-            "maxFeret": 2147483600.0,
-            "allowEdgeTouching": true
-          }
-        },
-        {
-          "id": 27,
-          "enabled": true,
-          "command": {
-            "type": "CLASSIFY_OBJECTS",
-            "inputClasses": [
               {
                 "GLOBAL": 8
               },
@@ -794,96 +459,15 @@
                 "GLOBAL": 9
               }
             ],
-            "matchHandling": "REMOVE_OUTPUT_CLASS_IF_MATCH",
-            "outputClass": {
-              "GLOBAL": 19
-            },
-            "overlappingWith": "UNSET",
-            "originSegmentation": [],
-            "minIntersectionSize": 0.0,
-            "sizeUnit": "PIXELS",
-            "minSize": 0.0,
-            "maxSize": 2147483600.0,
-            "minCircularity": 0.0,
-            "maxCircularity": 1.0,
-            "minSolidity": 0.0,
-            "maxSolidity": 1.0,
-            "minAspectRatio": 0.0,
-            "maxAspectRatio": 2147483600.0,
-            "minEccentricity": 0.0,
-            "maxEccentricity": 1.0,
-            "minFeret": 0.0,
-            "maxFeret": 2147483600.0,
-            "allowEdgeTouching": true
-          }
-        },
-        {
-          "id": 28,
-          "enabled": true,
-          "command": {
-            "type": "CLASSIFY_OBJECTS",
-            "inputClasses": [
-              {
-                "GLOBAL": 5
-              }
-            ],
-            "matchHandling": "ADD_OUTPUT_CLASS_IF_MATCH",
-            "outputClass": {
-              "GLOBAL": 20
-            },
-            "overlappingWith": "UNSET",
-            "originSegmentation": [],
-            "minIntersectionSize": 0.0,
-            "sizeUnit": "PIXELS",
-            "minSize": 0.0,
-            "maxSize": 2147483600.0,
-            "minCircularity": 0.0,
-            "maxCircularity": 1.0,
-            "minSolidity": 0.0,
-            "maxSolidity": 1.0,
-            "minAspectRatio": 0.0,
-            "maxAspectRatio": 2147483600.0,
-            "minEccentricity": 0.0,
-            "maxEccentricity": 1.0,
-            "minFeret": 0.0,
-            "maxFeret": 2147483600.0,
-            "allowEdgeTouching": true
-          }
-        },
-        {
-          "id": 29,
-          "enabled": true,
-          "command": {
-            "type": "CLASSIFY_OBJECTS",
-            "inputClasses": [
-              {
-                "GLOBAL": 15
-              },
-              {
-                "GLOBAL": 16
-              }
-            ],
-            "matchHandling": "REMOVE_OUTPUT_CLASS_IF_MATCH",
-            "outputClass": {
-              "GLOBAL": 20
-            },
-            "overlappingWith": "UNSET",
-            "originSegmentation": [],
-            "minIntersectionSize": 0.0,
-            "sizeUnit": "PIXELS",
-            "minSize": 0.0,
-            "maxSize": 2147483600.0,
-            "minCircularity": 0.0,
-            "maxCircularity": 1.0,
-            "minSolidity": 0.0,
-            "maxSolidity": 1.0,
-            "minAspectRatio": 0.0,
-            "maxAspectRatio": 2147483600.0,
-            "minEccentricity": 0.0,
-            "maxEccentricity": 1.0,
-            "minFeret": 0.0,
-            "maxFeret": 2147483600.0,
-            "allowEdgeTouching": true
+            "allCombinations": true,
+            "excludeClasses": [],
+            "minColocSize": 1.0,
+            "sizeUnit": "PERCENT",
+            "multiplicity": "MANY_TO_MANY",
+            "classForOverlappingAreas": "UNSET",
+            "markObjectsOf": "UNSET",
+            "markAs": "UNSET",
+            "filterClasses": []
           }
         }
       ],
@@ -935,7 +519,7 @@
           "default": 3,
           "bindings": [
             {
-              "step": 9,
+              "step": 8,
               "param": "channel"
             }
           ]
@@ -948,481 +532,8 @@
           "default": 4,
           "bindings": [
             {
-              "step": 12,
-              "param": "channel"
-            }
-          ]
-        },
-        {
-          "key": "classes_dapi_nucleus",
-          "label": "dapi@nucleus",
-          "description": "",
-          "section": "Classes",
-          "default": "4",
-          "bindings": [
-            {
-              "step": 2,
-              "param": "nuclei"
-            },
-            {
-              "step": 5,
-              "param": "centers"
-            }
-          ]
-        },
-        {
-          "key": "classes_brightfield_cell_area",
-          "label": "brightfield@cell-area",
-          "description": "",
-          "section": "Classes",
-          "default": "11",
-          "bindings": [
-            {
-              "step": 4,
-              "param": "cell_area"
-            },
-            {
-              "step": 5,
-              "param": "mask"
-            }
-          ]
-        },
-        {
-          "key": "classes_brightfield_cells",
-          "label": "brightfield@cells",
-          "description": "",
-          "section": "Classes",
-          "default": "12",
-          "bindings": [
-            {
-              "step": 5,
-              "param": "output_class"
-            },
-            {
-              "step": 8,
-              "param": "classes_to_coloc"
-            },
-            {
-              "step": 11,
-              "param": "classes_to_coloc"
-            },
-            {
-              "step": 14,
-              "param": "classes_to_coloc"
-            }
-          ]
-        },
-        {
-          "key": "classes_ch1_spot",
-          "label": "ch1@spot",
-          "description": "",
-          "section": "Classes",
-          "default": "21",
-          "bindings": [
-            {
-              "step": 7,
-              "param": "evs_in_cells"
-            },
-            {
-              "step": 8,
-              "param": "classes_to_coloc"
-            }
-          ]
-        },
-        {
-          "key": "classes_ch1_in_cell_spots",
-          "label": "ch1@in-cell-spots",
-          "description": "",
-          "section": "Classes",
-          "default": "13",
-          "bindings": [
-            {
-              "step": 8,
-              "param": "class_for_overlapping_areas"
-            },
-            {
-              "step": 15,
-              "param": "mark_objects_of"
-            },
-            {
-              "step": 17,
-              "param": "mark_objects_of"
-            },
-            {
-              "step": 21,
-              "param": "mark_objects_of"
-            },
-            {
-              "step": 15,
-              "param": "classes_to_coloc"
-            },
-            {
-              "step": 16,
-              "param": "classes_to_coloc"
-            },
-            {
-              "step": 17,
-              "param": "classes_to_coloc"
-            },
-            {
-              "step": 18,
-              "param": "classes_to_coloc"
-            },
-            {
-              "step": 21,
-              "param": "classes_to_coloc"
-            },
-            {
-              "step": 22,
-              "param": "classes_to_coloc"
-            },
-            {
-              "step": 23,
-              "param": "classes_to_coloc"
-            },
-            {
-              "step": 24,
-              "param": "input_classes"
-            }
-          ]
-        },
-        {
-          "key": "classes_ch2_spot",
-          "label": "ch2@spot",
-          "description": "",
-          "section": "Classes",
-          "default": "1",
-          "bindings": [
-            {
               "step": 10,
-              "param": "evs_in_cells"
-            },
-            {
-              "step": 11,
-              "param": "classes_to_coloc"
-            }
-          ]
-        },
-        {
-          "key": "classes_ch2_in_cell_spots",
-          "label": "ch2@in-cell-spots",
-          "description": "",
-          "section": "Classes",
-          "default": "3",
-          "bindings": [
-            {
-              "step": 11,
-              "param": "class_for_overlapping_areas"
-            },
-            {
-              "step": 16,
-              "param": "mark_objects_of"
-            },
-            {
-              "step": 19,
-              "param": "mark_objects_of"
-            },
-            {
-              "step": 22,
-              "param": "mark_objects_of"
-            },
-            {
-              "step": 15,
-              "param": "classes_to_coloc"
-            },
-            {
-              "step": 16,
-              "param": "classes_to_coloc"
-            },
-            {
-              "step": 19,
-              "param": "classes_to_coloc"
-            },
-            {
-              "step": 20,
-              "param": "classes_to_coloc"
-            },
-            {
-              "step": 21,
-              "param": "classes_to_coloc"
-            },
-            {
-              "step": 22,
-              "param": "classes_to_coloc"
-            },
-            {
-              "step": 23,
-              "param": "classes_to_coloc"
-            },
-            {
-              "step": 26,
-              "param": "input_classes"
-            }
-          ]
-        },
-        {
-          "key": "classes_ch3_spot",
-          "label": "ch3@spot",
-          "description": "",
-          "section": "Classes",
-          "default": "2",
-          "bindings": [
-            {
-              "step": 13,
-              "param": "evs_in_cells"
-            },
-            {
-              "step": 14,
-              "param": "classes_to_coloc"
-            }
-          ]
-        },
-        {
-          "key": "classes_ch3_in_cell_spots",
-          "label": "ch3@in-cell-spots",
-          "description": "",
-          "section": "Classes",
-          "default": "5",
-          "bindings": [
-            {
-              "step": 14,
-              "param": "class_for_overlapping_areas"
-            },
-            {
-              "step": 18,
-              "param": "mark_objects_of"
-            },
-            {
-              "step": 20,
-              "param": "mark_objects_of"
-            },
-            {
-              "step": 23,
-              "param": "mark_objects_of"
-            },
-            {
-              "step": 17,
-              "param": "classes_to_coloc"
-            },
-            {
-              "step": 18,
-              "param": "classes_to_coloc"
-            },
-            {
-              "step": 19,
-              "param": "classes_to_coloc"
-            },
-            {
-              "step": 20,
-              "param": "classes_to_coloc"
-            },
-            {
-              "step": 21,
-              "param": "classes_to_coloc"
-            },
-            {
-              "step": 22,
-              "param": "classes_to_coloc"
-            },
-            {
-              "step": 23,
-              "param": "classes_to_coloc"
-            },
-            {
-              "step": 28,
-              "param": "input_classes"
-            }
-          ]
-        },
-        {
-          "key": "classes_ch1_in_cell_spots_coloc_ch2",
-          "label": "ch1@ in-cell-spots coloc ch2",
-          "description": "",
-          "section": "Classes",
-          "default": "6",
-          "bindings": [
-            {
-              "step": 15,
-              "param": "mark_as"
-            },
-            {
-              "step": 25,
-              "param": "input_classes"
-            }
-          ]
-        },
-        {
-          "key": "classes_ch2_in_cell_spots_coloc_ch1",
-          "label": "ch2@ in-cell-spots coloc ch1",
-          "description": "",
-          "section": "Classes",
-          "default": "8",
-          "bindings": [
-            {
-              "step": 16,
-              "param": "mark_as"
-            },
-            {
-              "step": 27,
-              "param": "input_classes"
-            }
-          ]
-        },
-        {
-          "key": "classes_ch1_in_cell_spots_coloc_ch3",
-          "label": "ch1@ in-cell-spots coloc ch3",
-          "description": "",
-          "section": "Classes",
-          "default": "14",
-          "bindings": [
-            {
-              "step": 17,
-              "param": "mark_as"
-            },
-            {
-              "step": 25,
-              "param": "input_classes"
-            }
-          ]
-        },
-        {
-          "key": "classes_ch3_in_cell_spots_coloc_ch1",
-          "label": "ch3@ in-cell-spots coloc ch1",
-          "description": "",
-          "section": "Classes",
-          "default": "15",
-          "bindings": [
-            {
-              "step": 18,
-              "param": "mark_as"
-            },
-            {
-              "step": 29,
-              "param": "input_classes"
-            }
-          ]
-        },
-        {
-          "key": "classes_ch2_in_cell_spots_coloc_ch3",
-          "label": "ch2@ in-cell-spots coloc ch3",
-          "description": "",
-          "section": "Classes",
-          "default": "9",
-          "bindings": [
-            {
-              "step": 19,
-              "param": "mark_as"
-            },
-            {
-              "step": 27,
-              "param": "input_classes"
-            }
-          ]
-        },
-        {
-          "key": "classes_ch3_in_cell_spots_coloc_ch2",
-          "label": "ch3@ in-cell-spots coloc ch2",
-          "description": "",
-          "section": "Classes",
-          "default": "16",
-          "bindings": [
-            {
-              "step": 20,
-              "param": "mark_as"
-            },
-            {
-              "step": 29,
-              "param": "input_classes"
-            }
-          ]
-        },
-        {
-          "key": "classes_ch1_in_cell_spots_coloc_ch2and3",
-          "label": "ch1@ in-cell-spots coloc ch2and3",
-          "description": "",
-          "section": "Classes",
-          "default": "7",
-          "bindings": [
-            {
-              "step": 21,
-              "param": "mark_as"
-            }
-          ]
-        },
-        {
-          "key": "classes_ch2_in_cell_spots_coloc_ch1and3",
-          "label": "ch2@ in-cell-spots coloc ch1and3",
-          "description": "",
-          "section": "Classes",
-          "default": "10",
-          "bindings": [
-            {
-              "step": 22,
-              "param": "mark_as"
-            }
-          ]
-        },
-        {
-          "key": "classes_ch3_in_cell_spots_coloc_ch1and2",
-          "label": "ch3@ in-cell-spots coloc ch1and2",
-          "description": "",
-          "section": "Classes",
-          "default": "17",
-          "bindings": [
-            {
-              "step": 23,
-              "param": "mark_as"
-            }
-          ]
-        },
-        {
-          "key": "classes_ch1_in_cell_spots_non_coloc",
-          "label": "ch1@ in-cell-spots non coloc",
-          "description": "",
-          "section": "Classes",
-          "default": "18",
-          "bindings": [
-            {
-              "step": 24,
-              "param": "output_class"
-            },
-            {
-              "step": 25,
-              "param": "output_class"
-            }
-          ]
-        },
-        {
-          "key": "classes_ch2_in_cell_spots_non_coloc",
-          "label": "ch2@ in-cell-spots non coloc",
-          "description": "",
-          "section": "Classes",
-          "default": "19",
-          "bindings": [
-            {
-              "step": 26,
-              "param": "output_class"
-            },
-            {
-              "step": 27,
-              "param": "output_class"
-            }
-          ]
-        },
-        {
-          "key": "classes_ch3_in_cell_spots_non_coloc",
-          "label": "ch3@ in-cell-spots non coloc",
-          "description": "",
-          "section": "Classes",
-          "default": "20",
-          "bindings": [
-            {
-              "step": 28,
-              "param": "output_class"
-            },
-            {
-              "step": 29,
-              "param": "output_class"
+              "param": "channel"
             }
           ]
         },
@@ -1551,7 +662,7 @@
           "default": "Manual",
           "bindings": [
             {
-              "step": 10,
+              "step": 9,
               "param": "threshold_method"
             }
           ]
@@ -1564,7 +675,7 @@
           "default": 200.0,
           "bindings": [
             {
-              "step": 10,
+              "step": 9,
               "param": "min_threshold"
             }
           ]
@@ -1577,7 +688,7 @@
           "default": 5.0,
           "bindings": [
             {
-              "step": 10,
+              "step": 9,
               "param": "min_area"
             }
           ]
@@ -1590,7 +701,7 @@
           "default": "Manual",
           "bindings": [
             {
-              "step": 13,
+              "step": 11,
               "param": "threshold_method"
             }
           ]
@@ -1603,7 +714,7 @@
           "default": 200.0,
           "bindings": [
             {
-              "step": 13,
+              "step": 11,
               "param": "min_threshold"
             }
           ]
@@ -1616,7 +727,7 @@
           "default": 5.0,
           "bindings": [
             {
-              "step": 13,
+              "step": 11,
               "param": "min_area"
             }
           ]
@@ -1629,40 +740,201 @@
           "default": 1.0,
           "bindings": [
             {
-              "step": 15,
-              "param": "min_coloc_size"
-            },
-            {
               "step": 16,
               "param": "min_coloc_size"
             },
             {
               "step": 17,
               "param": "min_coloc_size"
+            }
+          ]
+        },
+        {
+          "key": "classes_dapi_nucleus",
+          "label": "dapi@nucleus",
+          "description": "",
+          "section": "Classes",
+          "default": "1",
+          "bindings": [
+            {
+              "step": 2,
+              "param": "nuclei"
             },
             {
-              "step": 18,
-              "param": "min_coloc_size"
+              "step": 5,
+              "param": "centers"
+            }
+          ]
+        },
+        {
+          "key": "classes_brightfield_cell_area",
+          "label": "brightfield@cell-area",
+          "description": "",
+          "section": "Classes",
+          "default": "2",
+          "bindings": [
+            {
+              "step": 4,
+              "param": "cell_area"
             },
             {
-              "step": 19,
-              "param": "min_coloc_size"
+              "step": 5,
+              "param": "mask"
+            }
+          ]
+        },
+        {
+          "key": "classes_brightfield_cells",
+          "label": "brightfield@cells",
+          "description": "",
+          "section": "Classes",
+          "default": "3",
+          "bindings": [
+            {
+              "step": 5,
+              "param": "output_class"
             },
             {
-              "step": 20,
-              "param": "min_coloc_size"
+              "step": 12,
+              "param": "overlapping_with"
             },
             {
-              "step": 21,
-              "param": "min_coloc_size"
+              "step": 13,
+              "param": "overlapping_with"
             },
             {
-              "step": 22,
-              "param": "min_coloc_size"
+              "step": 14,
+              "param": "overlapping_with"
             },
             {
-              "step": 23,
-              "param": "min_coloc_size"
+              "step": 15,
+              "param": "parent_classes"
+            }
+          ]
+        },
+        {
+          "key": "classes_ch1_in_cell_spots",
+          "label": "ch1@in-cell-spots",
+          "description": "",
+          "section": "Classes",
+          "default": "4",
+          "bindings": [
+            {
+              "step": 7,
+              "param": "evs_in_cells"
+            },
+            {
+              "step": 12,
+              "param": "input_classes"
+            },
+            {
+              "step": 15,
+              "param": "child_classes"
+            },
+            {
+              "step": 16,
+              "param": "classes_to_coloc"
+            }
+          ]
+        },
+        {
+          "key": "classes_ch2_in_cell_spots",
+          "label": "ch2@in-cell-spots",
+          "description": "",
+          "section": "Classes",
+          "default": "5",
+          "bindings": [
+            {
+              "step": 9,
+              "param": "evs_in_cells"
+            },
+            {
+              "step": 13,
+              "param": "input_classes"
+            },
+            {
+              "step": 15,
+              "param": "child_classes"
+            },
+            {
+              "step": 16,
+              "param": "classes_to_coloc"
+            }
+          ]
+        },
+        {
+          "key": "classes_ch3_in_cell_spots",
+          "label": "ch3@in-cell-spots",
+          "description": "",
+          "section": "Classes",
+          "default": "6",
+          "bindings": [
+            {
+              "step": 11,
+              "param": "evs_in_cells"
+            },
+            {
+              "step": 14,
+              "param": "input_classes"
+            },
+            {
+              "step": 15,
+              "param": "child_classes"
+            },
+            {
+              "step": 16,
+              "param": "classes_to_coloc"
+            }
+          ]
+        },
+        {
+          "key": "classes_ch1_outside_cell_spots",
+          "label": "ch1@outside-cell-spots",
+          "description": "",
+          "section": "Classes",
+          "default": "7",
+          "bindings": [
+            {
+              "step": 12,
+              "param": "output_class"
+            },
+            {
+              "step": 17,
+              "param": "classes_to_coloc"
+            }
+          ]
+        },
+        {
+          "key": "classes_ch2_outside_cell_spots",
+          "label": "ch2@outside-cell-spots",
+          "description": "",
+          "section": "Classes",
+          "default": "8",
+          "bindings": [
+            {
+              "step": 13,
+              "param": "output_class"
+            },
+            {
+              "step": 17,
+              "param": "classes_to_coloc"
+            }
+          ]
+        },
+        {
+          "key": "classes_ch3_outside_cell_spots",
+          "label": "ch3@outside-cell-spots",
+          "description": "",
+          "section": "Classes",
+          "default": "9",
+          "bindings": [
+            {
+              "step": 14,
+              "param": "output_class"
+            },
+            {
+              "step": 17,
+              "param": "classes_to_coloc"
             }
           ]
         }
@@ -2116,7 +1388,7 @@
         },
         {
           "key": "thresholds_1_min_threshold",
-          "label": "Thresholds 1 \u00b7 Min Threshold",
+          "label": "Thresholds 1 · Min Threshold",
           "description": "",
           "default": 0,
           "bindings": [

@@ -27,14 +27,14 @@
         "notes": ""
       },
       {
-        "id": 21,
-        "color": "#33cfff",
+        "id": 1,
+        "color": "#ff00ff",
         "name": "ch1@spot",
         "notes": ""
       },
       {
-        "id": 5,
-        "color": "#66ff33",
+        "id": 2,
+        "color": "#ff3333",
         "name": "tetraspeck@spot",
         "notes": ""
       }
@@ -85,7 +85,7 @@
           "module": {
             "key": "EV_DETECTION",
             "values": {
-              "evs": "5",
+              "evs": "2",
               "threshold_method": "Manual",
               "min_threshold": 200.0,
               "min_area": 5.0
@@ -149,7 +149,7 @@
           "module": {
             "key": "EV_DETECTION",
             "values": {
-              "evs": "21",
+              "evs": "1",
               "threshold_method": "Manual",
               "min_threshold": 200.0,
               "min_area": 5.0
@@ -163,7 +163,7 @@
             "type": "CLASSIFY_OBJECTS",
             "inputClasses": [
               {
-                "GLOBAL": 21
+                "GLOBAL": 1
               }
             ],
             "matchHandling": "REMOVE_ALL_CLASSES_IF_NOT_MATCH",
@@ -194,13 +194,13 @@
             "type": "CLASSIFY_OBJECTS",
             "inputClasses": [
               {
-                "GLOBAL": 21
+                "GLOBAL": 1
               }
             ],
             "matchHandling": "REMOVE_ALL_CLASSES_IF_MATCH",
             "outputClass": "UNSET",
             "overlappingWith": {
-              "GLOBAL": 5
+              "GLOBAL": 2
             },
             "originSegmentation": [],
             "minIntersectionSize": 0.0,
@@ -232,40 +232,6 @@
             {
               "step": 1,
               "param": "channel"
-            }
-          ]
-        },
-        {
-          "key": "classes_ch1_spot",
-          "label": "ch1@spot",
-          "description": "",
-          "section": "Classes",
-          "default": "21",
-          "bindings": [
-            {
-              "step": 2,
-              "param": "evs"
-            },
-            {
-              "step": 3,
-              "param": "input_classes"
-            },
-            {
-              "step": 4,
-              "param": "input_classes"
-            }
-          ]
-        },
-        {
-          "key": "classes_tetraspeck_spot",
-          "label": "tetraspeck@spot",
-          "description": "",
-          "section": "Classes",
-          "default": "5",
-          "bindings": [
-            {
-              "step": 4,
-              "param": "overlapping_with"
             }
           ]
         },
@@ -318,6 +284,40 @@
             {
               "step": 3,
               "param": "min_circularity"
+            }
+          ]
+        },
+        {
+          "key": "classes_ch1_spot",
+          "label": "ch1@spot",
+          "description": "",
+          "section": "Classes",
+          "default": "1",
+          "bindings": [
+            {
+              "step": 2,
+              "param": "evs"
+            },
+            {
+              "step": 3,
+              "param": "input_classes"
+            },
+            {
+              "step": 4,
+              "param": "input_classes"
+            }
+          ]
+        },
+        {
+          "key": "classes_tetraspeck_spot",
+          "label": "tetraspeck@spot",
+          "description": "",
+          "section": "Classes",
+          "default": "2",
+          "bindings": [
+            {
+              "step": 4,
+              "param": "overlapping_with"
             }
           ]
         }

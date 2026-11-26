@@ -7,7 +7,7 @@ The **AI Pixel Classifier** command applies a pixel classifier trained via the a
 
 ![The features of each pixel (raw value, blurred, edges, ...) go through the model, which gives a class and how certain it is; mapped classes go to the segmentation map, and a pixel whose certainty is below Min Certainty becomes background](../../../../assets/figures/cmd-pixel-classifier.svg)
 
-Available in builds with the `ai` Cargo feature enabled - see [AI Models](/ai/overview/).
+The classifier runs on the CPU.
 
 ## Parameters
 

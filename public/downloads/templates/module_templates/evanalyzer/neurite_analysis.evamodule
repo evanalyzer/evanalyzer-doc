@@ -290,6 +290,113 @@
   ],
   "parameters": [
     {
+      "key": "soma_channel",
+      "label": "Soma channel",
+      "description": "The channel the somata are stained in.",
+      "section": "Channels",
+      "default": 0,
+      "bindings": [
+        {
+          "step": 1,
+          "param": "channel"
+        }
+      ]
+    },
+    {
+      "key": "neurite_channel",
+      "label": "Neurite channel",
+      "description": "The channel the neurites are stained in (e.g. tubulin, MAP2).",
+      "section": "Channels",
+      "default": 1,
+      "bindings": [
+        {
+          "step": 6,
+          "param": "channel"
+        },
+        {
+          "step": 16,
+          "param": "channel"
+        }
+      ]
+    },
+    {
+      "key": "fibre_width_min",
+      "label": "Fibre width min",
+      "description": "The thinnest neurites to find and follow, in pixels.",
+      "section": "Fibres",
+      "default": 2,
+      "bindings": [
+        {
+          "step": 7,
+          "param": "min_width"
+        },
+        {
+          "step": 16,
+          "param": "min_width"
+        }
+      ]
+    },
+    {
+      "key": "fibre_width_max",
+      "label": "Fibre width max",
+      "description": "The widest neurites to find and follow, in pixels.",
+      "section": "Fibres",
+      "default": 6,
+      "bindings": [
+        {
+          "step": 7,
+          "param": "max_width"
+        },
+        {
+          "step": 16,
+          "param": "max_width"
+        }
+      ]
+    },
+    {
+      "key": "max_reach",
+      "label": "Max reach",
+      "description": "How far from its soma a tip may be to be traced, in pixels.",
+      "section": "Fibres",
+      "default": 300,
+      "bindings": [
+        {
+          "step": 16,
+          "param": "max_reach"
+        }
+      ]
+    },
+    {
+      "key": "min_branch_length",
+      "label": "Min branch length",
+      "description": "Side branches shorter than this are removed, in pixels.",
+      "section": "Fibres",
+      "default": 5,
+      "bindings": [
+        {
+          "step": 11,
+          "param": "min_branch_length"
+        },
+        {
+          "step": 16,
+          "param": "min_branch_length"
+        }
+      ]
+    },
+    {
+      "key": "ring_step",
+      "label": "Ring step",
+      "description": "The distance between two Sholl circles, in pixels.",
+      "section": "Sholl",
+      "default": 10,
+      "bindings": [
+        {
+          "step": 15,
+          "param": "ring_step"
+        }
+      ]
+    },
+    {
       "key": "somata",
       "label": "Somata",
       "description": "The cell bodies, found in the soma channel; the root of each traced tree and the centre of its Sholl circles.",
@@ -403,113 +510,6 @@
         {
           "step": 17,
           "param": "segments"
-        }
-      ]
-    },
-    {
-      "key": "soma_channel",
-      "label": "Soma channel",
-      "description": "The channel the somata are stained in.",
-      "section": "Channels",
-      "default": 0,
-      "bindings": [
-        {
-          "step": 1,
-          "param": "channel"
-        }
-      ]
-    },
-    {
-      "key": "neurite_channel",
-      "label": "Neurite channel",
-      "description": "The channel the neurites are stained in (e.g. tubulin, MAP2).",
-      "section": "Channels",
-      "default": 1,
-      "bindings": [
-        {
-          "step": 6,
-          "param": "channel"
-        },
-        {
-          "step": 16,
-          "param": "channel"
-        }
-      ]
-    },
-    {
-      "key": "fibre_width_min",
-      "label": "Fibre width min",
-      "description": "The thinnest neurites to find and follow, in pixels.",
-      "section": "Fibres",
-      "default": 2,
-      "bindings": [
-        {
-          "step": 7,
-          "param": "min_width"
-        },
-        {
-          "step": 16,
-          "param": "min_width"
-        }
-      ]
-    },
-    {
-      "key": "fibre_width_max",
-      "label": "Fibre width max",
-      "description": "The widest neurites to find and follow, in pixels.",
-      "section": "Fibres",
-      "default": 6,
-      "bindings": [
-        {
-          "step": 7,
-          "param": "max_width"
-        },
-        {
-          "step": 16,
-          "param": "max_width"
-        }
-      ]
-    },
-    {
-      "key": "max_reach",
-      "label": "Max reach",
-      "description": "How far from its soma a tip may be to be traced, in pixels.",
-      "section": "Fibres",
-      "default": 300,
-      "bindings": [
-        {
-          "step": 16,
-          "param": "max_reach"
-        }
-      ]
-    },
-    {
-      "key": "min_branch_length",
-      "label": "Min branch length",
-      "description": "Side branches shorter than this are removed, in pixels.",
-      "section": "Fibres",
-      "default": 5,
-      "bindings": [
-        {
-          "step": 11,
-          "param": "min_branch_length"
-        },
-        {
-          "step": 16,
-          "param": "min_branch_length"
-        }
-      ]
-    },
-    {
-      "key": "ring_step",
-      "label": "Ring step",
-      "description": "The distance between two Sholl circles, in pixels.",
-      "section": "Sholl",
-      "default": 10,
-      "bindings": [
-        {
-          "step": 15,
-          "param": "ring_step"
         }
       ]
     }

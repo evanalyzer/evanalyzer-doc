@@ -17,7 +17,7 @@ Click **Select image folder…** (`Ctrl+Shift+O`) and choose the folder with you
 EVAnalyzer creates a new project for them and switches to **Images**: the images are listed on the left - or laid out on a plate, if their names carry well positions.
 Click an image to show it; its channels, size and pixel size appear in the image info.
 
-The three modes of the window are in the bottom bar: **Images → Pipelines → Results** (`Ctrl+1`, `Ctrl+2`, `Ctrl+3`).
+The four modes of the window are in the bottom bar: **Images → Pipelines → Results → Exports** (`Ctrl+1` … `Ctrl+4`).
 
 ## 2. Define the classes
 

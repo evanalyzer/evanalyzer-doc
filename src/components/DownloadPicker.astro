@@ -36,19 +36,19 @@ const REPO = "evanalyzer/evanalyzer";
   </div>
 
   <div class="picker-step">
-    <p class="picker-label">3. CUDA acceleration?</p>
-    <div class="picker-options" role="group" aria-label="CUDA acceleration">
-      <button type="button" class="picker-btn" data-cuda="false">
-        <span class="picker-btn-title">No CUDA</span>
-        <span class="picker-btn-sub">CPU only - works everywhere</span>
+    <p class="picker-label">3. Desktop app or command line?</p>
+    <div class="picker-options" role="group" aria-label="Package">
+      <button type="button" class="picker-btn" data-kind="app">
+        <span class="picker-btn-title">Desktop app</span>
+        <span class="picker-btn-sub">With the user interface - also runs the command line</span>
       </button>
-      <button type="button" class="picker-btn" data-cuda="true">
-        <span class="picker-btn-title">With CUDA</span>
-        <span class="picker-btn-sub">NVIDIA GPU required</span>
+      <button type="button" class="picker-btn" data-kind="cli">
+        <span class="picker-btn-title">Command line only</span>
+        <span class="picker-btn-sub">Linux servers and clusters - no display needed</span>
       </button>
     </div>
-    <p class="picker-note" data-cuda-note hidden>
-      CUDA builds exist only for x86-64 - showing the CPU build instead.
+    <p class="picker-note" data-kind-note hidden>
+      The command-line-only package is for Linux. On Windows and macOS the desktop app runs the command line too (<code>evanalyzer cli …</code>).
     </p>
   </div>
 
@@ -64,12 +64,14 @@ const REPO = "evanalyzer/evanalyzer";
   const osButtons = root.querySelectorAll("[data-os]");
   const archButtons = root.querySelectorAll("[data-arch]");
   const archNote = root.querySelector("[data-arch-note]");
-  const cudaButtons = root.querySelectorAll("[data-cuda]");
-  const cudaNote = root.querySelector("[data-cuda-note]");
+  const kindButtons = root.querySelectorAll("[data-kind]");
+  const kindNote = root.querySelector("[data-kind-note]");
   const resultEl = root.querySelector("[data-result]");
 
   // archChoice is what the user picked; arch is what is shown (macOS forces ARM64).
-  let state = { os: null, arch: "x86_64", archChoice: "x86_64", cuda: false };
+  // kindChoice is what the user picked; kind is what is shown (only Linux has
+  // a command-line-only package).
+  let state = { os: null, arch: "x86_64", archChoice: "x86_64", kind: "app", kindChoice: "app" };
   let releasePromise = null;
 
   function osKeywords(os) {
@@ -80,13 +82,18 @@ const REPO = "evanalyzer/evanalyzer";
     return { x86_64: ["x86_64", "x64", "amd64"], arm64: ["arm64", "aarch64"] }[arch] || [];
   }
 
-  function assetMatches(name, os, arch, cuda) {
+  // Packages: evanalyzer-<os>-<arch>.<ext> (desktop app) and
+  // evanalyzer-cli-linux-<arch>.tar.gz (command line only).
+  function assetMatches(name, os, arch, kind) {
     const n = name.toLowerCase();
     if (!n.startsWith("evanalyzer-")) return false;
+    if (n.endsWith(".sha256") || n.endsWith(".sig") || n.includes("sha256sums")) return false;
+    // Older releases also had separate GPU packages - one package per platform now.
+    if (n.includes("-cuda")) return false;
     if (!osKeywords(os).some((k) => n.includes(k))) return false;
     if (!archKeywords(arch).some((k) => n.includes(k))) return false;
-    const hasCuda = n.includes("cuda");
-    return cuda ? hasCuda : !hasCuda;
+    const isCli = n.startsWith("evanalyzer-cli-");
+    return kind === "cli" ? isCli : !isCli;
   }
 
   function formatSize(bytes) {
@@ -147,15 +154,9 @@ const REPO = "evanalyzer/evanalyzer";
       )
       .join("");
 
-    const multiPart =
-      sorted.length > 1
-        ? `<p class="picker-note">This build is split into ${sorted.length} parts. Download all of them into the same folder, then extract the first part (e.g. with <code>7z x ${sorted[0].name}</code>) - the rest are pulled in automatically.</p>`
-        : "";
-
     resultEl.innerHTML = `
       <p class="picker-version">Latest matching release: <strong>${release.tag_name}</strong></p>
       <div class="picker-downloads">${links}</div>
-      ${multiPart}
     `;
   }
 
@@ -168,7 +169,7 @@ const REPO = "evanalyzer/evanalyzer";
     try {
       const release = await fetchLatestRelease();
       const assets = release
-        ? (release.assets || []).filter((a) => assetMatches(a.name, state.os, state.arch, state.cuda))
+        ? (release.assets || []).filter((a) => assetMatches(a.name, state.os, state.arch, state.kind))
         : [];
       if (assets.length > 0) {
         renderMatch(release, assets);
@@ -184,8 +185,8 @@ const REPO = "evanalyzer/evanalyzer";
     buttons.forEach((b) => b.classList.toggle("is-selected", isSelected(b)));
   }
 
-  // macOS has only ARM64 builds, and CUDA builds exist only for x86-64:
-  // disable what doesn't exist and fall back to what does.
+  // macOS has only ARM64 builds, and only Linux has a command-line-only
+  // package: disable what doesn't exist and fall back to what does.
   function applyConstraints() {
     const isMac = state.os === "macos";
     archButtons.forEach((b) => (b.disabled = isMac && b.dataset.arch === "x86_64"));
@@ -193,11 +194,11 @@ const REPO = "evanalyzer/evanalyzer";
     state.arch = isMac ? "arm64" : state.archChoice;
     select(archButtons, (b) => b.dataset.arch === state.arch);
 
-    const noCuda = state.arch === "arm64";
-    cudaButtons.forEach((b) => (b.disabled = noCuda && b.dataset.cuda === "true"));
-    cudaNote.hidden = !(noCuda && state.cuda);
-    if (noCuda) state.cuda = false;
-    select(cudaButtons, (b) => (b.dataset.cuda === "true") === state.cuda);
+    const noCli = state.os !== null && state.os !== "linux";
+    kindButtons.forEach((b) => (b.disabled = noCli && b.dataset.kind === "cli"));
+    kindNote.hidden = !(noCli && state.kindChoice === "cli");
+    state.kind = noCli ? "app" : state.kindChoice;
+    select(kindButtons, (b) => b.dataset.kind === state.kind);
   }
 
   osButtons.forEach((btn) => {
@@ -218,16 +219,16 @@ const REPO = "evanalyzer/evanalyzer";
     });
   });
 
-  cudaButtons.forEach((btn) => {
+  kindButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
       if (btn.disabled) return;
-      state.cuda = btn.dataset.cuda === "true";
+      state.kindChoice = btn.dataset.kind;
       applyConstraints();
       update();
     });
   });
 
-  // Default selection: no CUDA, OS and architecture guessed from the browser
+  // Default selection: the desktop app, OS and architecture guessed from the browser
   // (user can override). Browsers rarely tell ARM apart, so x86-64 is the default
   // except on macOS, which only has Apple Silicon builds.
   const ua = navigator.userAgent.toLowerCase();

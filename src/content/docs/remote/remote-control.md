@@ -116,7 +116,7 @@ The server is configured with a TOML file:
 ./evanalyzer server --config /etc/evanalyzer/server.toml
 ```
 
-Each setting is taken from the first of these that sets it: the command-line arguments (`--listen`, `--data-dir`, `--log-level`, and `--ai-devices` / `--gpu-slots` / `--ai-plugin` / `--max-threads` / `--max-ram` for the workers), the `--config` file, the built-in defaults. The server reads no environment variables and no config file unless you pass `--config`. It reads the files once at startup, so restart it after editing them. Unknown or misspelled keys and impossible values stop the server at startup with an error that names the key.
+Each setting is taken from the first of these that sets it: the command-line arguments (`--listen`, `--data-dir`, `--log-level`, and `--ai-devices` / `--gpu-slots` / `--max-threads` / `--max-ram` for the workers), the `--config` file, the built-in defaults. The server reads no environment variables and no config file unless you pass `--config`. It reads the files once at startup, so restart it after editing them. Unknown or misspelled keys and impossible values stop the server at startup with an error that names the key.
 
 A complete example with every setting and its default:
 
@@ -178,14 +178,12 @@ enabled = true
 # A worker stops by itself once no client has been connected and no
 # analysis has run for this many minutes. At least 1.
 idle_timeout_minutes = 120
-# Where workers run AI models: "auto" (every GPU, else the CPU), "cpu",
-# or GPU numbers like "0,2".
+# Where workers run AI models (Cellpose-SAM, StarDist, U-Net): "auto"
+# (every discrete GPU, else the CPU), "cpu", or GPU numbers like "0,2".
 # ai_devices = "auto"
-# Parallel AI inferences per GPU, at least 1.
+# Parallel AI inferences per GPU, at least 1. Raise it for GPUs with memory
+# to spare; a GPU that fails a run goes back down by itself.
 # gpu_slots = 1
-# The AI plugin library the workers try first. Default: the one next to the
-# program.
-# ai_plugin = "/opt/evanalyzer/ai/cuda/libevanalyzer_ai.so"
 # Most CPU cores each worker uses (the analysis, AI models, the results
 # database), at least 1. Default: all of them.
 # max_threads = 8

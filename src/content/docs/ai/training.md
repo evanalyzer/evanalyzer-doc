@@ -3,7 +3,7 @@ title: Training a Classifier
 description: Train your own Random Forest, k-Nearest Neighbors, or neural-network pixel and object classifiers from examples you paint directly on your images.
 ---
 
-Unlike [AI Models](/ai/overview/), which run a **pretrained** deep-learning network you supply as a TorchScript export, **AI training** trains a lightweight classical machine-learning model - Random Forest, k-Nearest Neighbors, or a small neural network (MLP) - directly from examples you paint on your own images. No external model file is needed to get started; the model is built entirely from your annotations and saved as an `.evamodel` file.
+Unlike [AI Models](/ai/overview/), which run a **pretrained** deep-learning network from a model file, **AI training** trains a lightweight classical machine-learning model - Random Forest, k-Nearest Neighbors, or a small neural network (MLP) - directly from examples you paint on your own images. No external model file is needed to get started; the model is built entirely from your annotations and saved as an `.evamodel` file.
 
 Open it with **EVA › AI training…**. It opens as a sheet on the right, so the image and your annotations stay in view while you set it up.
 
@@ -72,6 +72,8 @@ The project must be saved first (the model is stored next to it). Training refus
 ### 8. Use the model in a pipeline
 
 The trained model is saved to `<project>/models/<model name>.evamodel`, and **RESULT** says what was trained (_"50 tree(s), trained on 2 340 sample(s)."_).
+
+When a newer EVAnalyzer saves classifiers in a different format, older `.evamodel` files are refused with _"the classifier … was saved by an older version of EVAnalyzer - train it again"_ - train the model again from the same annotations. Trained classifiers run on the CPU.
 
 - If a pipeline already uses the model, it reloads it, and with **Auto preview** on the [preview](/guide/pipelines/#live-preview) shows the new result right away.
 - If no pipeline uses it yet, **Add to pipeline** adds one named _"AI · <model name>"_: for a pixel classifier an [AI Pixel Classifier](/commands/ai-segmentation/pixel-classifier/) on the first trained channel, followed by Connected Components and Extract Objects; for an object classifier an [AI Object Classifier](/commands/object/ai-object-classifier/) whose input classes are the classes the enabled pipelines give objects - so objects an earlier step removed stay removed. The new pipeline is shown and previewed; **Undo** removes it again.

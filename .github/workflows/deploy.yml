@@ -4,8 +4,9 @@ on:
   push:
     branches: [main, starting]
   schedule:
-    # Rebuild once a day so the Downloads page picks up new/updated templates
-    # from evanalyzer/evanalyzer-templates without needing a doc-repo commit.
+    # Rebuild once a day so the Add-ons page picks up new/updated templates
+    # from evanalyzer/evanalyzer-templates and new/updated AI models from
+    # huggingface.co/evanalyzer without needing a doc-repo commit.
     - cron: "17 3 * * *"
   workflow_dispatch:
 

@@ -126,23 +126,6 @@
   ],
   "parameters": [
     {
-      "key": "evs_in_cells",
-      "label": "EVs in cells",
-      "description": "",
-      "section": "Classes",
-      "default": "3",
-      "bindings": [
-        {
-          "step": 6,
-          "param": "class_mapping.0.object_class"
-        },
-        {
-          "step": 7,
-          "param": "input_classes"
-        }
-      ]
-    },
-    {
       "key": "threshold_method",
       "label": "Threshold method",
       "description": "",
@@ -204,6 +187,23 @@
         {
           "step": 7,
           "param": "size_unit"
+        }
+      ]
+    },
+    {
+      "key": "evs_in_cells",
+      "label": "EVs in cells",
+      "description": "",
+      "section": "Classes",
+      "default": "3",
+      "bindings": [
+        {
+          "step": 6,
+          "param": "class_mapping.0.object_class"
+        },
+        {
+          "step": 7,
+          "param": "input_classes"
         }
       ]
     }

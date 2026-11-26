@@ -121,19 +121,6 @@
   ],
   "parameters": [
     {
-      "key": "yeast_cells",
-      "label": "Yeast cells",
-      "description": "",
-      "section": "Classes",
-      "default": "4",
-      "bindings": [
-        {
-          "step": 7,
-          "param": "output_class"
-        }
-      ]
-    },
-    {
       "key": "edge_threshold",
       "label": "Edge threshold",
       "description": "",
@@ -169,6 +156,19 @@
         {
           "step": 7,
           "param": "unit"
+        }
+      ]
+    },
+    {
+      "key": "yeast_cells",
+      "label": "Yeast cells",
+      "description": "",
+      "section": "Classes",
+      "default": "4",
+      "bindings": [
+        {
+          "step": 7,
+          "param": "output_class"
         }
       ]
     }

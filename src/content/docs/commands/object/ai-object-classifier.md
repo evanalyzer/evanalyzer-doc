@@ -9,7 +9,7 @@ The **AI Object Classifier** command applies an object classifier trained via th
 
 It uses the same input-selection logic as [Classify Objects](/commands/object/classify-objects/), but the output class comes from a trained model's prediction instead of a fixed shape/intersection rule - use it where the populations aren't cleanly separable by shape criteria, or to complement a Classify Objects step earlier in the pipeline.
 
-Available in builds with the `ai` Cargo feature enabled - see [AI Models](/ai/overview/).
+The classifier runs on the CPU.
 
 ## Parameters
 

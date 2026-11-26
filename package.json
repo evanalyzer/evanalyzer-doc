@@ -5,12 +5,13 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "prebuild": "node scripts/fetch-schema.mjs && node scripts/fetch-templates.mjs",
+    "prebuild": "node scripts/fetch-schema.mjs && node scripts/fetch-templates.mjs && node scripts/fetch-models.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
     "fetch-schema": "node scripts/fetch-schema.mjs",
-    "fetch-templates": "node scripts/fetch-templates.mjs"
+    "fetch-templates": "node scripts/fetch-templates.mjs",
+    "fetch-models": "node scripts/fetch-models.mjs"
   },
   "dependencies": {
     "@astrojs/starlight": "^0.41.3",

@@ -146,23 +146,6 @@
   ],
   "parameters": [
     {
-      "key": "spots",
-      "label": "Spots",
-      "description": "",
-      "section": "Classes",
-      "default": "1",
-      "bindings": [
-        {
-          "step": 8,
-          "param": "class_mapping.0.object_class"
-        },
-        {
-          "step": 9,
-          "param": "input_class"
-        }
-      ]
-    },
-    {
       "key": "spot_radius",
       "label": "Spot radius",
       "description": "",
@@ -250,6 +233,23 @@
         {
           "step": 7,
           "param": "exclude_at_edges"
+        }
+      ]
+    },
+    {
+      "key": "spots",
+      "label": "Spots",
+      "description": "",
+      "section": "Classes",
+      "default": "1",
+      "bindings": [
+        {
+          "step": 8,
+          "param": "class_mapping.0.object_class"
+        },
+        {
+          "step": 9,
+          "param": "input_class"
         }
       ]
     }

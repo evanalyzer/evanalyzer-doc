@@ -1,9 +1,9 @@
 ---
 title: The Workspace
-description: The EVAnalyzer window - the image first, panels floating over it, the EVA menu, the three modes and the command palette.
+description: The EVAnalyzer window - the image first, panels floating over it, the EVA menu, the four modes and the command palette.
 ---
 
-EVAnalyzer keeps the image in the middle of everything. The window has a **top bar**, a **bottom bar**, and between them the image. The panels float over the image instead of sitting beside it, so the image always gets the whole window.
+EVAnalyzer keeps the image in the middle of everything. The window has a **top bar**, a **bottom bar**, and between them the image. The panels float over the image instead of sitting beside it, so the image always gets the whole window. The window is at least 1280 × 680 pixels.
 
 ![Top bar, steps panel on the left, Classes / Objects / Image panels on the right, the bottom bar with Images · Pipelines · Results. Light colors](../../../assets/screenshots/screenshot-workspace.png)
 
@@ -32,9 +32,9 @@ From left to right:
 
 - **EVA** - the [EVA menu](#the-eva-menu).
 - **Undo**, **Redo**, **Save**, **Annotate** (switches the [annotate bar](/guide/images/#annotating-the-image) on and off, `A`) and **AI training…** (opens [AI training](/ai/training/), which learns from the annotations).
-- The **image chip** - the image shown; click it to [go to another image](/guide/images/#go-to-image) by typing part of its name. For files with several series, **Series 2 of 5 ▾** beside it picks the [series](/guide/images/#series-selection).
+- The **image chip** - the image shown; click it to [go to another image](/guide/images/#go-to-image) by typing part of its name. **Note** beside it (`N`) opens the image's [note and marker](/guide/images/#notes-markers-and-leaving-out). For files with several series, **Series 2 of 5 ▾** beside it picks the [series](/guide/images/#series-selection).
 - The project's name in the middle.
-- **Compare** (only with a [breakpoint](/guide/pipelines/#breakpoints)), then the preview in one group - **Refresh preview** (`F5`), **Preview the whole image** (`Shift+F5`, see [Live preview](/guide/pipelines/#live-preview)) and **Auto preview** - and **Run**. While an analysis runs, **Auto preview** and **Run** give way to its progress - see [Working while an analysis runs](#working-while-an-analysis-runs).
+- **Compare** (only with a [breakpoint](/guide/pipelines/#breakpoints)), then the preview in one group - **Refresh preview** (`F5`), **Preview the whole image** (`Shift+F5`, see [Live preview](/guide/pipelines/#live-preview)) and **Auto preview** - and **Run**. While an analysis or an [export](/guide/exports/) runs, **Auto preview** and **Run** give way to its progress - see [Working while an analysis runs](#working-while-an-analysis-runs).
 - **Hide all panels** / **Show the panels** at the right end.
 
 In **Results** the top bar holds the results' controls instead - the analysis, the [views](/guide/results/#views) as tabs, **Full | Split with image** and **Export…** - see [Results](/guide/results/#the-results-bar).
@@ -45,7 +45,7 @@ Everything that used to be in the menu bar is in the **EVA** menu at the top lef
 
 | Section | Items |
 | --- | --- |
-| **Project** | **New**, **Open…** (`Ctrl+O`), **Open recent ›**, **New from template…**, **Select image folder…** (`Ctrl+Shift+O`), **Save** (`Ctrl+S`), **Save as…**, **Save as template…**, **Project settings…**, **Cite project**, **View ›** |
+| **Project** | **New**, **Open…** (`Ctrl+O`), **Open recent ›**, **New from template…**, **Select image folder…** (`Ctrl+Shift+O`), **Save** (`Ctrl+S`), **Save as…**, **Save as template…**, **Settings…**, **Cite project**, **View ›** |
 | **Tools** | **AI training…**, **Debug mode**, **Connect to server…** (and **Disconnect** while connected) |
 | | **Help ›** (**Shortcuts** `F1`, **evanalyzer.org**), **About** |
 
@@ -81,31 +81,37 @@ A dialog that doesn't open in a folder of its own starts in the last folder chos
 | **Navigator** | | **Auto** (only zoomed in), **Always** or **Never**. |
 | **Colors** | | **Light**, **Dark** or **Dim** - see [Colors](#colors). |
 | **Size** | `Ctrl++` / `Ctrl+-`, `Ctrl+0` | Buttons and text at **100**, **125**, **150**, **175** or **200 %** - bigger for a high-resolution or a far-away screen. `Ctrl+0` goes back to 100 %. It applies at once, without a restart, and is kept in this computer's user settings instead of following the screen's own scale. Also in the command palette. |
+| **Blur behind panels** | | Panels, dialogs, popovers and menus blur what lies behind them. Off by default; not drawn with **Draw in software** ([Settings](/guide/settings/#viewport)) or on Windows. |
 
 ![EVA › View: the panels with Alt+1…4, Hide all panels (Tab), Step values on a second line, Navigator, Colors and Size](../../../assets/screenshots/screenshot-eva-view.png)
 
 ## Bottom bar and modes
 
-The bottom bar switches between the three modes of the window - **Images**, **Pipelines** and **Results** (`Ctrl+1`, `Ctrl+2`, `Ctrl+3`) - and shows the state of what you are doing: the cursor position and pixel value, the number of objects, the zoom, an analysis' progress, and where you work (**This computer** or the server's name, see [Remote Control](/remote/remote-control/)).
+The bottom bar switches between the four modes of the window - **Images**, **Pipelines**, **Results** and **Exports** (`Ctrl+1` … `Ctrl+4`) - and shows the state of what you are doing: an analysis' or an export's progress (**Analyzing**, **Exporting**), and at the right **Ready** (or **Opening**, **Rendering**, **Drawing**), the zoom and where you work (**This computer** or the server's name, see [Remote Control](/remote/remote-control/)). The pointer's position and pixel values are in the [image bar](/guide/images/#position-and-pixel-value).
+
+When the window is drawn by a graphics card that turns out to be emulated on the CPU (a virtual machine, remote desktop, no driver), the bottom bar says **Slow drawing**; its popover has **Turn on Draw in software** for the next start - see [Settings](/guide/settings/#viewport).
 
 | Mode | Left | Right |
 | --- | --- | --- |
 | **Images** | The [images](/guide/images/) - as a list or as a plate | Classes, objects, image controls |
 | **Pipelines** | The [steps](/guide/pipelines/) of the shown pipeline | Classes, objects, image controls |
 | **Results** | The [results](/guide/results/) fill the window - or share it with the image | |
+| **Exports** | The project's [exports](/guide/exports/): the tables, images and scripts written from the results | |
 
 Switching modes keeps the image's zoom and position. The bottom bar also reminds you of the panel tricks: _Click a panel's title to fold it · Tab hides all panels · O objects on/off_.
 
 ## Floating panels
 
-The panels float over the image and only take the room they need; the image shows through around them. Click a panel's title to fold it to its head, `Alt+1` … `Alt+5` show and hide them one by one, and `Tab` hides them all. Which panels are folded or hidden is remembered.
+The panels float over the image and only take the room they need; the image shows through around them. On the left are the images or the steps; on the right one panel with its sections one below the other. Click a section's title to fold it to its head (folded, it shows a short summary), `Alt+1` … `Alt+5` show and hide them one by one, and `Tab` hides them all. Which panels are folded or hidden is remembered.
 
-- **Classes** - the project's [classes](/guide/classification/).
+- **Image** - [Image info](/guide/images/#image-info), channels and the [histogram](/guide/images/#histogram).
+- **Classes** - the project's [classes](/guide/classification/). The class picked here filters the objects below. Which classes are hidden on the image is saved with the project (an unsaved change, no undo step).
 - **Objects** - the objects of the image, as a list or as a [table](/guide/classification/#objects-as-a-table).
-- **Image** - channels, overlay, [histogram](/guide/images/#histogram), Z and T, and the [navigator](/guide/images/#navigator).
 - **Measurements** <span class="evx-new">NEW</span> - the values the preview's [measurement steps](/guide/pipelines/#measurement-steps) measured. Shown only when a pipeline or module has a measurement step.
 
-Dialogs open where they belong - step settings next to the steps, class settings left of the right-hand panels, Settings as a sheet on the right. They don't block the window: the image, the panels and the shortcuts stay usable, and every dialog can be moved by its head. `Esc` closes the open one.
+The objects, Z and T, and the values under the pointer are in the [image bar](/guide/images/#the-image-bar) at the bottom of the image; the [navigator](/guide/images/#navigator) is in a corner.
+
+Dialogs open where they belong - step settings next to the steps, class settings left of the right-hand panel, Settings as a sheet on the right. They don't block the window: the image, the panels and the shortcuts stay usable, and every dialog can be moved by its head. `Esc` closes the open one.
 
 ## Command palette
 
@@ -135,7 +141,9 @@ An analysis no longer locks the window. While it runs, **Run** in the top bar tu
 
 Every run starts with the steps locked: the steps panel says **Steps are locked while the analysis runs.**, the settings can't be changed and no preview runs, so the analysis has the computer's memory to itself. **Unlock** in that strip lets you edit and preview anyway - _"The run uses a snapshot. Edits apply to the next run."_ - and **Lock** locks them again. When the analysis ends - finished, stopped or failed - the steps unlock by themselves and, with **Auto preview** on, the image shown is previewed again. Switching to another project asks first.
 
-When it is done, **Analysis finished · 48 images** appears over the image, with **Open results**.
+When the analysis has [exports](/guide/exports/#after-every-analysis) set to run after analysis, they are its last step: the progress then says **Exporting**, and **Stop** stops them. Only one runs at a time - no export starts while an analysis runs, and no analysis while an export runs.
+
+When it is done, **Analysis finished · 48 images** appears under the top bar, with **Open results** - and with exports, what they wrote (**Open in Exports** on a problem).
 
 ![Analysis finished · 48 images, with Open results, over the image](../../../assets/screenshots/screenshot-analysis-finished.png)
 

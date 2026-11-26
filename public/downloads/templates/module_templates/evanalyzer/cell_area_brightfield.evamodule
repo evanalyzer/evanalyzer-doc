@@ -155,23 +155,6 @@
   ],
   "parameters": [
     {
-      "key": "cell_area",
-      "label": "Cell area",
-      "description": "",
-      "section": "Classes",
-      "default": "1",
-      "bindings": [
-        {
-          "step": 10,
-          "param": "class_mapping.0.object_class"
-        },
-        {
-          "step": 11,
-          "param": "input_classes"
-        }
-      ]
-    },
-    {
       "key": "threshold_method",
       "label": "Threshold method",
       "description": "",
@@ -232,6 +215,23 @@
         {
           "step": 8,
           "param": "thresholds.0.min_threshold"
+        }
+      ]
+    },
+    {
+      "key": "cell_area",
+      "label": "Cell area",
+      "description": "",
+      "section": "Classes",
+      "default": "1",
+      "bindings": [
+        {
+          "step": 10,
+          "param": "class_mapping.0.object_class"
+        },
+        {
+          "step": 11,
+          "param": "input_classes"
         }
       ]
     }

@@ -28,45 +28,21 @@
         "notes": ""
       },
       {
-        "id": 15,
-        "color": "#5eff00",
+        "id": 1,
+        "color": "#ff00ff",
         "name": "ch1@allspots",
         "notes": ""
       },
       {
-        "id": 1,
-        "color": "#ff3333",
+        "id": 2,
+        "color": "#ffff00",
         "name": "ch2@allspots",
         "notes": ""
       },
       {
-        "id": 16,
-        "color": "#d2ff00",
+        "id": 3,
+        "color": "#ff3333",
         "name": "tetraspeck@spot",
-        "notes": ""
-      },
-      {
-        "id": 7,
-        "color": "#ffd200",
-        "name": "ch1@coloc_ch2",
-        "notes": ""
-      },
-      {
-        "id": 11,
-        "color": "#ff33c4",
-        "name": "ch2@coloc_ch1",
-        "notes": ""
-      },
-      {
-        "id": 12,
-        "color": "#33ff57",
-        "name": "ch1@noncoloc",
-        "notes": ""
-      },
-      {
-        "id": 13,
-        "color": "#ff3380",
-        "name": "ch2@noncoloc",
         "notes": ""
       }
     ]
@@ -116,7 +92,7 @@
           "module": {
             "key": "EV_DETECTION",
             "values": {
-              "evs": "16",
+              "evs": "3",
               "threshold_method": "Manual",
               "min_threshold": 200.0,
               "min_area": 5.0
@@ -157,7 +133,7 @@
           }
         ],
         "creationTime": "2026-06-11T00:00:00Z",
-        "version": 2,
+        "version": 3,
         "category": "Colocalization",
         "tags": [
           "colocalization",
@@ -181,7 +157,7 @@
           "module": {
             "key": "EV_DETECTION",
             "values": {
-              "evs": "15",
+              "evs": "1",
               "threshold_method": "Manual",
               "min_threshold": 200.0,
               "min_area": 5.0
@@ -202,7 +178,7 @@
           "module": {
             "key": "EV_DETECTION",
             "values": {
-              "evs": "1",
+              "evs": "2",
               "threshold_method": "Manual",
               "min_threshold": 200.0,
               "min_area": 5.0
@@ -216,13 +192,13 @@
             "type": "CLASSIFY_OBJECTS",
             "inputClasses": [
               {
-                "GLOBAL": 15
+                "GLOBAL": 1
               }
             ],
             "matchHandling": "REMOVE_ALL_CLASSES_IF_MATCH",
             "outputClass": "UNSET",
             "overlappingWith": {
-              "GLOBAL": 16
+              "GLOBAL": 3
             },
             "originSegmentation": [],
             "minIntersectionSize": 0.0,
@@ -249,13 +225,13 @@
             "type": "CLASSIFY_OBJECTS",
             "inputClasses": [
               {
-                "GLOBAL": 1
+                "GLOBAL": 2
               }
             ],
             "matchHandling": "REMOVE_ALL_CLASSES_IF_MATCH",
             "outputClass": "UNSET",
             "overlappingWith": {
-              "GLOBAL": 16
+              "GLOBAL": 3
             },
             "originSegmentation": [],
             "minIntersectionSize": 0.0,
@@ -282,183 +258,21 @@
             "type": "COLOCALIZE_OBJECTS",
             "classesToColoc": [
               {
-                "GLOBAL": 15
-              },
-              {
-                "GLOBAL": 1
-              }
-            ],
-            "filterClasses": [],
-            "classForOverlappingAreas": "UNSET",
-            "multiplicity": "MANY_TO_MANY",
-            "sizeUnit": "PERCENT",
-            "minColocSize": 1.0,
-            "excludeClasses": [],
-            "markObjectsOf": {
-              "GLOBAL": 15
-            },
-            "markAs": {
-              "GLOBAL": 7
-            }
-          }
-        },
-        {
-          "id": 8,
-          "enabled": true,
-          "command": {
-            "type": "COLOCALIZE_OBJECTS",
-            "classesToColoc": [
-              {
                 "GLOBAL": 1
               },
               {
-                "GLOBAL": 15
+                "GLOBAL": 2
               }
             ],
-            "filterClasses": [],
-            "classForOverlappingAreas": "UNSET",
-            "multiplicity": "MANY_TO_MANY",
-            "sizeUnit": "PERCENT",
-            "minColocSize": 1.0,
+            "allCombinations": true,
             "excludeClasses": [],
-            "markObjectsOf": {
-              "GLOBAL": 1
-            },
-            "markAs": {
-              "GLOBAL": 11
-            }
-          }
-        },
-        {
-          "id": 9,
-          "enabled": true,
-          "command": {
-            "type": "CLASSIFY_OBJECTS",
-            "inputClasses": [
-              {
-                "GLOBAL": 15
-              }
-            ],
-            "matchHandling": "ADD_OUTPUT_CLASS_IF_MATCH",
-            "outputClass": {
-              "GLOBAL": 12
-            },
-            "overlappingWith": "UNSET",
-            "originSegmentation": [],
-            "minIntersectionSize": 0.0,
-            "sizeUnit": "PIXELS",
-            "minSize": 0.0,
-            "maxSize": 2147483600.0,
-            "minCircularity": 0.0,
-            "maxCircularity": 1.0,
-            "minSolidity": 0.0,
-            "maxSolidity": 1.0,
-            "minAspectRatio": 0.0,
-            "maxAspectRatio": 2147483600.0,
-            "minEccentricity": 0.0,
-            "maxEccentricity": 1.0,
-            "minFeret": 0.0,
-            "maxFeret": 2147483600.0,
-            "allowEdgeTouching": true
-          }
-        },
-        {
-          "id": 10,
-          "enabled": true,
-          "command": {
-            "type": "CLASSIFY_OBJECTS",
-            "inputClasses": [
-              {
-                "GLOBAL": 7
-              }
-            ],
-            "matchHandling": "REMOVE_OUTPUT_CLASS_IF_MATCH",
-            "outputClass": {
-              "GLOBAL": 12
-            },
-            "overlappingWith": "UNSET",
-            "originSegmentation": [],
-            "minIntersectionSize": 0.0,
-            "sizeUnit": "PIXELS",
-            "minSize": 0.0,
-            "maxSize": 2147483600.0,
-            "minCircularity": 0.0,
-            "maxCircularity": 1.0,
-            "minSolidity": 0.0,
-            "maxSolidity": 1.0,
-            "minAspectRatio": 0.0,
-            "maxAspectRatio": 2147483600.0,
-            "minEccentricity": 0.0,
-            "maxEccentricity": 1.0,
-            "minFeret": 0.0,
-            "maxFeret": 2147483600.0,
-            "allowEdgeTouching": true
-          }
-        },
-        {
-          "id": 11,
-          "enabled": true,
-          "command": {
-            "type": "CLASSIFY_OBJECTS",
-            "inputClasses": [
-              {
-                "GLOBAL": 1
-              }
-            ],
-            "matchHandling": "ADD_OUTPUT_CLASS_IF_MATCH",
-            "outputClass": {
-              "GLOBAL": 13
-            },
-            "overlappingWith": "UNSET",
-            "originSegmentation": [],
-            "minIntersectionSize": 0.0,
-            "sizeUnit": "PIXELS",
-            "minSize": 0.0,
-            "maxSize": 2147483600.0,
-            "minCircularity": 0.0,
-            "maxCircularity": 1.0,
-            "minSolidity": 0.0,
-            "maxSolidity": 1.0,
-            "minAspectRatio": 0.0,
-            "maxAspectRatio": 2147483600.0,
-            "minEccentricity": 0.0,
-            "maxEccentricity": 1.0,
-            "minFeret": 0.0,
-            "maxFeret": 2147483600.0,
-            "allowEdgeTouching": true
-          }
-        },
-        {
-          "id": 12,
-          "enabled": true,
-          "command": {
-            "type": "CLASSIFY_OBJECTS",
-            "inputClasses": [
-              {
-                "GLOBAL": 11
-              }
-            ],
-            "matchHandling": "REMOVE_OUTPUT_CLASS_IF_MATCH",
-            "outputClass": {
-              "GLOBAL": 13
-            },
-            "overlappingWith": "UNSET",
-            "originSegmentation": [],
-            "minIntersectionSize": 0.0,
-            "sizeUnit": "PIXELS",
-            "minSize": 0.0,
-            "maxSize": 2147483600.0,
-            "minCircularity": 0.0,
-            "maxCircularity": 1.0,
-            "minSolidity": 0.0,
-            "maxSolidity": 1.0,
-            "minAspectRatio": 0.0,
-            "maxAspectRatio": 2147483600.0,
-            "minEccentricity": 0.0,
-            "maxEccentricity": 1.0,
-            "minFeret": 0.0,
-            "maxFeret": 2147483600.0,
-            "allowEdgeTouching": true
+            "minColocSize": 1.0,
+            "sizeUnit": "PERCENT",
+            "multiplicity": "MANY_TO_MANY",
+            "classForOverlappingAreas": "UNSET",
+            "markObjectsOf": "UNSET",
+            "markAs": "UNSET",
+            "filterClasses": []
           }
         }
       ],
@@ -486,157 +300,6 @@
             {
               "step": 3,
               "param": "channel"
-            }
-          ]
-        },
-        {
-          "key": "classes_ch1_allspots",
-          "label": "ch1@allspots",
-          "description": "",
-          "section": "Classes",
-          "default": "15",
-          "bindings": [
-            {
-              "step": 2,
-              "param": "evs"
-            },
-            {
-              "step": 7,
-              "param": "mark_objects_of"
-            },
-            {
-              "step": 5,
-              "param": "input_classes"
-            },
-            {
-              "step": 7,
-              "param": "classes_to_coloc"
-            },
-            {
-              "step": 8,
-              "param": "classes_to_coloc"
-            },
-            {
-              "step": 9,
-              "param": "input_classes"
-            }
-          ]
-        },
-        {
-          "key": "classes_ch2_allspots",
-          "label": "ch2@allspots",
-          "description": "",
-          "section": "Classes",
-          "default": "1",
-          "bindings": [
-            {
-              "step": 4,
-              "param": "evs"
-            },
-            {
-              "step": 8,
-              "param": "mark_objects_of"
-            },
-            {
-              "step": 6,
-              "param": "input_classes"
-            },
-            {
-              "step": 7,
-              "param": "classes_to_coloc"
-            },
-            {
-              "step": 8,
-              "param": "classes_to_coloc"
-            },
-            {
-              "step": 11,
-              "param": "input_classes"
-            }
-          ]
-        },
-        {
-          "key": "classes_tetraspeck_spot",
-          "label": "tetraspeck@spot",
-          "description": "",
-          "section": "Classes",
-          "default": "16",
-          "bindings": [
-            {
-              "step": 5,
-              "param": "overlapping_with"
-            },
-            {
-              "step": 6,
-              "param": "overlapping_with"
-            }
-          ]
-        },
-        {
-          "key": "classes_ch1_coloc_ch2",
-          "label": "ch1@coloc_ch2",
-          "description": "",
-          "section": "Classes",
-          "default": "7",
-          "bindings": [
-            {
-              "step": 7,
-              "param": "mark_as"
-            },
-            {
-              "step": 10,
-              "param": "input_classes"
-            }
-          ]
-        },
-        {
-          "key": "classes_ch2_coloc_ch1",
-          "label": "ch2@coloc_ch1",
-          "description": "",
-          "section": "Classes",
-          "default": "11",
-          "bindings": [
-            {
-              "step": 8,
-              "param": "mark_as"
-            },
-            {
-              "step": 12,
-              "param": "input_classes"
-            }
-          ]
-        },
-        {
-          "key": "classes_ch1_noncoloc",
-          "label": "ch1@noncoloc",
-          "description": "",
-          "section": "Classes",
-          "default": "12",
-          "bindings": [
-            {
-              "step": 9,
-              "param": "output_class"
-            },
-            {
-              "step": 10,
-              "param": "output_class"
-            }
-          ]
-        },
-        {
-          "key": "classes_ch2_noncoloc",
-          "label": "ch2@noncoloc",
-          "description": "",
-          "section": "Classes",
-          "default": "13",
-          "bindings": [
-            {
-              "step": 11,
-              "param": "output_class"
-            },
-            {
-              "step": 12,
-              "param": "output_class"
             }
           ]
         },
@@ -728,10 +391,65 @@
             {
               "step": 7,
               "param": "min_coloc_size"
+            }
+          ]
+        },
+        {
+          "key": "classes_ch1_allspots",
+          "label": "ch1@allspots",
+          "description": "",
+          "section": "Classes",
+          "default": "1",
+          "bindings": [
+            {
+              "step": 2,
+              "param": "evs"
             },
             {
-              "step": 8,
-              "param": "min_coloc_size"
+              "step": 5,
+              "param": "input_classes"
+            },
+            {
+              "step": 7,
+              "param": "classes_to_coloc"
+            }
+          ]
+        },
+        {
+          "key": "classes_ch2_allspots",
+          "label": "ch2@allspots",
+          "description": "",
+          "section": "Classes",
+          "default": "2",
+          "bindings": [
+            {
+              "step": 4,
+              "param": "evs"
+            },
+            {
+              "step": 6,
+              "param": "input_classes"
+            },
+            {
+              "step": 7,
+              "param": "classes_to_coloc"
+            }
+          ]
+        },
+        {
+          "key": "classes_tetraspeck_spot",
+          "label": "tetraspeck@spot",
+          "description": "",
+          "section": "Classes",
+          "default": "3",
+          "bindings": [
+            {
+              "step": 5,
+              "param": "overlapping_with"
+            },
+            {
+              "step": 6,
+              "param": "overlapping_with"
             }
           ]
         }

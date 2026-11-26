@@ -719,19 +719,10 @@ def sc_results_split():
     click(*RESULTS_FULL, wait=2)   # "split" is saved with the view: leave it off
 
 
-def sc_results_export():
+def sc_results_on_image():
     results("list")
-    click(600, 557, wait=1)
-    click(*EXPORT, wait=1.5)
-    click(1017, 293, wait=1)       # Images with objects drawn (PNG): shows "Draw the objects"
-    hover(1000, 899)
-    shot("screenshot-results-export-dialog")
-    click(1047, 487, wait=1)       # More options › (lower with "Draw the objects" shown)
-    hover(1000, 899)
-    shot("screenshot-results-export-more")
-    click(1266, 862)               # Close
-    hover(1200, 557)
-    click(1360, 557, wait=5)       # Show on image ↗
+    click(600, 227, wait=1)        # a row: its "Show on image ↗" appears at the end
+    click(1368, 229, wait=5)       # Show on image ↗
     away()
     shot("screenshot-results-on-image")
 
@@ -875,6 +866,66 @@ def wait_for_run_button(timeout=120):
     print("  (the analysis didn't finish in time)")
 
 
+def sc_about_system():
+    """EVA › About › System: the GPU row (on the virtual display: no GPU, AI on the CPU)."""
+    open_project()
+    click(*EVA)
+    click(60, 569, wait=2)         # About
+    click(703, 176, wait=6)        # System - the GPU check takes a moment
+    away()
+    shot("screenshot-about-system")
+
+
+# The Exports mode (Ctrl+4): the list left, the export's entries in the
+# middle, the selected entry's settings right.
+EXPORTS_NEW = (270, 74)
+EXPORT_NAME = (510, 78)
+EXPORT_RUN_MENU = (780, 78)
+
+
+def sc_exports():
+    open_project()
+    key("ctrl+4", wait=2)
+    click(*EXPORTS_NEW, wait=1.5)  # a data export: images.csv
+    click(*EXPORT_NAME)
+    key("ctrl+a")
+    type_text("Spot counts")
+    key("Return")
+    click(877, 151)                # Outputs: A row per Objects
+    click(877, 427)                # and Plate heatmap
+    click(816, 508, wait=1)        # Run after analysis
+    click(*EXPORTS_NEW, wait=1.5)
+    click(*EXPORT_NAME)
+    key("ctrl+a")
+    type_text("Overlays for the paper")
+    key("Return")
+    click(506, 234, wait=1.5)      # Add: Drawn images (selected)
+    click(884, 480)                # CLASSES: untick cy7@spot,
+    click(884, 552)                # coloc@cy5_fitc
+    click(884, 576, wait=1)        # and tetraspeck@bead - cy5 and fitc stay
+    click(1100, 760)               # off the name field: no caret
+    away()
+    shot("screenshot-exports-drawn-images")
+    click(160, 121, wait=1.5)      # the first export
+    click(530, 178, wait=1.5)      # its data entry: Outputs
+    away()
+    shot("screenshot-exports-list")
+    click(1054, 74, wait=1.5)      # Columns
+    away()
+    shot("screenshot-exports-columns")
+    click(*EXPORT_RUN_MENU, wait=1.5)
+    click(494, 184, wait=1)        # tick the older analysis too: "Run on 2 analyses"
+    away()
+    shot("screenshot-exports-run-on")
+
+
+def sc_exports_this_view():
+    results("list")
+    click(*EXPORT, wait=2)         # Export… : Export this view
+    hover(1000, 899)
+    shot("screenshot-exports-this-view")
+
+
 SCENES = {
     "images": sc_images, "image-panel": sc_image_panel, "image-ortho": sc_image_ortho, "image-rgb": sc_image_rgb, "go-to-image": sc_go_to_image, "file-dialog": sc_file_dialog, "workspace": sc_workspace, "pipeline": sc_pipeline,
     "pick-pipeline": sc_pick_pipeline, "add-step": sc_add_step,
@@ -883,12 +934,14 @@ SCENES = {
     "compare": sc_compare, "switcher": sc_switcher, "classes": sc_classes, "annotate": sc_annotate,
     "objects": sc_objects, "measurements": sc_measurements, "settings": sc_settings, "dialogs": sc_dialogs, "modules": sc_modules,
     "results-list": sc_results_list, "results-plate": sc_results_plate, "results-charts": sc_results_charts,
-    "results-split": sc_results_split, "results-export": sc_results_export,
+    "results-split": sc_results_split, "results-on-image": sc_results_on_image,
     "results-views": sc_results_views, "results-delete": sc_results_delete,
     "results-tracks": sc_results_tracks, "results-paths": sc_results_paths,
     "results-trees": sc_results_trees, "results-profile": sc_results_profile,
     "image-ruler": sc_image_ruler,
     "run": sc_run,                 # writes a second analysis: after the results scenes
+    "exports": sc_exports,         # Run ▾ lists both analyses: after "run"
+    "exports-this-view": sc_exports_this_view, "about-system": sc_about_system,
     "series": sc_series,
     "start-page": sc_start_page,
 }

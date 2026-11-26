@@ -3,47 +3,48 @@ title: AI UNet Segmentation
 description: Semantic segmentation using a pretrained U-Net model.
 ---
 
-The **AI UNet Segmentation** command runs semantic segmentation using a pretrained [U-Net](https://en.wikipedia.org/wiki/U-Net) model exported as TorchScript. Unlike [AI Stardist Segmentation](/commands/ai-segmentation/stardist/), U-Net produces only a foreground/background mask - it has no notion of individual object instances. Touching objects must be separated with a follow-up step (see [Splitting touching objects](#splitting-touching-objects) below).
+The **AI UNet Segmentation** command runs semantic segmentation using a pretrained [U-Net](https://en.wikipedia.org/wiki/U-Net) model. Unlike [AI Stardist Segmentation](/commands/ai-segmentation/stardist/), U-Net produces only a foreground/background mask - it has no notion of individual object instances. Touching objects must be separated with a follow-up step (see [Splitting touching objects](#splitting-touching-objects) below).
 
 U-Net's defining feature is its symmetric shape: an encoder repeatedly downsamples the image to build up coarse, high-level context, and a decoder mirrors it back up to full resolution - but at each level, the decoder also receives the encoder's same-resolution features directly via a "skip connection", so fine spatial detail lost during downsampling doesn't have to be reconstructed from scratch.
 
 ![An encoder downsamples for context; a decoder upsamples back to full resolution, with skip connections carrying fine detail across](../../../../assets/figures/cmd-unet.svg)
 
-:::note[Build requirement]
-AI segmentation commands are only available in builds with the `ai` Cargo feature enabled (via [tch-rs](https://github.com/LaurentMazare/tch-rs)/libtorch).
-:::
-
 ## Parameters
 
 | Parameter                 | Description                                                                                                                                                     |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Model path**            | Path to a TorchScript-exported U-Net model (`.pt` / `.pth`).                                                                                                    |
-| **Segmentation Class**    | The segmentation class assigned to pixels classified as foreground.                                                                                             |
+| **Model path**            | The U-Net model file (`.evanet` or `.safetensors`) - see [Getting a model](#getting-a-model).                                                                                     |
+| **Segmentation class**    | The segmentation class assigned to pixels classified as foreground.                                                                                             |
 | **Probability threshold** | Probability above which a pixel is classified as foreground. Range: 0.0–1.0 (default 0.5).                                                                      |
-| **Output mode**           | How to interpret a multi-channel model output - `SoftmaxClasses` or `IndependentChannels`. Ignored for single-channel outputs. See [Output mode](#output-mode). |
-| **Foreground channel**    | Index of the channel holding the foreground probability, used only when the output has more than one channel. Range: 0–16 (default 1).                          |
-| **Boundary channel**      | Index of an optional boundary channel for boundary-aware models. Set to `-1` to disable (default). Range: −1–16.                                                |
-| **Boundary threshold**    | Boundary probability at or above which a pixel is excluded from the foreground. Only used when **Boundary channel** is enabled. Range: 0.0–1.0 (default 0.5).   |
-| **Piece Size** | _(advanced)_ How large the pieces are that a large tile runs through the network in: smaller ones take less RAM, larger ones are faster. **Auto** (default) or **Fixed** with a **Side** (default 1024 px, 256-4096) - see [Large tiles](#large-tiles). |
+| **Output mode**           | _(advanced)_ How to interpret a multi-channel model output - **Softmax classes** (default) or **Independent channels**. Ignored for single-channel outputs. See [Output mode](#output-mode). |
+| **Foreground channel**    | _(advanced)_ Index of the channel holding the foreground probability, used only when the output has more than one channel. Range: 0–16 (default 1).                          |
+| **Boundary channel**      | _(advanced)_ Index of an optional boundary channel for boundary-aware models. Set to `-1` to disable (default). Range: −1–16.                                                |
+| **Boundary threshold**    | _(advanced)_ Boundary probability at or above which a pixel is excluded from the foreground. Only used when **Boundary channel** is enabled. Range: 0.0–1.0 (default 0.5).   |
+| **Piece size**            | _(advanced)_ How large the pieces are that a large tile runs through the network in: smaller ones take less RAM, larger ones are faster. **Auto** (default) or **Fixed** with a **Side** (default 1024 px, 256-4096) - see [Large tiles](#large-tiles). |
+| **Normalization**         | _(advanced)_ How the image is scaled before the model sees it, computed over each tile. **Model default** (default): what the model file says it was trained with - for the bioimage.io U-Nets zero mean and unit variance, for others possibly nothing. **Percentile**: your own **Low** and **High** percentile (0–100, defaults 1 and 99.8) become 0 and 1. **Off**: the pixels as read, scaled by their bit depth to 0..1. |
 
-## Model requirements
+## Getting a model
 
-The model must accept a `[1, 1, H, W]` single-channel float tensor and return either:
+EVAnalyzer runs U-Nets itself and reads its model weights as `.evanet` or `.safetensors` files (`.evanet` is a safetensors file with EVAnalyzer's own extension). Ready-made U-Nets are on the [Add-ons page](/add-ons/#ai-models) - download the `.evanet` file and point **Model path** at it.
 
-- a `[1, 1, H, W]` tensor of per-pixel foreground probabilities (the model already applies its final sigmoid), or
-- a `[1, C, H, W]` tensor with more than one channel, in which case **Output mode** and **Foreground channel** decide how the foreground probability is extracted.
+Supported is the U-Net architecture of [torch-em](https://github.com/constantinpape/torch-em) (`UNet2d`), which most U-Nets on [bioimage.io](https://bioimage.io) use. The step feeds the model one channel, so the model must take a single-channel image. It gives either:
 
-Any tile size works. U-Nets halve the image four times and fail on sizes that aren't a multiple of 16, so EVAnalyzer mirror-pads each tile to a multiple of 16 plus a 16 px border - context for the pixels at the tile edge, like the "halo" bioimage.io models declare - and crops the prediction back to the tile.
+- one channel: the per-pixel foreground probability (the model applies its final sigmoid itself), or
+- more than one channel, in which case **Output mode** and **Foreground channel** decide how the foreground probability is taken.
+
+Converting another torch-em U-Net takes two steps with the dev tools of the EVAnalyzer repository: [`export_unet_weights.py`](https://github.com/evanalyzer/evanalyzer/blob/main/docs/export_unet_weights.py) writes the network's weights as a safetensors file, and the `convert_unet` example of the `evanalyzer_nn` crate adds the architecture (from the model's `rdf.yaml`) and writes the `.evanet` file. This needs EVAnalyzer [built from source](/development/building/); the usage is described at the top of `crates/nn/examples/convert_unet.rs`.
+
+Any tile size works. A U-Net halves the image several times (four times for the usual depth of 4) and fails on sizes that aren't a multiple of 16 then, so EVAnalyzer mirror-pads each tile to that multiple plus a 16 px border - context for the pixels at the tile edge, like the "halo" bioimage.io models declare - and crops the prediction back to the tile. On a GPU the convolutions run in half precision (f16); the results match the CPU's up to rounding. See [Where AI models run](/ai/overview/#where-ai-models-run).
 
 ## Output mode
 
 | Mode                    | Use for                                                                                                                                                                                                        |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **SoftmaxClasses**      | A mutually-exclusive class head (e.g. a 2-class background/foreground classifier). Softmax is applied across channels first, then **Foreground channel** is read (typically `1` for a 2-class head).           |
-| **IndependentChannels** | Independent, already-activated probability maps that are _not_ mutually exclusive - e.g. a foreground-mask channel plus a separate boundary channel. **Foreground channel** is read directly, with no softmax. |
+| **Softmax classes**     | A mutually-exclusive class head (e.g. a 2-class background/foreground classifier). Softmax is applied across channels first, then **Foreground channel** is read (typically `1` for a 2-class head).           |
+| **Independent channels** | Independent, already-activated probability maps that are _not_ mutually exclusive - e.g. a foreground-mask channel plus a separate boundary channel. **Foreground channel** is read directly, with no softmax. |
 
 :::caution
-Boundary-aware models (mask + boundary heads) must use `IndependentChannels`. Running softmax across mask and boundary channels, or picking the boundary channel by mistake, is the most common cause of "I get outlines, not filled objects".
+Boundary-aware models (mask + boundary heads) must use **Independent channels**. Running softmax across mask and boundary channels, or picking the boundary channel by mistake, is the most common cause of "I get outlines, not filled objects".
 :::
 
 ## Splitting touching objects
@@ -54,7 +55,7 @@ U-Net emits one shared class for "foreground", so two touching objects become a 
 
 Models that predict an explicit boundary channel - e.g. bioimage.io's [`affable-shark`](https://bioimage.io/#/?id=affable-shark) (_NucleiSegmentationBoundaryModel_) - let you carve the boundary out as a thin gap between objects:
 
-1. Set **Output mode** to `IndependentChannels`.
+1. Set **Output mode** to **Independent channels**.
 2. Set **Boundary channel** to the model's boundary channel index (commonly `1`).
 3. Set **Boundary threshold** (~0.5). A pixel is foreground only where the foreground probability reaches **Probability threshold** _and_ the boundary probability stays below **Boundary threshold**.
 4. Chain a plain [Connected Components](/commands/segmentation/connected-components/) afterward - no watershed needed:
@@ -77,7 +78,7 @@ AI UNet Segmentation → Connected Components → Watershed → Extract Objects
 
 ## Large tiles
 
-A tile up to the piece size runs through the network whole; a larger one - e.g. of a whole slide - runs in square pieces, each with a margin (halo) as wide as the model's view, so the pieces fit together without seams. **Piece Size** sets their side:
+A tile up to the piece size runs through the network whole; a larger one - e.g. of a whole slide - runs in square pieces, each with a margin (halo) as wide as the model's view, so the pieces fit together without seams. **Piece size** sets their side:
 
 - **Auto**: for a model that sees only a limited neighbourhood, as large as this computer's RAM allows - 2048, 1024 or 512 px; the result is the same whatever the size, up to rounding. A model that normalises by the whole image (InstanceNorm) always gets 1024 px with a 128 px halo, because there the piece size changes the result a little (0.06-0.18 % of the pixels) - so it is the same on every computer.
 - **Fixed**: the same **Side** for every model on every computer.

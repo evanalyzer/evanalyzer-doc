@@ -35,7 +35,7 @@ Because the merge decision is "do these two fragments touch, however far apart t
 
 ## Settings
 
-Cross-tile object merging is configured under **EVA › [Project settings…](/guide/settings/)**, section **Object merging**:
+Cross-tile object merging is configured under **EVA › [Settings…](/guide/settings/)**, section **Object merging**:
 
 ![The settings sheet searched for "merge": Merge objects across tiles, Exclude classes, Connectivity, Max fragments per group](../../../assets/screenshots/screenshot-project-settings-cross-tile-merging.png)
 

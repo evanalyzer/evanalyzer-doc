@@ -3,22 +3,17 @@ title: AI Models
 description: Overview of the deep-learning segmentation models supported by EVAnalyzer.
 ---
 
-EVAnalyzer can run pretrained deep-learning models as a segmentation step in a pipeline, in builds with the `ai` Cargo feature enabled (via [tch-rs](https://github.com/LaurentMazare/tch-rs)/libtorch). Models are supplied by you as a TorchScript export (`.pt`/`.pth`) - EVAnalyzer does not bundle or download any models itself.
-
-:::tip[Importing a model from bioimage.io]
-Rather than configuring a model's parameters by hand, you can import a [bioimage.io](https://bioimage.io) model's `rdf.yaml` directly from the command picker, which auto-detects the architecture and pre-fills the step for you. See [Importing bioimage.io Models](/ai/bioimageio-import/).
-:::
+EVAnalyzer can run pretrained deep-learning models as a segmentation step in a pipeline. The models run inside EVAnalyzer itself - there is nothing extra to install, and every package can run them. A model is one weights file in the [safetensors](https://github.com/huggingface/safetensors) format, named `.safetensors` or `.evanet` (EVAnalyzer's own extension for the same format). Ready-made models are on the [Add-ons page](/add-ons/#ai-models); each command page says how to convert other models of the same architecture.
 
 Looking for the opposite direction - a model built from your own annotations rather than one you supply? See [Training a Classifier](/ai/training/), which trains a Random Forest, k-Nearest Neighbors, or neural-network pixel/object classifier from examples you paint directly on your images.
 
-Four architectures are currently implemented as pipeline commands:
+Three architectures are implemented as pipeline commands:
 
 | Model                                           | Predicts                                  | Separates touching objects?       |
 | ----------------------------------------------- | ----------------------------------------- | --------------------------------- |
 | [Stardist](/commands/ai-segmentation/stardist/) | Star-convex polygon per object instance   | Yes, directly                     |
 | [UNet](/commands/ai-segmentation/unet/)         | Per-pixel foreground/background mask      | No - requires a follow-up step    |
 | [Cellpose](/commands/ai-segmentation/cellpose/) | Flow field (dY/dX) + cell-probability map, via a Cellpose-SAM model | Yes, directly (via flow dynamics) |
-| [YOLOv5](/commands/ai-segmentation/yolov5/)     | Box, class and (for `-seg` models) mask per object | Yes, directly                     |
 
 ---
 
@@ -28,7 +23,7 @@ Four architectures are currently implemented as pipeline commands:
 
 **When to use it:** objects that are roughly convex and don't overlap - stained nuclei are the classic case.
 
-See the [Stardist command reference](/commands/ai-segmentation/stardist/) for parameters and model output requirements.
+See the [Stardist command reference](/commands/ai-segmentation/stardist/) for parameters and the supported models.
 
 ---
 
@@ -47,21 +42,11 @@ See the [UNet command reference](/commands/ai-segmentation/unet/) for the full p
 
 ## Cellpose
 
-[Cellpose-SAM](https://github.com/MouseLand/cellpose) predicts a **flow field**: a vector at every pixel pointing toward the centre of the object it belongs to, plus a cell-probability map. It pairs Cellpose's original flow-field dynamics with a transformer image encoder from Meta's Segment Anything Model (SAM) for improved generalization over earlier, convolutional Cellpose versions. EVAnalyzer's [Cellpose](/commands/ai-segmentation/cellpose/) command follows these flows pixel by pixel until they converge to a sink, then groups pixels that converge to the same sink into one instance - recovering individual objects directly, including ones with irregular or overlapping shapes that defeat star-convex polygons. Ready-made model exports are on the [Add-ons page](/add-ons/#ai-models).
+[Cellpose-SAM](https://github.com/MouseLand/cellpose) predicts a **flow field**: a vector at every pixel pointing toward the centre of the object it belongs to, plus a cell-probability map. It pairs Cellpose's original flow-field dynamics with a transformer image encoder from Meta's Segment Anything Model (SAM) for improved generalization over earlier, convolutional Cellpose versions. EVAnalyzer's [Cellpose](/commands/ai-segmentation/cellpose/) command follows these flows pixel by pixel until they converge to a sink, then groups pixels that converge to the same sink into one instance - recovering individual objects directly, including ones with irregular or overlapping shapes that defeat star-convex polygons. The ready-made model is on the [Add-ons page](/add-ons/#ai-models).
 
 **When to use it:** whole cells (cytoplasm), irregular morphology, or any case where objects aren't well approximated by convex polygons.
 
-See the [Cellpose command reference](/commands/ai-segmentation/cellpose/) for parameters, the download/setup workflow, and model output requirements.
-
----
-
-## YOLOv5
-
-[YOLOv5](https://github.com/ultralytics/yolov5) is a fast single-pass object detector. For every object it predicts a bounding box, a confidence and a class; segmentation models (`yolov5*-seg`) additionally predict the object's mask. EVAnalyzer's [YOLOv5](/commands/ai-segmentation/yolov5/) command runs the model in overlapping 640×640 windows, merges duplicates with non-maximum suppression and maps each model class to a project segmentation class.
-
-**When to use it:** models trained with the YOLOv5 tooling, objects of several types that one model should tell apart, or when only bounding-box detection is needed.
-
-See the [YOLOv5 command reference](/commands/ai-segmentation/yolov5/) for parameters and export instructions.
+See the [Cellpose command reference](/commands/ai-segmentation/cellpose/) for parameters, the download/setup workflow, and how to convert other checkpoints.
 
 ---
 
@@ -69,9 +54,24 @@ See the [YOLOv5 command reference](/commands/ai-segmentation/yolov5/) for parame
 
 ```
 Does the model predict individual object instances directly?
-  ├─ Star-convex polygon export (probability + ray distances) → Stardist
-  ├─ Flow field + cell-probability export (dY, dX, cellprob)   → Cellpose
-  ├─ YOLOv5 export (boxes + classes, optionally masks)         → YOLOv5
+  ├─ StarDist model (probability + ray distances)              → Stardist
+  ├─ Cellpose-SAM model (flow field + cell probability)         → Cellpose
   └─ No, it's a semantic mask (foreground vs. background, optionally + boundary)
               └─ UNet, with Connected Components (+ Watershed or boundary carving)
 ```
+
+---
+
+## Where AI models run
+
+AI models run on every **discrete GPU** EVAnalyzer finds - a graphics card with its own memory, from NVIDIA, AMD or Intel - and otherwise on the CPU. All they need is the normal graphics driver: on Windows and Linux it must support Vulkan (current drivers do), there is no CUDA or other extra download. Integrated GPUs (sharing the computer's RAM, e.g. Intel's in most laptops) and software renderers are never used. On a Mac this means the CPU: Apple Silicon's GPU shares the RAM and counts as integrated. See [System Requirements](/getting-started/system-requirements/#gpu-for-ai-models).
+
+To see where AI runs on your computer, open **EVA › About › System**: the **GPU** row names the GPU AI runs on, or says why AI runs on the CPU - see [Checking the GPU](/getting-started/installation/#checking-the-gpu).
+
+- **Choosing the devices** - by default every discrete GPU is used. On the command line, `--ai-devices cpu` keeps AI on the CPU and `--ai-devices 0,2` uses only those GPUs (for a server: `workers.ai_devices`, see [Remote Control](/remote/remote-control/)).
+- **Several models at once** - each GPU runs one model at a time by default; `--gpu-slots N` (server: `workers.gpu_slots`) lets it run more, for GPUs with memory to spare.
+- **Out of GPU memory** - if an image doesn't fit into the GPU's memory, that one run is done on the CPU and the GPU stays in use for the next. If a GPU keeps failing, it runs fewer models at once and is finally given up; then the CPU takes over. The log says so.
+- **The first run on a GPU is slower** - EVAnalyzer first finds the fastest way to run each model on that GPU (for Cellpose-SAM about 28 s more on the first image). The result is kept in the `cache/gpu` folder of [EVAnalyzer's folder](/guide/settings/#where-evanalyzer-stores-its-data), so later runs - also after a restart - start at full speed. Another GPU or a new EVAnalyzer version tunes again.
+- **Same results** - on a GPU the networks compute in half precision (f16), so results differ from the CPU's only by rounding.
+
+The [classifiers you train yourself](/ai/training/) always run on the CPU.

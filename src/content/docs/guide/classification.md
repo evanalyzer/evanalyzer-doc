@@ -93,7 +93,7 @@ Above the list are a **class filter** and a **search**. The class filter's menu 
 
 **⋯ › Show as a table** moves the objects to a table at the bottom of the window, between the left and right panels: one line per object with its **ID**, **classes**, **area**, **circularity** and the **mean** of each channel. **⋯ › Columns** picks the columns. The class filter and the search sit in the table's head. **Show as a list** brings back the list.
 
-Whether an image opens with the list or the table is set in **EVA › Project settings… › Viewport › Objects as a table**.
+Whether an image opens with the list or the table is set in **EVA › Settings… › Viewport › Objects as a table**.
 
 ![The objects table at the bottom of the window, filtered with area > 40 in its head: ID, classes, area, circularity and the mean of each channel](../../../assets/screenshots/screenshot-objects-table.png)
 

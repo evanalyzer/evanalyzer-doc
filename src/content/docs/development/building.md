@@ -52,6 +52,8 @@ cargo build-linux-arm
 
 Build artifacts are placed in `target/<target>/release/`.
 
+The AI models are built into the program - there is no separate AI library and nothing to download for them. A build runs them on a discrete GPU through wgpu (Vulkan on Windows and Linux) when there is one, otherwise on the CPU.
+
 ## Workspace crates
 
 The workspace is split into focused crates:
@@ -60,6 +62,7 @@ The workspace is split into focused crates:
 | ----------------- | ------------------------------------------------------------------------------------- |
 | `evanalyzer_core` | Image I/O ([scopeio](https://github.com/evanalyzer/scopeio)), processing algorithms, object model, pipeline execution |
 | `evanalyzer_cfg`  | Project settings, JSON serialisation, pipeline command configuration                  |
+| `evanalyzer_nn`   | AI models (Cellpose-SAM, StarDist, U-Net) and trained classifiers on [Burn](https://burn.dev/) - GPU through wgpu, else the CPU |
 | `evanalyzer_app`  | Application handle, shared project state                                              |
 | `evanalyzer_gui`  | Slint-based desktop GUI - viewport, histogram, annotation tools, classification panel |
 | `evanalyzer_cli`  | Command-line interface for headless batch analysis                                    |

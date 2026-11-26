@@ -29,6 +29,11 @@ A project file's root object (`ProjectSettings`) has these top-level fields:
 | `pipelines` | The array of analysis pipelines - see below. |
 | `commandGroups` | The [command groups](/guide/modules/) of the project - see [Command Groups](#command-groups). |
 | `tileMerge` | The [cross-tile merging](/fundamentals/cross-tile-merging/) settings. |
+| `editor` | What the editor keeps with the project: pinned settings, the images previewed and analysed, and the classes hidden in the viewer (`hiddenClasses`, `showUnclassifiedObjects`). |
+| `resultsViews` | The project's [Results views](/guide/results/#views). |
+| `exports` | The project's [exports](/guide/exports/) - see [Exports](#exports). |
+
+In `images`, each image's `review` holds its [note, marker and leave out](/guide/images/#notes-markers-and-leaving-out) (`note`, `marker`, `leaveOut`), `skippedFolders` the folders an analysis leaves out and `collapsedFolders` the folders folded in the images list.
 
 ## Pipelines and Steps
 
@@ -109,7 +114,54 @@ The `plate` object (`PlateSettings`) holds the settings of the [Plate view](/gui
 - `wellLayout` - `"AUTO"` or a fixed grid `{"FIXED": {"rows": 2, "cols": 3}}`.
 - `wellImageOrder` - for a fixed well grid: the image number shown at each grid position, row by row (`[1, 2, 3, 4]` = number order). Rearranging images by drag and drop in the well view writes this list.
 
-Project files with the older plate format are migrated automatically when opened. The current project schema version is 4; older files are migrated forward when opened.
+Project files with the older plate format are migrated automatically when opened.
+
+## Exports
+
+`exports` is a list of [exports](/guide/exports/), each a recipe for the files written from an analysis' results. Missing means no exports. Keys are camelCase and values SCREAMING_SNAKE_CASE, like the rest of the file:
+
+```json
+"exports": [
+  {
+    "id": 3,
+    "name": "Per image for R",
+    "prefix": "exp1",
+    "lengthUnit": "UM",
+    "output": { "location": "RESULTS_FOLDER", "folder": "", "ifExists": "OVERWRITE" },
+    "runAfterAnalysis": true,
+    "tableFormat": 1,
+    "entries": [
+      { "kind": "DATA", "outputs": ["OBJECTS", "IMAGES", "PLATE"],
+        "format": "CSV", "classes": [3, 5],
+        "columns": ["count", "area_nm2", "intensity_mean_gray_ch1"],
+        "aggregations": ["AVG", "MEDIAN"], "heatmap": { "colors": "VIRIDIS" } },
+      { "kind": "DRAWN_IMAGES", "classes": [3], "style": "OUTLINE" },
+      { "kind": "SCRIPT", "language": "R", "file": "scripts/uptake_stats.R", "output": "stats" }
+    ]
+  }
+]
+```
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `id` | required | Unique among the exports, stable while the export exists. |
+| `name` | required | Not empty, unique ignoring case. The command line's `--export <name>`. |
+| `prefix` | none | Put in front of every file name: `{prefix}_{name}`. |
+| `lengthUnit` | `"UM"` | `"UM"` or `"NM"`: the unit of lengths, areas and volumes in the tables and their column names. |
+| `output` | results folder | `location` `"RESULTS_FOLDER"` (the analysis' folder; `folder` a subfolder in it, `""` the folder itself) or `"FIXED_FOLDER"` (`folder` relative to the project's folder, never `..`); `ifExists` `"OVERWRITE"` or `"RENAME"` (`name_2.csv`, …). |
+| `runAfterAnalysis` | `false` | Run as the last step of every analysis. |
+| `tableFormat` | `1` | The [table format](/guide/exports/#table-format-1) the files are written in. Kept as it is by newer versions. |
+| `entries` | `[]` | What to write, in this order: `DATA` (tables and heatmaps), `DRAWN_IMAGES` (PNGs with the objects drawn) or `SCRIPT` (an R or Python file inside `scripts/`). |
+
+A `DATA` entry's `columns` are the column keys the Results views use (`count`, `area_nm2`, `intensity_mean_gray_ch1`, `measurement:<key>`, `coloc:…`); the unit in the written file follows `lengthUnit`. Its other keys - `outputs`, `aggregations`, `images`, `planes`, `split`, `splitInto`, `transposed`, `emptyClasses`, `children`, `parents`, `tracks`, `timeCourse`, `profile`, `heatmap`, … - are listed in the [schema](#versioning) under `ExportEntry`.
+
+`project validate` and opening the project check the exports: a missing or duplicate name, an unknown value, a `folder` with `..`, a data entry without outputs, two entries writing the same file, a script outside `scripts/`. An absolute fixed folder is only warned about - it isn't portable.
+
+An entry a newer version wrote - a new `kind`, or a new value inside an entry - is kept exactly as it is and saved back unchanged; its export can't run until EVAnalyzer is updated. A new value of an export's own settings (`lengthUnit`, `output.*`) comes with a new schema version.
+
+## Schema version
+
+The current project schema version is 5. Version 5 adds `exports`; the step from 4 to 5 changes nothing in the file, so that a version that doesn't know exports refuses the file instead of saving it back without them. Older files are migrated forward when opened.
 
 ## Versioning
 

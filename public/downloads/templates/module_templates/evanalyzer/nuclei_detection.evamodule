@@ -132,23 +132,6 @@
   ],
   "parameters": [
     {
-      "key": "nuclei",
-      "label": "Nuclei",
-      "description": "",
-      "section": "Classes",
-      "default": "2",
-      "bindings": [
-        {
-          "step": 7,
-          "param": "class_mapping.0.object_class"
-        },
-        {
-          "step": 8,
-          "param": "input_classes"
-        }
-      ]
-    },
-    {
       "key": "threshold_method",
       "label": "Threshold method",
       "description": "",
@@ -210,6 +193,23 @@
         {
           "step": 8,
           "param": "size_unit"
+        }
+      ]
+    },
+    {
+      "key": "nuclei",
+      "label": "Nuclei",
+      "description": "",
+      "section": "Classes",
+      "default": "2",
+      "bindings": [
+        {
+          "step": 7,
+          "param": "class_mapping.0.object_class"
+        },
+        {
+          "step": 8,
+          "param": "input_classes"
         }
       ]
     }

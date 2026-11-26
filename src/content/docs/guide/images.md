@@ -1,32 +1,64 @@
 ---
 title: Images
-description: Browse images as a list or a plate, view their channels, adjust the histogram, and annotate them.
+description: Browse images by folder or by group, note and mark them, view their channels, adjust the histogram, and annotate them.
 ---
 
-In **Images** mode (`Ctrl+1`) the **Images** panel on the left lists every image file found in the project's image folder.
+In **Images** mode (`Ctrl+1`) the **Images** panel on the left lists every image file found in the project's image folder. Without images it says _"No images yet"_, with **Select folder**.
 Open a folder with **EVA › Select image folder…** (`Ctrl+Shift+O`) or the folder button in the panel's head; the refresh button reads the folder again.
 
 ## Images panel
 
-The panel's head shows the number of images and the folder. **List | Plate** switches between two ways of showing them.
+The panel's head shows **Images** with their number, the folder on a line of its own (its start, cut when too long, and its last folder whole), the button to select another folder and the refresh button. **Folders | Groups** (**List the images by**) switches between two ways of listing them.
 
-### List
+Each image is one line: its name, ✎ when it has hand-drawn objects, its [note and marker](#notes-markers-and-leaving-out), and its state as a dot - the legend above the list says what the dots mean:
 
-One row per image, with its size, its channels and its state:
+- **analysed** (filled) - part of the analysis open in [Results](/guide/results/),
+- **preview** (an amber ring) - previewed in this session,
+- **new** (a faint ring) - not looked at yet.
 
-- **new** - not looked at yet,
-- **preview** - previewed in this session,
-- **analysed** - part of the analysis open in [Results](/guide/results/).
+Size and channels are in [Image info](#image-info). Type into **Search files and notes… (Ctrl F)** to filter by file name or note. Click a row to show the image - it is also the image the [live preview](/guide/pipelines/#live-preview) runs on.
 
-Type into **Search files…** (`Ctrl+F`) to filter by file name. Click a row to show the image - it is also the image the [live preview](/guide/pipelines/#live-preview) runs on.
+<a id="plate"></a>
 
-### Plate
+### Folders or groups
 
-The images grouped into wells, by the project's plate settings (**EVA › Project settings… › Plate & grouping**, the same as in [Results › Plate](/guide/results/#grouping-images-into-wells)). Each well shows a bar with the state of its images; click a well to list its images below the plate. A plate bigger than 8 × 12 is shown in sections of 8 × 12 - pick one above the plate (_A1–H12 · A13–H24 …_).
+- **Folders** - images in more than one folder get a head per folder with its path, its number of images and how many are analysed (_"✓ 12"_, _"✓ all"_). The head of the folder in view stays pinned at the top of the list while its images scroll by.
+- **Groups** - the wells the project's grouping finds in the image names (**EVA › Settings… › Plate & grouping**, the same as in [Results › Plate](/guide/results/#grouping-images-into-wells)), in plate order, then **No group**. With **Auto** grouping, each folder gets the well-name pattern that fits its images. A group with images from several folders stays one group; its head says so (_"2 folders"_).
 
-![Images panel, Plate: images plate](../../../assets/screenshots/screenshot-images-plate.png)
+Click a head to fold it. The buttons above the list fold or unfold every head (**Fold all folders** / **Fold all groups**, **Unfold all**) and tick or untick them all. Folded folders are kept in the project (an unsaved change, no undo step).
 
-![Images panel, Plate: images list](../../../assets/screenshots/screenshot-images-list.png)
+The box on each head decides what **Run** analyses:
+
+- **Folders** - an unticked folder is **skipped**: the images right in it (not those in its subfolders) are left out of every analysis - in the app, on the command line and on a server. They can still be viewed and previewed. The folders skipped are saved with the project; ticking or unticking is a step for **Undo**.
+- **Groups** - an unticked group stays out of the next runs. These ticks are for this session only: not saved, no undo step, kept until another project opens.
+
+The tab that is open decides which ticks count: in **Groups** only the group ticks, in **Folders** only the saved folder boxes. The **Run analysis** dialog says how many images it analyses (_"1 pipeline · 120 of 480 images"_).
+
+The plate view of the images is gone from the editor; the plate is in [Results › Plate](/guide/results/#plate-view).
+
+![Images panel: images list](../../../assets/screenshots/screenshot-images-list.png)
+
+![Images panel, Groups: images grouped into wells](../../../assets/screenshots/screenshot-images-plate.png)
+
+### Notes, markers and leaving out
+
+Every image can carry a note, a colour marker and a mark to leave it out of the results:
+
+- **Marker** - none or one of six colours (red, orange, yellow, green, blue, purple), to find the image again.
+- **Note** - free text, _"What to remember about this image…"_, e.g. _"bubble in the lower left"_.
+- **Leave out of the results** - the image is still analysed, but not counted in the results. Optionally with a reason: **Out of focus**, **Artefact**, **Empty**, **Staining** or **Other**.
+
+Set them in **Note & marker** of [Image info](#image-info), in the popover of a row's **⋯** (or of its note mark), or in the image chip's **Note** in the top bar. With the image shown, `1` … `6` set a marker, `0` removes it and `N` opens the note and marker. Every change is saved into the project at once; reading the folder again keeps them.
+
+The list shows the marks, and the search finds notes. Once an image has a marker, a **Marked:** row of the six colours appears under the search - and in the image chip's picker: turn colours on to list only the images with one of them, **Show all** to list all again.
+
+An analysis copies the notes, markers and left-out images into its results, where the [results' own copy](/guide/results/#leaving-images-out) can be changed without touching the project. Exports write them as the `marker` and `note` columns of the [rows per image](/guide/exports/#table-format-1).
+
+<div class="evx-shot-todo">
+<strong>Note and marker of an image</strong>
+<span>Images list, a row's ⋯ clicked: the popover with the image's name, the marker row (no marker, six colours, green picked), the note "bubble in the lower left", Leave out of the results on with the reason Artefact. Under the search the Marked: row with green turned on.</span>
+<code>src/assets/screenshots/screenshot-images-note-marker.png</code>
+</div>
 
 ### Go to image
 
@@ -36,20 +68,23 @@ To switch images without the panel, click the **image chip** in the top bar. **G
 
 ## Image info
 
-Below the list, **Image info** shows the selected image in short: **Channels · Z · T**, size, **Pixel size**, **Magnification**. **All metadata ›** shows everything the file holds (**Less ‹** folds it again).
+**Image info** shows the selected image, read from its file. Click its head to fold it to a one-line summary. Its parts:
 
-| Field | Description |
+| Part | Shows |
 | --- | --- |
-| **Magnification** | From the file. |
-| **Channels · Z · T** | Number of channels, Z planes and time frames. |
-| **Channels** | Each channel's name, color and emission wavelength (nm) - color editable, see below. |
-| **Pixel size X Y Z** | In nm - editable, see below. Z is the distance between two planes; **0** means it is unknown. |
-| **Frame interval** | Seconds between two frames of a time-lapse - editable. |
-| **File size**, **Pixel type** | From the file. |
+| **Image** | **Name**, **Series** (the series shown and how many the file has), **Size**, **C · Z · T** (channels, Z planes, time frames), **Pixel type**, **Levels** (pyramid levels), **Acquired**, **Data size**. |
+| **Note & marker** | The image's [note, marker and leave out](#notes-markers-and-leaving-out). |
+| **Channels** | A tile per channel with its name and emission wavelength. The picked channel shows what the file says about its acquisition - **Fluorophore**, **Excitation**, **Exposure**, **Gain**, **Binning**, **Pinhole**, **Zoom**, **Detector**, **Light**, **Ex. filter**, **Em. filter**, **Dichroic** - and its **Emission** and colour, editable (see [Channel color](#channel-color)). |
+| **Calibration** | **Pixel size** **X · Y · Z** in nm and the frame **Interval** in seconds - editable, see below. |
+| **Objective** | **Model**, **Magnification**, **NA**, **Immersion**, **Correction**, **Working dist.**, **Refr. index**. |
+| **Microscope**, **Experiment** | What the file says about the instrument, the experiment and its owner. |
+| **Position**, **Description** | The stage position and the file's description. |
 
-The values come from the file. Change a wrong one; **Reset** brings back the file's value. Changed values apply to the whole project and are marked **edited**.
+A part the file says nothing about is left out. **Format metadata ↗** opens everything else the file holds as a list of keys and values, with **Search keys and values**.
 
-![The Image info card with All metadata › open: channels with their colors, pixel size, frame interval; one value marked "edited"](../../../assets/screenshots/screenshot-image-meta.png)
+The values come from the file. Change a wrong pixel size, interval or channel colour; **Reset** brings back the file's value. Changed values apply to the whole project.
+
+![The Image info card: Image, Note & marker, Channels with one picked and its acquisition, Calibration with pixel size and interval](../../../assets/screenshots/screenshot-image-meta.png)
 
 ### Pixel size
 
@@ -63,42 +98,44 @@ The time between two frames of a time-lapse, in seconds, as read from the file (
 
 ### Channel color
 
-EVAnalyzer colors every channel by its emission wavelength, read from the file. If the file has none or you prefer another color, click the channel's color swatch to open the color chooser:
+EVAnalyzer colors every channel by its emission wavelength, read from the file. If the file has none or you prefer another color, pick the channel's tile under **Channels** in Image info:
 
-- Pick one of the color tiles - each tile is an emission wavelength between 420 nm and 635 nm (pure blue, green and red are at 450, 532 and 635 nm), shown in exactly the color the viewer will use. Or type any wavelength into **Emission (nm)** and press Enter.
-- Click **Done** to close the chooser, or **Reset** to go back to the wavelength stored in the file.
+- Pick one of the color tiles below it - each tile is an emission wavelength between 420 nm and 635 nm (pure blue, green and red are at 450, 532 and 635 nm), shown in exactly the color the viewer will use. Or type any wavelength into **Emission** (nm) and press Enter.
+- **Reset** goes back to the wavelength stored in the file.
 
 The chosen wavelength is saved in the project and applies to that channel in every image of the project. Classes created with **Add classes from image** in the [Classes](/guide/classification/#add-classes-from-the-image) panel take over the channel colors shown in the viewer.
 
-Channels the file gives no wavelength are shown white. To give them distinct colors instead, switch on **Color channels without a wavelength** in **EVA › Project settings… › Viewport** - the colors are then kept in the project as their wavelength.
+Channels the file gives no wavelength are shown white. To give them distinct colors instead, switch on **Color channels without a wavelength** in **EVA › Settings… › Viewport** - the colors are then kept in the project as their wavelength.
 
 Colour (RGB) images keep their fixed red, green and blue channel colors - see [Colour images](#colour-images).
 
-![The color chooser open from a channel swatch: wavelength tiles, Emission (nm), Reset and Done](../../../assets/screenshots/screenshot-image-channel-color.png)
+![A channel picked in Image info › Channels: its acquisition, the wavelength tiles, Emission and Reset](../../../assets/screenshots/screenshot-image-channel-color.png)
 
 ## Image panel
 
-The **Image** panel on the right (its button above the right-hand panels shows and hides it) holds the controls of the viewer.
+The **Image** section at the top of the right-hand panel (`Alt+3` shows and hides it) holds the controls of the viewer.
 
 ### Channels
 
 Each channel of the image with its color, its number (**ch 0**, **ch 1**, …) and an eye that shows or hides it. Click a channel to select it - the histogram shows the selected channel.
 
-- **Grayscale** shows the channels in white instead of their colors. Because overlaid gray channels can't be told apart, only one channel is visible at a time: switching grayscale on keeps the selected channel (or the first visible one), and showing another channel hides the previous one. This holds in [focus mode](/guide/pipelines/#focus-mode) too, also when the focused pipeline reads several channels. The setting is saved in the project.
+- **Grayscale** (in the section's head) shows the channels in white instead of their colors. Because overlaid gray channels can't be told apart, only one channel is visible at a time: switching grayscale on keeps the selected channel (or the first visible one), and showing another channel hides the previous one. This holds in [focus mode](/guide/pipelines/#focus-mode) too, also when the focused pipeline reads several channels. The setting is saved in the project.
 
-The small bar at the bottom left of the image holds the objects: its button shows or hides them (`O`), the slider sets their opacity in percent.
+The bar at the bottom of the image holds the objects: its button shows or hides them (`O`), the slider sets their opacity in percent - see [The image bar](#the-image-bar).
 
 ### Histogram
 
-The histogram of the selected channel, with its black and white points as two lines you can drag. The values are in the image's own units (0 to 2<sup>bits</sup>), the counts on a log scale (**Log** switches to linear).
+The histogram of the selected channel, with its black and white points as two lines you can drag. The values are in the image's own units (0 to 2<sup>bits</sup>); a grid at round values has its numbers under the axis, black and white in bold - a point off the axis is shown at the edge (_"‹ 185"_).
 
-- **Auto-scale** sets black and white from the histogram; double-click the histogram does the same. Its menu (**▾**) does it for every channel of the image.
-- **Values ›** shows the numbers: **Black / white** and **Axis min / max**.
-- **Use for all images** applies these settings to every image of the project.
+- **Auto** at the top right auto-scales the channel: black and white from the histogram. A double-click on the histogram does the same.
+- **⋯** (**Histogram actions**) has **Auto-scale this channel**, **Auto-scale all channels**, **Log counts** (the counts on a log scale) and **Apply to all images** (these settings for every image of the project).
+- The mouse wheel zooms around the pointer, dragging pans; black and white stay where they are. While zoomed, a chip (_"×2.5"_) goes back to the axis before zooming.
+- **▾** (**Larger histogram, scale and values**) makes it larger, with **Black point** and **White point** to type, and the **Histogram scale**: **Fit data** (the lowest to the highest value), **Range** (black to white, a quarter more on each side), **Full** (every possible value) or **Axis min** / **Axis max** typed.
+- With a [breakpoint](/guide/pipelines/#breakpoints), **Histogram of** **Original** or **Breakpoint** picks which image it shows.
 
-An image opened for the first time is auto-scaled, every channel. To start with the full value range instead, switch off **Auto-scale new images** in **EVA › Project settings… › Viewport**. The scaling of each image is kept in the project either way. A [colour image](#colour-images) opens in true colour, with the full range 0-255.
+An image opened for the first time is auto-scaled, every channel. To start with the full value range instead, switch off **Auto-scale new images** in **EVA › Settings… › Viewport**. The scaling of each image is kept in the project either way. A [colour image](#colour-images) opens in true colour, with the full range 0-255.
 
-![The Image panel: channels with their eyes, Grayscale, the histogram of CY5 with its black and white lines, Values open with Black / white and Axis min / max](../../../assets/screenshots/screenshot-image-panel.png)
+![The Image section: channels with their eyes, Grayscale, the histogram of CY5 with its black and white lines, made larger with Black point, White point and the Histogram scale](../../../assets/screenshots/screenshot-image-panel.png)
 
 ### Colour images
 
@@ -111,9 +148,20 @@ An analysis reads a colour image as **one** channel, channel 0 - not as three. I
 
 ![An H&E section open: the Image panel shows RGB · 3 channels with Red, Green and Blue, Colours linked on, and HISTOGRAM · RGB with the three curves](../../../assets/screenshots/screenshot-image-rgb.png)
 
+### The image bar
+
+The bar at the bottom of the image holds, from left to right:
+
+- the objects - shown or hidden (`O`) and their opacity,
+- for a z-stack **Z**, for a time-lapse **T** (see below),
+- the values under the pointer - see [Position and pixel value](#position-and-pixel-value),
+- at the far right the button that folds the bar to a small pill. Folded, it still shows the objects toggle, the planes and the values' dots; **Unfold the bar** opens it again.
+
+Where Z / T and the values don't both fit, one of them shrinks to a chip (_"Z 3/12 ▸"_); a click opens it. The scale bar moves up when the bar needs its line.
+
 ### Z-stack
 
-For images with several Z planes, the bar at the bottom of the image has a **Z** part: the plane shown (_3 / 12_), ◀ ▶ to step through the planes (also `Page Up` / `Page Down`), and a menu that picks how the z-stack is shown. **Fold the bar** shrinks the bar to just its Z and T parts; **Unfold the bar** brings the rest back.
+For images with several Z planes, the bar at the bottom of the image has a **Z** part: the plane shown (_3 / 12_), **‹ ›** to step through the planes (also `Page Up` / `Page Down`, or the mouse wheel over it), and a menu that picks how the z-stack is shown.
 
 The menu's choices:
 
@@ -145,7 +193,7 @@ The two views follow the image's pan and zoom, and a yellow line marks the plane
 
 ### Time-lapse
 
-For images with several frames, **T** steps through the frames (`,` and `.`). **▶** plays the sequence, at the speed set next to it in frames per second.
+For images with several frames, **T** steps through the frames (**‹ ›**, `,` and `.`, or the mouse wheel over it). **▶** plays the sequence, at the speed set next to it in frames per second.
 
 ### Navigator
 
@@ -173,13 +221,13 @@ A physical scale bar is drawn at the bottom right of the image, in nm, µm or mm
 
 ### Position and pixel value
 
-As you move the mouse over the image, the bottom bar shows the cursor's **position** and the **pixel value** of every visible channel - by the channel's name, or _Channel 0_, _Channel 1_, … when the file names none.
+As you move the mouse over the image, the [image bar](#the-image-bar) shows the pointer's **position** (in µm) and the **value** of every channel - each with a dot in the channel's color, its name as the tip. A colour image shows red, green and blue. Off the image, the last values stay, dimmed. Click the values to fold them to their dots; a click on the dots opens them again - this is kept.
 
 To keep a measurement, use the **Marker** tool (`K`) in [annotate mode](#annotating-the-image) and click the position: a marker with the values of all channels stays on the image. Right-click it to remove it.
 
 <div class="evx-shot-todo">
 <strong>Marker and pixel values</strong>
-<span>A marker on the image with the values of all channels, the bottom bar showing position and pixel value.</span>
+<span>A marker on the image with the values of all channels, the image bar showing the position and the value of each channel.</span>
 <code>src/assets/screenshots/screenshot-image-measure-points.png</code>
 </div>
 

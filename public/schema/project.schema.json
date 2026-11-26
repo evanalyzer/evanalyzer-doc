@@ -15,6 +15,14 @@
         "previewedImages": []
       }
     },
+    "exports": {
+      "description": "The project's exports: the tables, images and scripts written from\na run's results, where to and whether after analysis - see\n`docs/exports.md`. Absent in projects before schema 5.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ExportSettings"
+      }
+    },
     "images": {
       "description": "The collection of images and their associated processing states.",
       "$ref": "#/$defs/ImageSettings"
@@ -158,6 +166,66 @@
           }
         }
       }
+    },
+    "AiSegmentationInputNormalizationInputNormalizationSettings": {
+      "description": "How the image is scaled before an AI model sees it - computed over each\ntile (an image up to 4096 x 4096 px is one tile; on a whole slide every\ntile is scaled by its own pixels, so a tile of mostly background has its\nnoise stretched).",
+      "oneOf": [
+        {
+          "description": "What the model was trained with: StarDist the tile's 1st and 99.8th\npercentile, Cellpose its 1st and 99th, a U-Net what its model file\nsays (e.g. zero mean, unit variance).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "MODEL_DEFAULT"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "These percentiles of the tile become 0 and 1.",
+          "type": "object",
+          "properties": {
+            "high": {
+              "description": "The percentile that becomes 1.",
+              "type": "number",
+              "format": "float",
+              "maximum": 100,
+              "minimum": 0
+            },
+            "low": {
+              "description": "The percentile that becomes 0.",
+              "type": "number",
+              "format": "float",
+              "maximum": 100,
+              "minimum": 0
+            },
+            "type": {
+              "type": "string",
+              "const": "PERCENTILE"
+            }
+          },
+          "required": [
+            "type",
+            "low",
+            "high"
+          ]
+        },
+        {
+          "description": "The pixels as read (scaled by their bit depth to 0..1).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "OFF"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        }
+      ]
     },
     "AiSegmentationPieceSizePieceSizeSettings": {
       "description": "How large the pieces are that a large tile runs through a U-Net or\nStarDist network in (square; a tile up to a piece runs whole). Smaller\npieces take less RAM, larger ones are faster - a U-Net on a slide: 1024\n~2.6 GB at once, 2048 ~8.5 GB.",
@@ -321,9 +389,16 @@
           "minimum": 0
         },
         "modelPath": {
-          "description": "Path to a TorchScript-exported Cellpose model (`torch.jit.script`/`torch.jit.trace`).",
+          "description": "The Cellpose-SAM model file (EVAnalyzer's `.evanet`, converted\nonce from Cellpose's own, e.g. `cpsam_v2`).",
           "type": "string",
           "default": ""
+        },
+        "normalization": {
+          "description": "How the image is scaled before the model sees it: by default the\ntile's 1st and 99th percentile become 0 and 1, as Cellpose does.",
+          "$ref": "#/$defs/AiSegmentationInputNormalizationInputNormalizationSettings",
+          "default": {
+            "type": "MODEL_DEFAULT"
+          }
         },
         "probabilityThreshold": {
           "description": "Cell probability above which a pixel takes part in the flow dynamics and\ncan be assigned to an object. The raw cell-probability logits are passed\nthrough a sigmoid first, so this is a probability in `[0, 1]` (Cellpose's\ndefault logit threshold of `0` corresponds to `0.5`).",
@@ -377,6 +452,26 @@
       },
       "required": [
         "name"
+      ]
+    },
+    "ChildLink": {
+      "description": "A link from a parent class to a child class (class ids).",
+      "type": "object",
+      "properties": {
+        "child": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "parent": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "parent",
+        "child"
       ]
     },
     "Class": {
@@ -744,6 +839,254 @@
         }
       }
     },
+    "DataExport": {
+      "description": "Data of the results - tables and heatmaps - with one filter: each\noutput in `outputs` is written with the same columns, values, classes,\nplanes and images (an output that can't take one of them leaves it out,\nsaid in the report). Different filters: a second data export.",
+      "type": "object",
+      "properties": {
+        "aggregations": {
+          "description": "How values are summed up where rows group objects (per image, well,\nfolder, track, time point, heatmap cell).",
+          "type": "array",
+          "default": [
+            "AVG"
+          ],
+          "items": {
+            "$ref": "#/$defs/ExportAggregation"
+          }
+        },
+        "childAggregations": {
+          "description": "How the children's values are summed up (besides their count).",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ExportAggregation"
+          }
+        },
+        "children": {
+          "description": "The children linked to each object (Relate Objects), as the Results\nList shows them.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ChildLink"
+          }
+        },
+        "classes": {
+          "description": "The classes (class ids); `None`: all classes.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          }
+        },
+        "columns": {
+          "description": "The value columns by column key (`count`, `area_nm2`,\n`intensity_mean_gray_ch1`, `measurement:<key>`, ...); `None`: each\noutput's default columns.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "type": "string"
+          }
+        },
+        "emptyClasses": {
+          "description": "Rows per image, well and folder: a row also for classes without\nobjects.",
+          "type": "boolean",
+          "default": false
+        },
+        "format": {
+          "description": "The tables' file format (heatmaps are always `xlsx`).",
+          "$ref": "#/$defs/TableFileFormat",
+          "default": "CSV"
+        },
+        "groupRegex": {
+          "description": "Where the images' wells come from (rows per well, a time course's\nwell lines, the tracks' well): the first capture group of this\nregex on the image name; `None`: the results' plate grouping.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "heatmap": {
+          "description": "The heatmaps' colours and the image heatmap's squares.",
+          "$ref": "#/$defs/HeatmapOptions",
+          "default": {
+            "colors": "EXCEL",
+            "squareSize": null
+          }
+        },
+        "images": {
+          "description": "Which images of the run.",
+          "$ref": "#/$defs/ImageScope",
+          "default": "INCLUDED"
+        },
+        "name": {
+          "description": "A name part in front of the files' automatic names\n(`ctrl_objects.csv`); `\"\"`: the automatic names alone.",
+          "type": "string",
+          "default": ""
+        },
+        "onlyImages": {
+          "description": "Of `images`, only these (relative paths, `/` separated); `None`:\nall of them.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "outputs": {
+          "description": "What it writes - at least one.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/DataOutput"
+          }
+        },
+        "parents": {
+          "description": "The linked objects (parents) by class id.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          }
+        },
+        "planes": {
+          "description": "Which z-planes and time points (not for tracks and profiles).",
+          "$ref": "#/$defs/Planes",
+          "default": {
+            "t": null,
+            "z": null
+          }
+        },
+        "profile": {
+          "description": "The `Profile` output: which profile, what a line is.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProfileOptions"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "split": {
+          "description": "One file (or sheet) per image, well, folder or class - for the tables.",
+          "$ref": "#/$defs/TableSplit",
+          "default": "NONE"
+        },
+        "splitInto": {
+          "description": "The split parts as files or as sheets of one workbook (`Xlsx` only).",
+          "$ref": "#/$defs/SplitInto",
+          "default": "FILES"
+        },
+        "timeCourse": {
+          "description": "The `TimeCourse` output: what a line is, the layout.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TimeCourseOptions"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "tracks": {
+          "description": "The `Tracks` output's tracks and speed unit.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TrackOptions"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "transposed": {
+          "description": "Objects and per image: the classes side by side.",
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "DataOutput": {
+      "description": "What a data export writes - the old export dialog's ticks.",
+      "oneOf": [
+        {
+          "description": "A row per object: `objects`.",
+          "type": "string",
+          "const": "OBJECTS"
+        },
+        {
+          "description": "A row per image and class: `images`.",
+          "type": "string",
+          "const": "IMAGES"
+        },
+        {
+          "description": "A row per well and class: `wells`.",
+          "type": "string",
+          "const": "WELLS"
+        },
+        {
+          "description": "A row per image folder and class: `folders`.",
+          "type": "string",
+          "const": "FOLDERS"
+        },
+        {
+          "description": "A row per pair of overlapping objects: `coloc_pairs`.",
+          "type": "string",
+          "const": "COLOC_PAIRS"
+        },
+        {
+          "description": "A row per measurement value: `measurements`.",
+          "type": "string",
+          "const": "MEASUREMENTS"
+        },
+        {
+          "description": "A row per track: `tracks`.",
+          "type": "string",
+          "const": "TRACKS"
+        },
+        {
+          "description": "A row per time point and line: `time_course`.",
+          "type": "string",
+          "const": "TIME_COURSE"
+        },
+        {
+          "description": "A row per position of a profile: `profile`.",
+          "type": "string",
+          "const": "PROFILE"
+        },
+        {
+          "description": "The plate as a heatmap, a cell per well: `plate.xlsx`.",
+          "type": "string",
+          "const": "PLATE"
+        },
+        {
+          "description": "The wells as a heatmap, a cell per image position: `well.xlsx`.",
+          "type": "string",
+          "const": "WELL_GRID"
+        },
+        {
+          "description": "The wells as a list, a row per image position: `well_list.xlsx`.",
+          "type": "string",
+          "const": "WELL_LIST"
+        },
+        {
+          "description": "A heatmap per image, its area as squares: `heatmap_<image>.xlsx`.",
+          "type": "string",
+          "const": "IMAGE_HEATMAP"
+        }
+      ]
+    },
     "DifferenceOfGaussiansSettings": {
       "description": "Enhances spots of one size with a band-pass: a slightly blurred minus a\nmore blurred copy of the image keeps the details of a spot's size and\nremoves finer noise and coarser background and structures.\n\n[Difference of Gaussians] -> [Find Maxima] -> [Extract Objects]\n\nBright spots become positive peaks, dark spots negative ones, flat\nbackground 0. Measure intensities on the original channel, not on this\nimage.",
       "type": "object",
@@ -780,6 +1123,91 @@
       "required": [
         "threshold",
         "edgesAreBackground"
+      ]
+    },
+    "DrawnBrightness": {
+      "description": "Where each channel's display range comes from.",
+      "oneOf": [
+        {
+          "description": "As set in the viewer.",
+          "type": "string",
+          "const": "VIEWER"
+        },
+        {
+          "description": "Automatic per image.",
+          "type": "string",
+          "const": "AUTO"
+        }
+      ]
+    },
+    "DrawnImagesExport": {
+      "description": "A PNG per image (and plane) with the objects drawn on it.",
+      "type": "object",
+      "properties": {
+        "brightness": {
+          "$ref": "#/$defs/DrawnBrightness",
+          "default": "VIEWER"
+        },
+        "classes": {
+          "description": "The classes drawn (class ids); `None`: all classes.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "default": null,
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          }
+        },
+        "images": {
+          "$ref": "#/$defs/ImageScope",
+          "default": "INCLUDED"
+        },
+        "maxSide": {
+          "description": "The longer side at most, in pixels.",
+          "type": "integer",
+          "format": "uint32",
+          "default": 2048,
+          "minimum": 0
+        },
+        "name": {
+          "description": "Replaces the automatic file name (`drawn_images`); `\"\"`: the automatic one.",
+          "type": "string",
+          "default": ""
+        },
+        "planes": {
+          "$ref": "#/$defs/Planes",
+          "default": {
+            "t": null,
+            "z": null
+          }
+        },
+        "style": {
+          "$ref": "#/$defs/DrawnStyle",
+          "default": "OUTLINE"
+        }
+      }
+    },
+    "DrawnStyle": {
+      "description": "How an object is drawn.",
+      "oneOf": [
+        {
+          "description": "Its contour, in its class's colour.",
+          "type": "string",
+          "const": "OUTLINE"
+        },
+        {
+          "description": "Filled half transparent, its contour opaque.",
+          "type": "string",
+          "const": "FILLED"
+        },
+        {
+          "description": "Its bounding box.",
+          "type": "string",
+          "const": "BOX"
+        }
       ]
     },
     "EdgeDetectionCannySettings": {
@@ -836,6 +1264,14 @@
             "type": "string"
           }
         },
+        "hiddenClasses": {
+          "description": "Classes whose objects the viewer doesn't draw (their eye is off).\nOnly how the image is shown - no effect on an analysis; changing it\nmarks the project unsaved but takes no undo step. Never holds the\npipeline focus's view, only the user's own.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ObjectClass"
+          },
+          "uniqueItems": true
+        },
         "pins": {
           "description": "Settings pinned into the Tuning panel.",
           "type": "array",
@@ -851,6 +1287,10 @@
           "items": {
             "type": "string"
           }
+        },
+        "showUnclassifiedObjects": {
+          "description": "Objects without any class drawn (shown in red as \"Unclassified\") -\noff by default. Kept like `hidden_classes`.",
+          "type": "boolean"
         }
       }
     },
@@ -921,6 +1361,152 @@
         "measurement",
         "comparison",
         "value"
+      ]
+    },
+    "ExportAggregation": {
+      "description": "How grouped rows sum up their objects' values.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "AVG",
+            "MEDIAN",
+            "STDDEV",
+            "SUM",
+            "MIN",
+            "MAX",
+            "SKEWNESS",
+            "Q3"
+          ]
+        },
+        {
+          "description": "The first and third quartile - time courses and tracks only.",
+          "type": "string",
+          "const": "Q1"
+        }
+      ]
+    },
+    "ExportEntry": {
+      "description": "One thing an export writes (`\"kind\"` says which).",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "DATA"
+            }
+          },
+          "$ref": "#/$defs/DataExport",
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "DRAWN_IMAGES"
+            }
+          },
+          "$ref": "#/$defs/DrawnImagesExport",
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "SCRIPT"
+            }
+          },
+          "$ref": "#/$defs/ScriptExport",
+          "required": [
+            "kind"
+          ]
+        }
+      ]
+    },
+    "ExportOutput": {
+      "description": "Where an export's files go.",
+      "type": "object",
+      "properties": {
+        "folder": {
+          "description": "`ResultsFolder`: a subfolder inside it, `\"\"` = the results folder\nitself. `FixedFolder`: a path relative to the project folder (an\nabsolute one works but isn't portable). `/` as separator, never `..`.",
+          "type": "string",
+          "default": ""
+        },
+        "ifExists": {
+          "description": "What happens to a file that is already there.",
+          "$ref": "#/$defs/IfExists",
+          "default": "OVERWRITE"
+        },
+        "location": {
+          "$ref": "#/$defs/OutputLocation",
+          "default": "RESULTS_FOLDER"
+        }
+      }
+    },
+    "ExportSettings": {
+      "description": "One export: what it writes (`entries`, in this order), where to\n(`output`) and whether after analysis.",
+      "type": "object",
+      "properties": {
+        "entries": {
+          "description": "What to write, in this order: a script sees everything written by\nthe entries before it.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ExportEntry"
+          }
+        },
+        "id": {
+          "description": "Stable while the export exists, unique among the exports.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "lengthUnit": {
+          "description": "The unit of lengths, areas and volumes in the tables - also in their\ncolumn names (`area_um2`, `area_nm2`).",
+          "$ref": "#/$defs/LengthUnit",
+          "default": "UM"
+        },
+        "name": {
+          "description": "Shown in the app, `evanalyzer cli export run <name>`. Not empty,\nunique ignoring case.",
+          "type": "string"
+        },
+        "output": {
+          "description": "Where the files go.",
+          "$ref": "#/$defs/ExportOutput",
+          "default": {
+            "folder": "",
+            "ifExists": "OVERWRITE",
+            "location": "RESULTS_FOLDER"
+          }
+        },
+        "prefix": {
+          "description": "Put in front of every file and folder the export writes\n(`{prefix}_{name}`); `\"\"`: none.",
+          "type": "string",
+          "default": ""
+        },
+        "runAfterAnalysis": {
+          "description": "Run the export as the last step of every analysis (\"Run after\nanalysis\"); the run dialog can switch it off for one run.",
+          "type": "boolean",
+          "default": false
+        },
+        "tableFormat": {
+          "description": "The table format the files are written in - pinned, so a newer app\nkeeps writing it until the user changes it.",
+          "type": "integer",
+          "format": "uint32",
+          "default": 1,
+          "minimum": 0
+        }
+      },
+      "required": [
+        "id",
+        "name"
       ]
     },
     "ExtractClassMappingSettings": {
@@ -1115,7 +1701,7 @@
       "description": "How the red, green and blue of a pixel become one gray value.",
       "oneOf": [
         {
-          "description": "The brightness as the eye sees it: 0.2126 R + 0.7152 G + 0.0722 B\n(ITU-R BT.709) - the same value intensities of a colour image are\nmeasured with.",
+          "description": "The brightness as the eye sees it: 0.2126 R + 0.7152 G + 0.0722 B\n(ITU-R BT.709).",
           "type": "string",
           "const": "BRIGHTNESS"
         },
@@ -1135,7 +1721,7 @@
           "const": "BLUE"
         },
         {
-          "description": "(R + G + B) / 3.",
+          "description": "(R + G + B) / 3 - the gray value intensities of a colour image are\nmeasured with, as in ImageJ.",
           "type": "string",
           "const": "AVERAGE"
         },
@@ -1641,6 +2227,51 @@
         }
       }
     },
+    "HeatmapColors": {
+      "description": "The colours of a plate layout's heatmap, low to high.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "VIRIDIS",
+            "PLASMA",
+            "INFERNO",
+            "CIVIDIS",
+            "COOLWARM",
+            "RED_BLUE",
+            "YL_GN_BU",
+            "HALINE",
+            "ALGAE",
+            "THERMAL"
+          ]
+        },
+        {
+          "description": "Excel's red - yellow - green.",
+          "type": "string",
+          "const": "EXCEL"
+        }
+      ]
+    },
+    "HeatmapOptions": {
+      "description": "The heatmaps of a data export.",
+      "type": "object",
+      "properties": {
+        "colors": {
+          "$ref": "#/$defs/HeatmapColors",
+          "default": "EXCEL"
+        },
+        "squareSize": {
+          "description": "The image heatmap's square side in pixels (`None`: 64).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "default": null,
+          "minimum": 0
+        }
+      }
+    },
     "HessianSettings": {
       "description": "Extracts continuous structural ridges, tubular vessels, and blobs using second-order spatial derivatives.\n\nThis algorithm constructs a localized Hessian matrix for each pixel to analyze local curvature\nand intensity topography. By evaluating the eigenvalues of this matrix, it differentiates\nbetween directional ridges (like blood vessels or filaments), distinct intensity peaks (blobs),\nand flat regions, making it highly effective for curvilinear feature extraction.",
       "type": "object",
@@ -1734,6 +2365,21 @@
           "minimum": 0
         }
       }
+    },
+    "IfExists": {
+      "description": "See [`ExportOutput::if_exists`] - per file.",
+      "oneOf": [
+        {
+          "description": "Replace it.",
+          "type": "string",
+          "const": "OVERWRITE"
+        },
+        {
+          "description": "Keep it, write the new one as `name_2.csv`, `name_3.csv`, ...",
+          "type": "string",
+          "const": "RENAME"
+        }
+      ]
     },
     "IlluminationCorrectionSettings": {
       "description": "Use this when your images are brighter in the middle and dimmer toward\nthe edges/corners (vignetting), or show any other smooth shading pattern\nthat repeats the same way across every tile or every image from the same\nmicroscope/camera setup - a consequence of the optics or illumination,\nnot the sample. Left uncorrected, that shading makes intensity\ncomparisons between regions of an image (or between images/wells)\nunreliable, even though it rarely stops segmentation from finding\nobjects on its own.\n\nUse **Rolling Ball** instead when the problem is a\n*local* background glow or halo under/around individual objects (e.g.\nout-of-focus light, autofluorescence, uneven staining) that differs from\nimage to image rather than being tied to the acquisition setup -\nRollingBall strips that local floor so thresholding/segmentation works\ncleanly. The two solve different problems: RollingBall won't fix a\nglobal brightness gradient, and this filter won't remove a local halo.\n\n### How it works\n\nFlat-field (\"illumination\") correction: estimates a smooth, slowly-varying\ngain/offset field caused by uneven illumination (vignetting, dust on the\ncondenser, uneven excitation) and removes it in a single calculate+apply\nstep, so the field never has to be stored as an intermediate image\nand re-read.\n\nUnlike `RollingBall`, which estimates a *local* per-object background\nbaseline via a rolling structural element, this estimates one *global*,\nlow-frequency field for the whole image/channel.",
@@ -1879,6 +2525,10 @@
         "relPath": {
           "type": "string"
         },
+        "review": {
+          "description": "What the user noted about the image: note, marker, left out. Copied\ninto the results at a run - the results keep their own copy.",
+          "$ref": "#/$defs/ImageReview"
+        },
         "selectedSeries": {
           "type": "integer",
           "format": "int32"
@@ -1898,6 +2548,18 @@
         "fileSize",
         "selectedSeries",
         "series"
+      ]
+    },
+    "ImageMarker": {
+      "description": "The colours an image can be marked with.",
+      "type": "string",
+      "enum": [
+        "RED",
+        "ORANGE",
+        "YELLOW",
+        "GREEN",
+        "BLUE",
+        "PURPLE"
       ]
     },
     "ImageMathSettings": {
@@ -1923,9 +2585,66 @@
         "swapOperands"
       ]
     },
+    "ImageReview": {
+      "description": "The user's review of one image. One record for everything the user says\nabout an image, so later options (checked, tags…) get a place here.",
+      "type": "object",
+      "properties": {
+        "leaveOut": {
+          "description": "Kept out of the results: still analysed, but not in the numbers\n(the results show it disabled, with the reason).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LeaveOut"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "marker": {
+          "description": "A colour to find the image again.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ImageMarker"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "note": {
+          "description": "Free text, e.g. \"bubble in the lower left\".",
+          "type": "string"
+        }
+      }
+    },
+    "ImageScope": {
+      "description": "Which images of a run.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "ALL",
+            "LEFT_OUT"
+          ]
+        },
+        {
+          "description": "The ones not left out.",
+          "type": "string",
+          "const": "INCLUDED"
+        }
+      ]
+    },
     "ImageSettings": {
       "type": "object",
       "properties": {
+        "collapsedFolders": {
+          "description": "Folders (relative to `root`) folded in the app's images list. Only\nhow the list shows them - no effect on an analysis; folding marks the\nproject unsaved but takes no undo step.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
         "list": {
           "description": "Map of images where the key is the path relative to `root`.",
           "type": "object",
@@ -1943,6 +2662,14 @@
         "settings": {
           "description": "Project-wide render and display settings.",
           "$ref": "#/$defs/GlobalImageSettings"
+        },
+        "skippedFolders": {
+          "description": "Folders (relative to `root`) whose images an analysis leaves out:\nthe images right in one, not those in its subfolders. They stay in\n`list` - viewable, previewable. Saved with the project so every run\nof it (app, CLI, server) analyses the same images.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
         }
       },
       "required": [
@@ -2108,6 +2835,47 @@
           "minimum": 3
         }
       }
+    },
+    "LeaveOut": {
+      "description": "Why an image is left out of the results.",
+      "type": "object",
+      "properties": {
+        "reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LeaveOutReason"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "LeaveOutReason": {
+      "type": "string",
+      "enum": [
+        "OUT_OF_FOCUS",
+        "ARTEFACT",
+        "EMPTY",
+        "STAINING",
+        "OTHER"
+      ]
+    },
+    "LengthUnit": {
+      "description": "See [`ExportSettings::length_unit`].",
+      "oneOf": [
+        {
+          "description": "Micrometres (µm, µm², µm³).",
+          "type": "string",
+          "const": "UM"
+        },
+        {
+          "description": "Nanometres (nm, nm², nm³).",
+          "type": "string",
+          "const": "NM"
+        }
+      ]
     },
     "LibsLinkingMergeSplitAmountSettings": {
       "description": "What a merge adds up and a split divides - telling a true merge or\nsplit from objects that only pass close by.",
@@ -2499,11 +3267,11 @@
       "description": "How the scale factor `a` is set.",
       "oneOf": [
         {
-          "description": "Fitted per image: a robust line through the structure's pixels\n(reference above its noise), EVs (bright in the target only) left\nout.",
+          "description": "Fitted per image: a robust line through the structure's pixels\n(reference above its noise), pixels bright in only one channel left\nout - EVs in the target as well as dots in the reference only (e.g.\ndye aggregates). The fit is used when it is precise (see Max\nUncertainty). A precise factor of about 0 is a result too (the\ntarget shows nothing of the reference, e.g. a field without serum):\na negative one is set to 0.",
           "type": "object",
           "properties": {
             "fallback": {
-              "description": "The factor used when the fit fails.",
+              "description": "The factor used when the fit fails (0 = subtract nothing).",
               "type": "number",
               "format": "float",
               "maximum": 1000,
@@ -2512,6 +3280,13 @@
             "fitOffset": {
               "description": "Fit the offset `b` too; otherwise the line goes through 0.",
               "type": "boolean"
+            },
+            "maxUncertainty": {
+              "description": "The fit is used when its uncertainty moves the subtracted signal\nat the reference's bright pixels (99th percentile of the fit\npixels) by less than this many times the noise; otherwise the\nfallback. Unlike R² it accepts a precise factor of about 0\n(nothing of the reference in the target). Real images: 0.01 -\n0.05.",
+              "type": "number",
+              "format": "float",
+              "maximum": 10,
+              "minimum": 0.01
             },
             "maxValue": {
               "description": "A fitted factor above this uses the fallback.",
@@ -2525,13 +3300,6 @@
               "type": "number",
               "format": "float",
               "maximum": 100,
-              "minimum": 0
-            },
-            "minR2": {
-              "description": "Below this R² the fallback is used.",
-              "type": "number",
-              "format": "float",
-              "maximum": 1,
               "minimum": 0
             },
             "minValue": {
@@ -2549,7 +3317,7 @@
               "minimum": 0
             },
             "outlierK": {
-              "description": "Pixels this many times the noise above the line (EVs) are left\nout.",
+              "description": "Pixels this many times the noise above the line (EVs) or below\nit (dots in the reference only) are left out.",
               "type": "number",
               "format": "float",
               "maximum": 100,
@@ -2566,7 +3334,7 @@
             "minPercentile",
             "outlierK",
             "fitOffset",
-            "minR2",
+            "maxUncertainty",
             "fallback",
             "minValue",
             "maxValue"
@@ -2656,7 +3424,7 @@
       "description": "The level from which a pixel counts as saturated.",
       "oneOf": [
         {
-          "description": "The image's largest value (255 for 8 bit, 65535 for 16 bit, …).",
+          "description": "The image's largest gray value (255 for 8 bit, 4095 for 12 bit,\n65535 for 16 bit, …). None for float images.",
           "type": "object",
           "properties": {
             "type": {
@@ -2673,7 +3441,7 @@
           "type": "object",
           "properties": {
             "level": {
-              "description": "Pixels at or above it are saturated.",
+              "description": "Pixels at or above this gray value are saturated (camera counts,\ne.g. 4000 of a 12-bit camera's 4095; on float images as stored).",
               "type": "number",
               "format": "float",
               "maximum": 1000000000,
@@ -2700,6 +3468,45 @@
           },
           "required": [
             "type"
+          ]
+        }
+      ]
+    },
+    "MathSubtractReferenceChannelSharpnessSettings": {
+      "description": "How [`SubtractReferenceChannel`] matches the sharpness of target and\nreference.",
+      "oneOf": [
+        {
+          "description": "The extra blurs set by hand (Target / Reference Extra Sigma).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "MANUAL"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "Estimated per image, after the alignment: how much blurrier one\nchannel is than the other (their cross-spectrum over the\nreference's spectrum, see `libs::blur_matching`), and the sharper\none blurred by the difference - for channels whose focus differs\nfrom image to image. Without an estimate (too little structure in\nthe target) the extra blurs set by hand are used. With Factor Robust\nFit the estimate is used only where the factor fits at least as\nwell (R²) as with the blurs set by hand: structures of different\ncolour ratio at different scales (e.g. coarse serum and fine beads)\ncan read as a blur difference.",
+          "type": "object",
+          "properties": {
+            "maxSigma": {
+              "description": "Larger differences (σ, px) are not believed: the extra blurs set\nby hand are used.",
+              "type": "number",
+              "format": "float",
+              "maximum": 20,
+              "minimum": 0.5
+            },
+            "type": {
+              "type": "string",
+              "const": "AUTO"
+            }
+          },
+          "required": [
+            "type",
+            "maxSigma"
           ]
         }
       ]
@@ -4480,6 +5287,21 @@
         }
       ]
     },
+    "OutputLocation": {
+      "description": "See [`ExportOutput::location`].",
+      "oneOf": [
+        {
+          "description": "The folder of the results database (`.evadb`) the export runs for.",
+          "type": "string",
+          "const": "RESULTS_FOLDER"
+        },
+        {
+          "description": "The same folder for every run.",
+          "type": "string",
+          "const": "FIXED_FOLDER"
+        }
+      ]
+    },
     "ParamBinding": {
       "description": "An inner parameter a module parameter sets.",
       "type": "object",
@@ -5497,19 +6319,6 @@
           "required": [
             "type"
           ]
-        },
-        {
-          "type": "object",
-          "properties": {
-            "type": {
-              "type": "string",
-              "const": "YOLOV5"
-            }
-          },
-          "$ref": "#/$defs/Yolov5Settings",
-          "required": [
-            "type"
-          ]
         }
       ]
     },
@@ -5662,6 +6471,54 @@
         "RELATIVE"
       ]
     },
+    "PlaneRange": {
+      "description": "Planes `from` to `to`, both included, counted from 0.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "to": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ]
+    },
+    "Planes": {
+      "description": "Which z-planes and time points an entry writes: each a range;\n`None`: all of them.",
+      "type": "object",
+      "properties": {
+        "t": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlaneRange"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "z": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlaneRange"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      }
+    },
     "PlateSettings": {
       "type": "object",
       "properties": {
@@ -5715,6 +6572,51 @@
         "PLATE32X48",
         "PLATE48X72"
       ]
+    },
+    "ProfileContent": {
+      "description": "A profile's lines (n, mean, SD, median, quartiles per position) or each\nobject's values.",
+      "type": "string",
+      "enum": [
+        "LINES",
+        "OBJECTS"
+      ]
+    },
+    "ProfileLineKind": {
+      "description": "What a line of a profile is.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "CLASS",
+            "IMAGE",
+            "WELL"
+          ]
+        },
+        {
+          "description": "All objects one line.",
+          "type": "string",
+          "const": "ALL"
+        }
+      ]
+    },
+    "ProfileOptions": {
+      "description": "A profile (the `Profile` output): which, and of what.",
+      "type": "object",
+      "properties": {
+        "content": {
+          "$ref": "#/$defs/ProfileContent",
+          "default": "LINES"
+        },
+        "key": {
+          "description": "The profile measurement's key (\"sholl_01/intersections\").",
+          "type": "string",
+          "default": ""
+        },
+        "lines": {
+          "$ref": "#/$defs/ProfileLineKind",
+          "default": "CLASS"
+        }
+      }
     },
     "PropagationSettings": {
       "description": "Grows a region around each seed object through a channel.\n\nE.g. a cell around its nucleus through the cell stain: every pixel goes\nto the seed it is reached from at the lowest cost, a step costing more\nthe more the stain's brightness changes - so neighbouring cells meet\nwhere the stain is dim, not halfway between their nuclei. Each region\nkeeps its seed's pixels (Relate Objects links it to its seed).",
@@ -5936,6 +6838,37 @@
           "default": "IMAGE"
         }
       }
+    },
+    "ScriptExport": {
+      "description": "A script run after the entries before it, on their files:\n`<interpreter> <file> --input <output folder> --output <output folder>/<output>`,\nin the project folder.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "Relative to the project folder, inside `scripts/`.",
+          "type": "string"
+        },
+        "language": {
+          "description": "Which interpreter - where it is installed is a setting of the\ncomputer (or server), never of the project.",
+          "$ref": "#/$defs/ScriptLanguage"
+        },
+        "output": {
+          "description": "The subfolder of the export's output folder the script writes into;\n`\"\"`: the file name without its extension.",
+          "type": "string",
+          "default": ""
+        }
+      },
+      "required": [
+        "language",
+        "file"
+      ]
+    },
+    "ScriptLanguage": {
+      "description": "See [`ScriptExport::language`].",
+      "type": "string",
+      "enum": [
+        "R",
+        "PYTHON"
+      ]
     },
     "ScriptSettings": {
       "description": "Runs a user-written [Rhai](https://rhai.rs) script as a pipeline step.\n\nThe script sees the current tile as read-only constants:\n`image_width`, `image_height`, `tile_x`, `tile_y` and `image_bits`.\n`print(...)` writes to the log. `run(command, #{ params })` runs a\npipeline command on the current image, with the parameter names of the\nstep settings.\n\n# Examples\n\n```rhai\nprint(`Hello world from a ${image_width}x${image_height} tile`);\nrun(\"gaussian_blur\", #{ kernel_size: 5 });\n```",
@@ -6548,12 +7481,48 @@
         }
       ]
     },
+    "SpeedUnit": {
+      "description": "The unit of a track's speed.",
+      "oneOf": [
+        {
+          "description": "Pixels per time point (results without a pixel size or interval).",
+          "type": "string",
+          "const": "PX_FRAME"
+        },
+        {
+          "description": "Micrometres per minute.",
+          "type": "string",
+          "const": "UM_MIN"
+        },
+        {
+          "description": "Micrometres per second.",
+          "type": "string",
+          "const": "UM_S"
+        }
+      ]
+    },
+    "SplitInto": {
+      "description": "See [`DataExport::split_into`].",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "FILES"
+          ]
+        },
+        {
+          "description": "One workbook, a sheet each (`Xlsx` only).",
+          "type": "string",
+          "const": "SHEETS"
+        }
+      ]
+    },
     "StardistSettings": {
-      "description": "Instance segmentation using a pretrained StarDist model exported as TorchScript.\n\nThe model is expected to accept a `[1, 1, H, W]` float tensor (single-channel,\nsame normalization as the rest of the pipeline) and return two tensors:\nan object-probability map `[1, 1, H', W']` and a ray-distance map\n`[1, n_rays, H', W']` giving, for each grid cell, the distance to the object\nboundary along `n_rays` equally-spaced angles (the StarDist star-convex-polygon\nrepresentation). `H'`/`W'` may be smaller than the input size if the model\npredicts on a coarser grid; this is detected from the output shape and the\npolygons are rescaled back to image resolution automatically.\n\nSome TorchScript exports concatenate both outputs into a single\n`[1, 1 + n_rays, H', W']` tensor (channel 0 = probability, the rest =\ndistances); this is also supported.\n\nPer grid cell candidates above `probability_threshold` are converted to\nstar-convex polygons, then greedily filtered with non-maximum suppression\n(polygons whose pixel-overlap ratio with a higher-scoring candidate exceeds\n`nms_threshold` are discarded) before being rasterized into the pipeline's\nsegmentation and instance maps. Runs on GPU automatically if CUDA is\navailable in the linked libtorch build, otherwise falls back to CPU.",
+      "description": "Instance segmentation with a pretrained StarDist 2D model, from an\nEVAnalyzer model file (`.evanet`, converted once from StarDist's own,\ne.g. `2D_versatile_fluo` - `crates/nn`).\n\nFor each grid cell the model gives the probability of an object's centre\nand the distances to its boundary along `n_rays` equally spaced angles\n(StarDist's star-convex polygons). On a grid coarser than the pixels the\npolygons are scaled back to the image.\n\nPer grid cell candidates above `probability_threshold` are converted to\nstar-convex polygons, then greedily filtered with non-maximum suppression\n(polygons whose pixel-overlap ratio with a higher-scoring candidate exceeds\n`nms_threshold` are discarded) before being rasterized into the pipeline's\nsegmentation and instance maps. Runs on a GPU when there is one\n(convolutions in half precision there), else on the CPU.",
       "type": "object",
       "properties": {
         "modelPath": {
-          "description": "Path to a TorchScript-exported StarDist model (`torch.jit.script`/`torch.jit.trace`).",
+          "description": "The StarDist model file (EVAnalyzer's `.evanet`).",
           "type": "string",
           "default": ""
         },
@@ -6564,6 +7533,13 @@
           "default": 0.30000001192092896,
           "maximum": 1,
           "minimum": 0
+        },
+        "normalization": {
+          "description": "How the image is scaled before the model sees it: by default the\ntile's 1st and 99.8th percentile become 0 and 1, as StarDist's\nmodels were trained.",
+          "$ref": "#/$defs/AiSegmentationInputNormalizationInputNormalizationSettings",
+          "default": {
+            "type": "MODEL_DEFAULT"
+          }
         },
         "pieceSize": {
           "description": "How large the pieces are that a large tile runs through the network\nin: smaller ones take less RAM, larger ones are faster.",
@@ -6620,7 +7596,7 @@
       ]
     },
     "SubtractReferenceChannelSettings": {
-      "description": "Removes a signal from the image with a channel that shows only that\nsignal (the reference) - e.g. serum filaments or autofluorescence in an\nEV spot channel: `residual = S − (a · align(T) + b)`. The scale `a`, the\noffset `b` and the shift are set by hand or estimated from the image.\nTypically the first step of a pipeline, before the spot detection.\n\n**Order:** camera offset → background (both channels) → alignment (the\nreference shifted onto the target - before the fit: a wrong shift gives\na wrong `a` and leaves a relief) → extra blur of the sharper channel →\nthe same smoothing of both (unsmoothed, noise in the reference biases\n`a` low) → factor → subtraction (by default only where the reference is\nbrighter than its background).\n\n**Assumption:** estimating the factor from the image assumes the target's\nown signal is not correlated with the reference. If it binds the\nreference structure (e.g. a protein on the filaments), use a Fixed\nfactor measured on single-stain controls.\n\n**Reading the residual:** a relief (bright on one side, dark on the\nother) → alignment. A bright centre line with dark sides → raise the\ntarget's extra blur; a dark centre line with bright sides → raise the\nreference's. The whole structure too bright or too dark → Factor scale.\n\n**Spot detection afterwards:** leftovers of the structure that one\nfactor can't remove (e.g. channels focused differently) and the higher\nphoton noise of bright regions look like spots to a global cut-off.\nOutput Significance divides the residual by its local noise, so a\ncut-off (e.g. 5 in a threshold) means the same everywhere.\n\nMeasures per image: the factor, offset, shift, alignment quality, R²,\nthe parts of fit and saturated pixels and whether a fallback was used\n(on an image split into tiles: the median over the tiles). Exclude\nImage can leave images out by them - e.g. \"Fallback used\" above 0.5.\n\nRuns per tile, the whole image up to 4096 px: on a larger image each\ntile has its own estimates for now (Image scope logs a warning), and the\nshift pads the tile borders with their edge pixels (no overlap with the\nneighbouring tiles).\n\nThe EV-in-serum assay - spots in the current image, the serum channel 4,\neverything else at its default:\n\n```json\n{ \"type\": \"SUBTRACT_REFERENCE_CHANNEL\", \"id\": \"reference\", \"referenceChannel\": 4 }\n```",
+      "description": "Removes a signal from the image with a channel that shows only that\nsignal (the reference) - e.g. serum filaments or autofluorescence in an\nEV spot channel: `residual = S − (a · align(T) + b)`. The scale `a`, the\noffset `b` and the shift are set by hand or estimated from the image.\nTypically the first step of a pipeline, before the spot detection.\n\n**Order:** camera offset → background (both channels) → alignment (the\nreference shifted onto the target - before the fit: a wrong shift gives\na wrong `a` and leaves a relief) → extra blur of the sharper channel (set\nby hand or estimated per image, see [`Sharpness`]) →\nthe same smoothing of both (unsmoothed, noise in the reference biases\n`a` low) → factor → subtraction (by default only where the reference is\nbrighter than its background).\n\n**Assumption:** estimating the factor from the image assumes the target's\nown signal is not correlated with the reference. If it binds the\nreference structure (e.g. a protein on the filaments), use a Fixed\nfactor measured on single-stain controls.\n\n**Reading the residual:** a relief (bright on one side, dark on the\nother) → alignment. A bright centre line with dark sides → raise the\ntarget's extra blur; a dark centre line with bright sides → raise the\nreference's. The whole structure too bright or too dark → Factor scale.\n\n**Spot detection afterwards:** leftovers of the structure that one\nfactor can't remove (e.g. channels focused differently) and the higher\nphoton noise of bright regions look like spots to a global cut-off.\nOutput Significance divides the residual by its local noise, so a\ncut-off (e.g. 5 in a threshold) means the same everywhere.\n\nMeasures per image: the factor, offset, shift, alignment quality, R²,\nthe parts of fit and saturated pixels, whether a fallback was used (for\nthe shift or the factor) and with Sharpness Auto the extra blurs used (on an image split into tiles: the median over the\ntiles). Exclude\nImage can leave images out by them - e.g. \"Fallback used\" above 0.5.\n\nRuns per tile, the whole image up to 4096 px: on a larger image each\ntile has its own estimates for now (Image scope logs a warning), and the\nshift pads the tile borders with their edge pixels (no overlap with the\nneighbouring tiles).\n\nThe EV-in-serum assay - spots in the current image, the serum channel 4,\neverything else at its default:\n\n```json\n{ \"type\": \"SUBTRACT_REFERENCE_CHANNEL\", \"id\": \"reference\", \"referenceChannel\": 4 }\n```",
       "type": "object",
       "properties": {
         "alignment": {
@@ -6671,11 +7647,11 @@
           "description": "How the scale factor `a` is set.",
           "$ref": "#/$defs/MathSubtractReferenceChannelFactorSettings",
           "default": {
-            "fallback": 1,
+            "fallback": 0,
             "fitOffset": true,
+            "maxUncertainty": 0.25,
             "maxValue": 100,
             "minPercentile": 50,
-            "minR2": 0.5,
             "minValue": 0,
             "noiseFactor": 4,
             "outlierK": 3,
@@ -6716,7 +7692,7 @@
           "default": 1
         },
         "referenceExtraSigma": {
-          "description": "Extra blur (σ, px) for the reference if it is sharper than the\ntarget (0 = off).",
+          "description": "Extra blur (σ, px) for the reference if it is sharper than the\ntarget (0 = off). With Sharpness Auto: used when no estimate is\nmade.",
           "type": "number",
           "format": "float",
           "default": 0,
@@ -6728,6 +7704,13 @@
           "$ref": "#/$defs/MathSubtractReferenceChannelSaturationSettings",
           "default": {
             "type": "AUTO"
+          }
+        },
+        "sharpness": {
+          "description": "How the sharper channel is blurred to the other's sharpness before\nthe fit: by the extra blurs set below, or estimated per image.",
+          "$ref": "#/$defs/MathSubtractReferenceChannelSharpnessSettings",
+          "default": {
+            "type": "MANUAL"
           }
         },
         "smoothingSigma": {
@@ -6746,7 +7729,7 @@
           }
         },
         "targetExtraSigma": {
-          "description": "Extra blur (σ, px) for the target if it is sharper than the\nreference (0 = off).",
+          "description": "Extra blur (σ, px) for the target if it is sharper than the\nreference (0 = off). With Sharpness Auto: used when no estimate is\nmade.",
           "type": "number",
           "format": "float",
           "default": 0,
@@ -6790,6 +7773,25 @@
         "stackHandling",
         "playbackSpeed",
         "tStack"
+      ]
+    },
+    "TableFileFormat": {
+      "description": "The file format of a table.",
+      "type": "string",
+      "enum": [
+        "CSV",
+        "XLSX"
+      ]
+    },
+    "TableSplit": {
+      "description": "See [`DataExport::split`].",
+      "type": "string",
+      "enum": [
+        "NONE",
+        "IMAGE",
+        "WELL",
+        "FOLDER",
+        "CLASS"
       ]
     },
     "ThresholdEntrySettings": {
@@ -6894,6 +7896,66 @@
           "minimum": 0
         }
       }
+    },
+    "TimeCourseLineKind": {
+      "description": "What a line of a time course follows.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "IMAGE",
+            "TRACK"
+          ]
+        },
+        {
+          "description": "The objects of a class.",
+          "type": "string",
+          "const": "CLASS"
+        },
+        {
+          "description": "The images of a well - see [`DataExport::group_regex`].",
+          "type": "string",
+          "const": "WELL"
+        },
+        {
+          "description": "The images of a folder.",
+          "type": "string",
+          "const": "FOLDER"
+        }
+      ]
+    },
+    "TimeCourseOptions": {
+      "description": "A time course (the `TimeCourse` output): what a line is, and how it is\nlaid out.",
+      "type": "object",
+      "properties": {
+        "layout": {
+          "$ref": "#/$defs/TimeCourseTableLayout",
+          "default": "LONG"
+        },
+        "lines": {
+          "$ref": "#/$defs/TimeCourseLineKind",
+          "default": "CLASS"
+        },
+        "relative": {
+          "description": "The values in % of the line's first time point with objects.",
+          "type": "boolean",
+          "default": false
+        },
+        "withParents": {
+          "description": "Track lines: each track with its parents' history (divisions,\nfusions), else each track on its own.",
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "TimeCourseTableLayout": {
+      "description": "A time course as rows (long: a row per time point and line - for\nscripts) and/or as a table per value (wide: a row per time point, a\ncolumn per line).",
+      "type": "string",
+      "enum": [
+        "LONG",
+        "WIDE",
+        "BOTH"
+      ]
     },
     "TraceFilamentsSettings": {
       "description": "Traces each neuron as a tree from its soma to its tips (the end points\nof Skeletonize Objects) along the cheapest paths - bridging dim gaps and\ngiving each tip to the soma reaching it most cheaply - and splits it\ninto segments at its branch points.\n\n[Skeletonize Objects (end points)] -> [Trace Filaments] -> [Measure Filament Tree]\n\nEach segment is a 1-pixel-wide object of the output class, linked to the\nnext segment towards the soma (a root segment: none) and to its soma.",
@@ -7128,6 +8190,33 @@
         }
       }
     },
+    "TrackOptions": {
+      "description": "Which tracks the `Tracks` output has, and the unit of their speed.",
+      "type": "object",
+      "properties": {
+        "fromStart": {
+          "description": "Only tracks there from the first time point.",
+          "type": "boolean",
+          "default": false
+        },
+        "minPoints": {
+          "description": "Only tracks with at least this many time points.",
+          "type": "integer",
+          "format": "uint32",
+          "default": 1,
+          "minimum": 0
+        },
+        "noEdge": {
+          "description": "Leave out tracks with an object touching the image edge.",
+          "type": "boolean",
+          "default": false
+        },
+        "speedUnit": {
+          "$ref": "#/$defs/SpeedUnit",
+          "default": "UM_MIN"
+        }
+      }
+    },
     "TrackOverlapSettings": {
       "description": "Links objects into tracks by the globally best assignment of\noverlapping masks.\n\nObjects of `object_class` in two consecutive frames of the same image and\nz-plane are linked so that they overlap the most in total, each object\nonce - two objects can be linked if their intersection over union is\nat least `min_overlap`. Then track ends are linked to starts up to\n`max_gap_frames` later, and - if switched on - track ends into other\ntracks (merge) and starts out of them (split). A merge or split starts\nnew tracks, with the old ones as parents.",
       "type": "object",
@@ -7268,7 +8357,7 @@
       }
     },
     "UNetSettings": {
-      "description": "Semantic segmentation using a pretrained U-Net exported as TorchScript.\n\nThe model is expected to accept a `[1, 1, H, W]` float tensor (single-channel,\nsame normalization as the rest of the pipeline) and return either a\n`[1, 1, H, W]` tensor of per-pixel foreground probabilities (the model already\napplies its final sigmoid) or a `[1, C, H, W]` tensor with more than one\nchannel, in which case `output_mode` and `foreground_channel` decide how the\nforeground probability is extracted. Runs on GPU\nautomatically if CUDA is available in the linked libtorch build, otherwise\nfalls back to CPU.\n\nAny tile size works: the tile is mirror-padded to a multiple of 16 (U-Nets\nhalve the image 4 times and fail otherwise) plus a 16 px border (context\nfor the pixels at the tile edge, the \"halo\" bioimage.io models declare),\nand the prediction is cropped back to the tile.",
+      "description": "Semantic segmentation with a pretrained U-Net (torch-em `UNet2d`, the\narchitecture of bioimage.io's U-Nets), from an EVAnalyzer model file\n(`.evanet`, converted once from the original - `crates/nn`).\n\nThe model gives one or more channels per pixel: with one, its\nforeground probability; with more, `output_mode` and `foreground_channel`\ndecide how the foreground probability is taken. The model file says\nwhether the image is normalized first (zero mean, unit variance). Runs on\na GPU when there is one (convolutions in half precision there), else on\nthe CPU.\n\nAny tile size works: the tile is mirror-padded to the network's multiple\n(16 for depth 4) plus a 16 px border (context for the pixels at the tile\nedge, the \"halo\" bioimage.io models declare), and the prediction is\ncropped back to the tile.",
       "type": "object",
       "properties": {
         "boundaryChannel": {
@@ -7296,9 +8385,16 @@
           "minimum": 0
         },
         "modelPath": {
-          "description": "Path to a TorchScript-exported U-Net model (`torch.jit.script`/`torch.jit.trace`).",
+          "description": "The U-Net model file (EVAnalyzer's `.evanet`).",
           "type": "string",
           "default": ""
+        },
+        "normalization": {
+          "description": "How the image is scaled before the model sees it: by default as the\nmodel file says (e.g. zero mean, unit variance over the tile).",
+          "$ref": "#/$defs/AiSegmentationInputNormalizationInputNormalizationSettings",
+          "default": {
+            "type": "MODEL_DEFAULT"
+          }
         },
         "outputMode": {
           "description": "How to interpret the model output when it has more than one channel.\nIgnored for single-channel outputs.",
@@ -7577,92 +8673,6 @@
           ]
         }
       ]
-    },
-    "YoloClassMappingSettings": {
-      "description": "Which project segmentation class the objects of one model class get.",
-      "type": "object",
-      "properties": {
-        "modelClass": {
-          "description": "Index of the class in the model (`0` = its first class).",
-          "type": "integer",
-          "format": "int32",
-          "default": 0,
-          "maximum": 1000,
-          "minimum": 0
-        },
-        "segmentationClass": {
-          "description": "The project's segmentation class objects of `model_class` are written as.",
-          "$ref": "#/$defs/SegmentationClass",
-          "default": 1
-        }
-      }
-    },
-    "Yolov5Settings": {
-      "description": "Instance segmentation (or detection) with a YOLOv5 model exported as TorchScript.\n\n[AI YOLOv5 Segmentation] -> [Extract Objects]\n\nTakes a YOLOv5 TorchScript export (`export.py --include torchscript`) with\na fixed 640x640 input. Segmentation models (`yolov5*-seg`) give every\nobject its mask; plain detection models give filled boxes. Any number of\nmodel classes is supported.\n\nTiles larger than 640 px are analyzed in overlapping 640x640 windows at\nfull resolution (small tiles are padded), so small objects stay\ndetectable; objects seen by several windows are merged. Gray images are\ngiven to the model as RGB with equal channels.",
-      "type": "object",
-      "properties": {
-        "classMapping": {
-          "description": "Maps the model's classes to this project's segmentation classes;\nobjects of classes not listed are dropped. Leave empty to write model\nclass `i` as segmentation class `i + 1`, for every class.",
-          "type": "array",
-          "default": [],
-          "items": {
-            "$ref": "#/$defs/YoloClassMappingSettings"
-          }
-        },
-        "confidenceThreshold": {
-          "description": "Minimum confidence (objectness x class score) of a detection.",
-          "type": "number",
-          "format": "float",
-          "default": 0.25,
-          "maximum": 1,
-          "minimum": 0
-        },
-        "imageScale": {
-          "description": "Factor the image is scaled by before it is given to the model, the\nmasks are scaled back afterwards. Use it when the model was trained on\ndownscaled images: `640 / training image size`, e.g. `0.3125` for\n2048 px images YOLOv5 shrank to 640. `1` = full resolution.",
-          "type": "number",
-          "format": "float",
-          "default": 1,
-          "maximum": 4,
-          "minimum": 0.05
-        },
-        "iouThreshold": {
-          "description": "Detections of the same class overlapping more than this (box\nintersection over union) are merged into the more confident one.",
-          "type": "number",
-          "format": "float",
-          "default": 0.44999998807907104,
-          "maximum": 1,
-          "minimum": 0
-        },
-        "maskThreshold": {
-          "description": "Mask probability above which a pixel belongs to its object\n(segmentation models only).",
-          "type": "number",
-          "format": "float",
-          "default": 0.5,
-          "maximum": 1,
-          "minimum": 0
-        },
-        "minObjectSize": {
-          "description": "Objects with fewer pixels than this (after overlapping objects were\nresolved) are removed. `0` keeps every object.",
-          "type": "integer",
-          "format": "int32",
-          "default": 15,
-          "maximum": 100000,
-          "minimum": 0
-        },
-        "modelPath": {
-          "description": "Path to a YOLOv5 model exported as TorchScript.",
-          "type": "string",
-          "default": ""
-        },
-        "windowOverlap": {
-          "description": "Overlap of neighboring 640x640 windows, in pixels. Must be larger\nthan the biggest object, so every object lies completely inside some\nwindow.",
-          "type": "integer",
-          "format": "int32",
-          "default": 128,
-          "maximum": 512,
-          "minimum": 0
-        }
-      }
     },
     "ZProjection": {
       "description": "How the planes of a z-stack are combined into one image - `None`: they\naren't, one plane is read.",

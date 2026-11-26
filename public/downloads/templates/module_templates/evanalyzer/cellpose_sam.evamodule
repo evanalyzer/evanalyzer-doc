@@ -104,23 +104,6 @@
   ],
   "parameters": [
     {
-      "key": "cells",
-      "label": "Cells",
-      "description": "",
-      "section": "Classes",
-      "default": "1",
-      "bindings": [
-        {
-          "step": 4,
-          "param": "class_mapping.0.object_class"
-        },
-        {
-          "step": 5,
-          "param": "input_classes"
-        }
-      ]
-    },
-    {
       "key": "model",
       "label": "Model",
       "description": "",
@@ -221,6 +204,23 @@
         {
           "step": 5,
           "param": "size_unit"
+        }
+      ]
+    },
+    {
+      "key": "cells",
+      "label": "Cells",
+      "description": "",
+      "section": "Classes",
+      "default": "1",
+      "bindings": [
+        {
+          "step": 4,
+          "param": "class_mapping.0.object_class"
+        },
+        {
+          "step": 5,
+          "param": "input_classes"
         }
       ]
     }

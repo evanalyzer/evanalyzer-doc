@@ -121,6 +121,7 @@ export default defineConfig({
             { label: "Pipelines", slug: "guide/pipelines" },
             { label: "Modules", slug: "guide/modules" },
             { label: "Results", slug: "guide/results" },
+            { label: "Exports", slug: "guide/exports" },
             { label: "Settings", slug: "guide/settings" },
           ],
         },
@@ -150,10 +151,6 @@ export default defineConfig({
           collapsed: true,
           items: [
             { label: "AI Models", slug: "ai/overview" },
-            {
-              label: "Importing bioimage.io Models",
-              slug: "ai/bioimageio-import",
-            },
             { label: "Training a Classifier", slug: "ai/training" },
             { label: "Random Forest", slug: "ai/random-forest" },
             {
@@ -323,10 +320,6 @@ export default defineConfig({
                 {
                   label: "Cellpose",
                   slug: "commands/ai-segmentation/cellpose",
-                },
-                {
-                  label: "YOLOv5",
-                  slug: "commands/ai-segmentation/yolov5",
                 },
                 {
                   label: "AI Pixel Classifier",

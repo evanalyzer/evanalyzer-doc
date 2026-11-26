@@ -31,6 +31,8 @@ The commands are grouped by what they work on:
 | [`results view`](#results-view) | Print a quick summary and a page of rows from a results database |
 | [`results columns`](#results-columns) | List the column ids available for grouping/chart axes in a results database |
 | [`results export`](#results-export) | Export a results database to CSV, XLSX, or Parquet |
+| [`export list`, `view`, `run`](#export) | List, show and run the project's [exports](/guide/exports/) |
+| [`export trust`](#export-trust) | The folders and scripts exports may run without asking |
 | [`jobs list`](#jobs-list-and-jobs-attach) | List the analyses on the `--remote` server: the running one and recently finished ones |
 | [`jobs attach`](#jobs-list-and-jobs-attach) | Follow an analysis on the `--remote` server again, e.g. after the connection dropped |
 | [`train-classifier`](#train-classifier) | Train a pixel or object classifier from a project's labeled objects |
@@ -51,9 +53,9 @@ These work in every mode - the GUI, every `cli` command and `server` - also afte
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `--max-threads <n>` | Most CPU cores EVAnalyzer uses - the analysis, AI models, the results database and everything else - e.g. to keep a computer usable during a long analysis. At least 1. Default: the **Most CPU cores** [setting](/guide/settings/#viewport), else all of them |
 | `--max-ram <MB>`    | Most RAM in MB EVAnalyzer plans with - caches, threads and the results database are sized as if the computer had no more. Not a hard limit on every allocation (a container's limit is). A plain number of at least 1 (`8G` is not accepted). Default: the **Most RAM** [setting](/guide/settings/#viewport), else the computer's RAM |
-| `--ai-devices <devices>` | Where AI models (Cellpose, StarDist, U-Net, YOLOv5) run: `auto` (every GPU, else the CPU), `cpu`, or GPU numbers like `0,2`. Applies where the analysis runs - this machine, or the workers of a `server` started with it; ignored with `--remote`. Default `auto` |
+| `--ai-devices <devices>` | Where AI models (Cellpose-SAM, StarDist, U-Net) run: `auto` (every discrete GPU, else the CPU), `cpu`, or GPU numbers like `0,2` (discrete GPUs, numbered from 0 in the order the system lists them; numbers that don't exist are ignored). Applies where the analysis runs - this machine, or the workers of a `server` started with it; ignored with `--remote`. Default `auto` |
 | `--gpu-slots <n>`   | Parallel AI inferences per GPU. Raise it for GPUs with memory to spare; a GPU that runs out of memory goes back down by itself. Default 1 |
-| `--ai-plugin <file>` | The AI plugin library to try first (`libevanalyzer_ai.so`, `evanalyzer_ai.dll`, `libevanalyzer_ai.dylib`) - for development and tests; a package finds its own next to the program |
+| `--log-level <filter>` | What to log: a level (`error`, `warn`, `info`, `debug`, `trace`, `off`) or per module, e.g. `info,evanalyzer_core=debug`. Default `info`, for `server` the config file's `log_level` |
 
 ```sh
 # Keep 4 cores and 8 GB for everything else on a 12-core, 16 GB computer
@@ -69,7 +71,7 @@ Every command can also run on another machine - for example a GPU workstation th
   analyze --project /data/experiment-12/experiment.evaproj
 ```
 
-All paths (`--project`, `--images`, `--db`, `--out`, `--settings`) then refer to the server, and output files are written there. See [Remote Control](/remote/remote-control/) for setting up the server.
+All paths (`--project`, `--images`, `--db`, `--out`, `--results`, `--output`, `--settings`) then refer to the server, and output files are written there. See [Remote Control](/remote/remote-control/) for setting up the server.
 
 ### jobs list and jobs attach
 
@@ -95,12 +97,11 @@ For servers and compute clusters without a desktop, each release has command-lin
 
 The same packages are also published as a Docker image, `joda001/evanalyzer`:
 
-| Tag | Platforms | AI models (Cellpose, StarDist, U-Net, YOLOv5) |
-| --- | --- | --- |
-| `<version>`, `latest` | linux/amd64, linux/arm64 | On the CPU (amd64); none on arm64 |
-| `<version>-cuda`, `cuda` | linux/amd64 | On an NVIDIA GPU, else the CPU |
+| Tag | Platforms |
+| --- | --- |
+| `<version>`, `latest` | linux/amd64, linux/arm64 |
 
-`latest` and `cuda` are the newest stable release; pre-releases (e.g. `1.2.0-alpha.1`) only get their version tag.
+`latest` is the newest stable release; pre-releases (e.g. `1.2.0-alpha.1`) only get their version tag. The AI steps (Cellpose-SAM, StarDist, U-Net) run on the CPU in the container: the image has no GPU driver.
 
 Mount the folder with the project and its images at `/data`:
 
@@ -109,14 +110,7 @@ docker run --rm -v "$PWD":/data joda001/evanalyzer \
     cli analyze --project /data/my.evaproj --images /data/images --job-name run1
 ```
 
-`--images` makes the mounted folder the project's image root, so image paths saved on another computer don't matter. The results land in `/data/results/` next to the project. The container runs as uid 65532: the mounted folder must be writable for it, or pass `--user "$(id -u):$(id -g)"`. Limit resources with Docker's `--cpus` / `--memory`, or with [`--max-threads` / `--max-ram`](#global-options).
-
-For the GPU, use the `cuda` tag with `--gpus all`. The host needs only the NVIDIA driver (580 or newer) and the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html):
-
-```sh
-docker run --rm --gpus all -v "$PWD":/data joda001/evanalyzer:cuda \
-    cli analyze --project /data/my.evaproj --images /data/images
-```
+`--images` makes the mounted folder the project's image root, so image paths saved on another computer don't matter. The results land in `/data/results/` next to the project; the project's exports set to run after analysis write there too, unless they have a fixed folder. The container runs as uid 65532: the mounted folder must be writable for it, or pass `--user "$(id -u):$(id -g)"`. Limit resources with Docker's `--cpus` / `--memory`, or with [`--max-threads` / `--max-ram`](#global-options).
 
 The image also runs a [server](/remote/remote-control/): `docker run -d -p 7400:7400 -v "$PWD":/data -v evanalyzer-state:/var/lib/evanalyzer joda001/evanalyzer server --config /opt/evanalyzer/server.toml` - `docker logs` then shows the admin password and the TLS fingerprint.
 
@@ -125,13 +119,13 @@ The image also runs a [server](/remote/remote-control/): `docker run -d -p 7400:
 Clusters usually run Apptainer instead of Docker. It runs the image as is, as your own user, and on any Linux - also on older cluster systems without glibc 2.39, which the plain Linux packages need:
 
 ```sh
-apptainer pull evanalyzer.sif docker://joda001/evanalyzer:cuda
-apptainer run --nv --bind /scratch/me/study:/data evanalyzer.sif \
+apptainer pull evanalyzer.sif docker://joda001/evanalyzer:latest
+apptainer run --bind /scratch/me/study:/data evanalyzer.sif \
     --max-threads "$SLURM_CPUS_PER_TASK" --max-ram 60000 \
     cli analyze --project /data/my.evaproj --images /data/images
 ```
 
-In a Slurm job script, set `--max-threads` and `--max-ram` (MB) to the job's `--cpus-per-task` and `--mem`, so EVAnalyzer plans with what the job was given, not the whole node. `--nv` passes the node's GPUs and driver in.
+In a Slurm job script, set `--max-threads` and `--max-ram` (MB) to the job's `--cpus-per-task` and `--mem`, so EVAnalyzer plans with what the job was given, not the whole node.
 
 ## analyze
 
@@ -148,6 +142,9 @@ Runs a project's enabled [pipelines](/guide/pipelines/) over its images and writ
 | `--threads <n>`    | Number of images to process in parallel. If omitted, EVAnalyzer picks the highest thread count that fits within available RAM and CPU cores. Never more than [`--max-threads`](#global-options) |
 | `--job-name <name>` | Name of the run: its results folder and `.evadb` file. Default: a random two-word name |
 | `--set <SETTING=VALUE>` | Change a step's setting for this run only (repeatable) - see [Changing settings with --set](#changing-settings-with---set) |
+| `--export <id or name>` | Run this [export](/guide/exports/) afterwards instead of those set to run after analysis (repeatable) |
+| `--no-exports` | Run no export afterwards |
+| `--allow-scripts` | Let the exports run their R / Python scripts without asking - see [Scripts](#scripts) |
 
 The parallelism is automatically capped to whichever is lower — the number of CPU cores (or `--max-threads`) or the number of images that fit in available RAM (or `--max-ram`) — so a low-memory machine never launches more parallel workers than it can sustain.
 
@@ -168,6 +165,8 @@ Results database written under: ./results/20261021T190435Z__EV Detection
 A project with no images (and no `--images` override) fails fast with an error instead of running.
 
 Press **Ctrl+C** to request a graceful stop; in-flight images will finish before the process exits.
+
+When the images are done, `analyze` runs the project's exports set to run after analysis (**After analysis** in the [Exports tab](/guide/exports/)), into the run's results folder - or the `--export`s given, or none with `--no-exports`. The analysis is kept even where an export fails; the command then fails, naming the export (_"the analysis is done, but exports failed - …"_).
 
 ### Changing settings with --set
 
@@ -264,8 +263,9 @@ Checks a project as a run would - a pre-flight step before starting a long headl
 
 | Argument | Description |
 | --- | --- |
-| `--project <path>` | Project file to check (required) |
+| `--project <path>` | Project file to check (required) - or a project template (`.evatemplate`), a module (`.evamodule`) or a folder of them, see below |
 | `--set <SETTING=VALUE>` | Check the project with a step's setting changed (repeatable), as [`analyze --set`](#changing-settings-with---set) would run it. The project file stays as it is |
+| `--image <path>` | Templates and modules: an image to run a preview of each on |
 
 ```
 Project:    experiment.evaproj
@@ -283,7 +283,9 @@ Missing images are listed one per line, and each problem in the pipelines is pri
   ./evanalyzer cli analyze --project experiment.evaproj
 ```
 
-A project file that doesn't load fails here too, with every problem at its place - see [Project File](#project-file).
+A project file that doesn't load fails here too, with every problem at its place - see [Project File](#project-file). The project's [exports](/fundamentals/project-schema/#exports) are checked too.
+
+Given a template, a module or a folder of them, each is made into a project as the app does, checked as the editor checks it, and - with `--image` - previewed on that image. The command fails if one isn't usable.
 
 ## project cite
 
@@ -327,6 +329,7 @@ Prints a database summary (image/class counts, T/Z-stack ranges) followed by a p
 | `--class <name>`              | Restrict to this object class (repeatable)                |
 | `--transpond <true\|false>`   | Show the classes side by side, see [Filter Arguments](#filter-arguments) |
 | `--t <n\|a-b>`, `--z <n\|a-b>` | Only these time points / Z planes, see [Filter Arguments](#filter-arguments) |
+| `--tracks` | A row per track instead of per object, with the options of [Tracks](#tracks) |
 
 ## results columns
 
@@ -363,7 +366,9 @@ Run this first when scripting `results export` - column ids are the values to pa
 
 ## results export
 
-Exports a results database to CSV, XLSX, or Parquet, with the same filtering and (for `image` grouping) aggregation logic as the GUI's [Results List view](/guide/results/#list-view). Chart image export (histogram/scatter/boxplot PNGs) isn't wired up in the CLI yet - use the GUI's [Charts](/guide/results/#charts) tab for those.
+Exports a results database to CSV, XLSX, or Parquet. `csv` and `xlsx` run on the same code as the app's [exports](/guide/exports/), so they write the same values in the same [table format 1](/guide/exports/#table-format-1): column names like `area_um2`, `intensity_mean_gray_ch1` or `coloc_with_nucleus`, lengths in µm unless `--length-unit nm`, and in XLSX an **About** sheet with each column's label and unit. Chart pictures aren't written by the CLI - use **Save chart…** in the GUI's [Charts](/guide/results/#charts).
+
+To write a project's exports - several tables, heatmaps, drawn images, scripts - use [`export run`](#export) instead.
 
 ### results export csv / xlsx
 
@@ -373,15 +378,20 @@ Exports a results database to CSV, XLSX, or Parquet, with the same filtering and
   --group-by image --agg avg,median
 ```
 
+Without other options, it writes a row per object with every column the results have.
+
 | Argument       | Description                               |
 | -------------- | ----------------------------------------- |
 | `--db <path>`  | Results database to export (required)     |
-| `--out <path>` | Output file path (required)               |
+| `--out <path>` | Output file path (required). Files a table needs besides it - e.g. a wide time course per value - go next to it, named `<out name>_<part>` |
+| `--length-unit <um\|nm>` | The unit of lengths, areas and volumes, also in the column names (`area_um2`, `area_nm2`). Default `um` |
 | _filter args_  | See [Filter Arguments](#filter-arguments) |
 | _group args_   | See [Group Arguments](#group-arguments)   |
 | `--tracks`     | A row per track instead of per object - see [Tracks](#tracks) |
 | `--measurements` | A row per measurement value - see [Measurements](#measurements) |
-| `--project <path>` `--view <name>` | Export as a List view of the project shows the results - see [Exporting as a view](#exporting-as-a-view) |
+| `--project <path>` `--view <name>` | Export as a view of the project shows the results - see [Exporting as a view](#exporting-as-a-view) |
+
+Notes about the export (a setting the table can't take, say) are printed as `Note: …` on stderr; every file written is printed as `Exported to <path>`.
 
 ### Tracks
 
@@ -396,7 +406,7 @@ Exports a results database to CSV, XLSX, or Parquet, with the same filtering and
 
 ### Measurements
 
-`--measurements` writes the values of the [measurement steps](/guide/pipelines/#measurement-steps), one row per value, with the columns `image_name`, `image_rel_path`, `z_stack`, `t_stack`, `region`, `object_id`, `related_object_id`, `object_class_name`, `step`, `measurement`, `unit`, `key` and `value` - the same table as the GUI's [Measurements export](/guide/results/#exporting-results). `--image`, `--t` and `--z` restrict it; every measurement is written. Results without a measurement step fail with _"These results have no measurements - a pipeline needs a measurement step"_. It can't be combined with `--tracks`.
+`--measurements` writes the values of the [measurement steps](/guide/pipelines/#measurement-steps), one row per value, with the columns `image`, `t` and `z` (where the results have several), `region`, `object_id`, `related_object_id`, `class`, `step`, `measurement`, `key`, `value`, `unit` and, for [profiles](/guide/results/#profiles), `position` - the same table as the **Measurements** output of an [export](/guide/exports/#data-export). `--image`, `--t` and `--z` restrict it; every measurement is written. It can't be combined with `--tracks`.
 
 ```sh
 ./evanalyzer cli results export csv --db results.evadb --out measurements.csv --measurements
@@ -404,18 +414,18 @@ Exports a results database to CSV, XLSX, or Parquet, with the same filtering and
 
 ### Exporting as a view
 
-`--view <name>` exports the results the way a [List view](/guide/results/#views) of the project shows them: its columns, classes, images (**Only disabled** exports just the images left out), its [children and linked-object columns](/guide/results/#parents-and-children), [Coloc pairs](/guide/results/#coloc-pairs), and a row per object or - with **A row per: Images** - per image with the view's aggregations. `--project` names the `.evaproj` file the view belongs to; both are needed together. The name is matched ignoring case.
+`--view <name>` exports the results the way a [view](/guide/results/#views) of the project shows them - as **Export…** in the GUI does ([Export this view](/guide/exports/#export-this-view)). A List view gives its columns, classes, images, its [children and linked-object columns](/guide/results/#parents-and-children), its rows (a row per object, image, well, folder or [coloc pair](/guide/results/#coloc-pairs), with its values) and **Classes as columns**. A Tracks or Paths view gives its tracks, a chart the table behind it, a Trees view its measurements. `--project` names the `.evaproj` file the view belongs to; both are needed together. The name is matched ignoring case.
 
 ```sh
 ./evanalyzer cli results export xlsx --db results.evadb --out qc.xlsx \
   --project experiment.evaproj --view QC
 ```
 
-Explicit `--image`, `--class` and `--group-by` win over the view. Columns the view names but these results lack are left out, with a note on stderr (_"Not in these results, left out of the view: …"_). A name that isn't a view of the project fails with the list of its views; a Plate, Charts or Tracks view fails with _"--view exports List views"_. It can't be combined with `--tracks` or `--measurements`.
+Explicit `--image`, `--class` and `--group-by` win over the view. A name that isn't a view of the project fails with the list of its views (_"no view "QC" in the project - its views: …"_); a Plate view fails with _"--view exports views that are a table"_ - a plate is written by an [export](/guide/exports/) or **Export…** in the GUI. It can't be combined with `--tracks` or `--measurements`.
 
 ### results export parquet
 
-Writes the database's raw `objects` table straight to a Parquet file via DuckDB's own `COPY ... TO ... (FORMAT parquet)` - every column, completely unfiltered. There's no column selection, image/class filtering, or grouping to apply (that's the GUI's [Parquet export](/guide/results/#exporting-results) behavior too), so it takes a plainer set of arguments than `csv`/`xlsx`:
+Writes the database's raw `objects` table to a Parquet file - every column as stored (lengths in nm), completely unfiltered. Results with [measurements](/guide/pipelines/#measurement-steps) also get `<name>_measurements.parquet` next to it. There's no column selection, filtering or grouping, so it takes a plainer set of arguments than `csv`/`xlsx`:
 
 ```sh
 ./evanalyzer cli results export parquet --db results.evadb --out objects.parquet
@@ -428,18 +438,18 @@ Writes the database's raw `objects` table straight to a Parquet file via DuckDB'
 
 ### Filter Arguments
 
-Shared by `results view` and every `results export` subcommand:
+Shared by `results view` and `results export csv` / `xlsx`:
 
 | Argument                      | Description                                               |
 | ----------------------------- | --------------------------------------------------------- |
 | `--image <name>`              | Restrict to this image name (repeatable)                  |
 | `--class <name>`              | Restrict to this object class (repeatable)                |
-| `--transpond <true\|false>`   | Place the classes side by side instead of below each other - the CLI twin of the GUI's [Transpose](/guide/results/#transpose). Default `false` |
+| `--transpond <true\|false>`   | Place the classes side by side instead of below each other - as **Classes as columns** in the GUI's [List](/guide/results/#transpose). Default `false` |
 | `--t <n\|a-b>`                | Only these time points: one (`3`) or a range (`2-5`, both ends included), 0-based. Default: all |
 | `--z <n\|a-b>`                | Only these Z planes, written the same way. Default: all |
 
 :::note
-`--transpond` is currently only applied by `results view`; `results export csv`/`xlsx` accept it but still write the normal row layout. Use the GUI's **Transpond output table** export option for a transposed file.
+`--transpond` is only applied by `results view`; `results export csv`/`xlsx` accept it but write the normal row layout. For a transposed file, export a List view with **Classes as columns** (`--view`), or use an [export](/guide/exports/) with **Classes side by side**.
 :::
 
 ### Group Arguments
@@ -448,15 +458,57 @@ Shared by `results export csv` and `results export xlsx` - mirrors the GUI's [Gr
 
 | Argument                            | Description                                                                                                                    |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `--group-by <kind>`                 | Aggregate rows instead of exporting one row per object. `image`: a row per image and class, per time point. `class`, `well`, `group`, `folder`, `regex`, `track`: a time course - a line per class (every image pooled), per well (from the image names), per `--group-regex` group (`regex` is the same), per folder or per track |
+| `--group-by <kind>`                 | Aggregate rows instead of exporting one row per object. `image`: a row per image and class. `class`, `well`, `group`, `folder`, `regex`, `track`: a time course - a line per class (every image pooled), per well (from the image names), per `--group-regex` group (`regex` is the same), per folder or per track |
 | `--group-regex <regex>`             | Regex on the image name for `--group-by group` / `regex`: its first capture group is the group |
 | `--agg <list>`                      | Comma-separated statistic(s) of every numeric column when grouping: `min`, `max`, `avg`, `median`, `stdev`, `sum`, and for a time course also `q1`, `q3`. Default `avg`; for a time course `avg,stdev` |
 | `--normalize <none\|t0>`            | Time course values relative to each line's first time point (`t0`: in % of it) |
-| `--layout <long\|wide\|both>`       | Time course tables: `long` (default, a row per time point × line), `wide` (per value and statistic a row per time point and a column per line; for CSV one file each next to `--out`, named `<name>_<value>.csv`) or both |
+| `--layout <long\|wide\|both>`       | Time course tables: `long` (default, a row per time point × line), `wide` (per value and statistic a row per time point and a column per line; for CSV one file each next to `--out`) or both |
 | `--with-parents`                    | Time course per track: each track with its parents' history - a daughter's line starts with its mother's track, a fused track has a line per parent (results with divisions or fusions) |
 | `--group-by-class`                  | Accepted, but has no effect: `image` grouping always splits by class already |
 
-The `--colocalized` and `--split-colocalized` options are gone; use **A row per: Coloc pairs** in a [view](#exporting-as-a-view) for the partners of each object.
+## export
+
+`export` works with the project's [exports](/guide/exports/) - the same ones the **Exports** tab shows and edits.
+
+```sh
+./evanalyzer cli export list --project experiment.evaproj
+./evanalyzer cli export view "Per image for R" --project experiment.evaproj
+./evanalyzer cli export run "Per image for R" --project experiment.evaproj
+```
+
+| Command | Does |
+| --- | --- |
+| `export list --project <file>` | Lists the exports: id, name, whether it runs after analysis, and what it writes where |
+| `export view <id or name> --project <file>` | Shows one export's settings |
+| `export run <id or name> --project <file>` | Runs the export on a run's results |
+
+`list` and `view` take `--json` to print the exports as the project file has them. `run` takes:
+
+| Argument | Description |
+| --- | --- |
+| `--results <path>` | The results: a `.evadb` file or its folder. Default: the project's newest analysis |
+| `--output <folder>` | Write into this folder instead of the export's own, this once |
+| `--allow-scripts` | Run the export's scripts without asking |
+| `--no-scripts` | Leave the export's scripts out |
+
+It prints the export, the results and the folder, the progress, then each entry with the number of files it wrote and their paths, its notes and a script's output. An entry that fails makes the command fail; a script that isn't allowed is skipped (_"skipped - …: allow it in the app, or run with --allow-scripts"_).
+
+### Scripts
+
+On the command line there is nobody to ask: an export runs a script only from a trusted folder, a script allowed as it is, or with `--allow-scripts`. `--no-scripts` leaves scripts out; the tables and images are written either way. The interpreters are `Rscript` and `python3` (`python` on Windows) from the `PATH`, or those set in `settings.json` (`scriptInterpreters`). With `--remote`, scripts run on the server only if it allows them: `allow_scripts` in its `[workers]` settings (or `worker --allow-scripts`, with `--rscript` / `--python` for the interpreters) - off by default.
+
+### export trust
+
+The folders and scripts exports may run without asking - the same list as **EVA › Settings… › [Trusted scripts](/guide/settings/#trusted-scripts)** in the app (`trust.json`):
+
+| Command | Does |
+| --- | --- |
+| `export trust list` | Lists the trusted folders and scripts and whether each script still matches what was allowed |
+| `export trust folder <folder>` | Trusts every script in the folder (e.g. a project's), also after it changes |
+| `export trust allow <script>` | Allows the script as it is now - it asks again once it changes |
+| `export trust revoke <folder or script>` | Takes the trust back (`--all`: every folder and script) |
+
+With `--remote`, paths are absolute paths on the server, and the trust is kept in your user folder there.
 
 ## train-classifier
 
@@ -551,9 +603,13 @@ The project file is a JSON document following the EVAnalyzer schema. Key top-lev
         ...
       ]
     }
-  ]
+  ],
+  "resultsViews": { ... },
+  "exports": [ ... ]
 }
 ```
+
+`exports` holds the project's [exports](/guide/exports/) - see [Project File Schema](/fundamentals/project-schema/#exports).
 
 The paths in `images.list` are relative to `images.root`. A project with an absolute image path, or one that contains `..` or a drive, is refused before any image is analysed: _"Cannot start: the image path "…" is outside the image folder"_.
 
@@ -565,4 +621,5 @@ The paths in `images.list` are relative to `images.root`. A project with an abso
 | `.evatemplate` | Project template file                           |
 | `.evamodule`  | [Module](/guide/modules/) library file           |
 | `.evamodel`   | Trained [AI classifier](/ai/training/)           |
+| `.evanet`, `.safetensors` | Neural network model weights (Cellpose-SAM, StarDist, U-Net) |
 | `.evadb`      | Results database (DuckDB format)                 |
