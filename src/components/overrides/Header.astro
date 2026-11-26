@@ -1,23 +1,35 @@
 ---
 // Override of @astrojs/starlight/components/Header.astro.
-// Adds a small "Home / Documentation / Add-ons" nav between the site title
-// and the search box, so the add-ons section (deliberately kept outside
-// the docs sidebar) is still reachable from every page's top toolbar.
+// The evanalyzer.org header on every page: logo, the main sections (Docs,
+// Tutorials, Add-ons, Citation, GitHub), search, the theme toggle and a
+// dark Download button. Add-ons is deliberately kept outside the docs
+// sidebar, so this is the way there from every page.
 import config from 'virtual:starlight/user-config';
 
 import LanguageSelect from 'virtual:starlight/components/LanguageSelect';
 import Search from 'virtual:starlight/components/Search';
 import SiteTitle from 'virtual:starlight/components/SiteTitle';
-import SocialIcons from 'virtual:starlight/components/SocialIcons';
 import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
 
 const shouldRenderSearch =
 	config.pagefind || config.components.Search !== '@astrojs/starlight/components/Search.astro';
 
 const pathname = Astro.url.pathname;
+const section = (prefix: string) => pathname === prefix || pathname.startsWith(prefix + '/') || pathname === prefix + '/';
 const isHome = pathname === '/';
-const isAddOns = pathname === '/add-ons' || pathname.startsWith('/add-ons/');
-const isDocs = !isHome && !isAddOns;
+const isAddOns = section('/add-ons');
+const isTutorials = section('/tutorials');
+const isCitation = section('/citation');
+const isInstall = section('/getting-started/installation');
+const isDocs = !isHome && !isAddOns && !isTutorials && !isCitation;
+
+const links = [
+	{ label: 'Docs', href: '/getting-started/installation/', current: isDocs && !isInstall, hide: '' },
+	{ label: 'Tutorials', href: '/tutorials/spot-count/', current: isTutorials, hide: 'evx-wide' },
+	{ label: 'Add-ons', href: '/add-ons/', current: isAddOns, hide: '' },
+	{ label: 'Citation', href: '/citation/', current: isCitation, hide: 'evx-wide' },
+	{ label: 'GitHub', href: 'https://github.com/evanalyzer/evanalyzer', current: false, hide: 'evx-md' },
+];
 ---
 
 <div class="header">
@@ -25,21 +37,25 @@ const isDocs = !isHome && !isAddOns;
 		<SiteTitle />
 	</div>
 	<div class="sl-flex middle-group print:hidden">
-		<nav class="sl-flex top-nav" aria-label="Section">
-			<a href="/" aria-current={isHome ? 'page' : undefined}>Home</a>
-			<a href="/getting-started/installation/" aria-current={isDocs ? 'page' : undefined}>
-				<span class="md:sl-hidden">Docs</span><span class="sl-hidden md:sl-block">Documentation</span>
-			</a>
-			<a href="/add-ons/" aria-current={isAddOns ? 'page' : undefined}>Add-ons</a>
+		<nav class="sl-flex top-nav" aria-label="Main">
+			{
+				links.map((l) => (
+					<a href={l.href} class={l.hide} aria-current={l.current ? 'page' : undefined}>
+						{l.label}
+					</a>
+				))
+			}
 		</nav>
 		{shouldRenderSearch && <Search />}
 	</div>
-	<div class="sl-hidden md:sl-flex print:hidden right-group">
-		<div class="sl-flex social-icons">
-			<SocialIcons />
+	<div class="sl-flex print:hidden right-group">
+		<div class="evx-md sl-flex right-tools">
+			<ThemeSelect />
+			<LanguageSelect />
 		</div>
-		<ThemeSelect />
-		<LanguageSelect />
+		<a class="evx-download" href="/getting-started/installation/#downloading" aria-current={isInstall ? 'page' : undefined}>
+			Download
+		</a>
 	</div>
 </div>
 
@@ -47,7 +63,7 @@ const isDocs = !isHome && !isAddOns;
 	@layer starlight.core {
 		.header {
 			display: flex;
-			gap: var(--sl-nav-gap);
+			gap: 0.75rem;
 			justify-content: space-between;
 			align-items: center;
 			height: 100%;
@@ -63,53 +79,89 @@ const isDocs = !isHome && !isAddOns;
 		}
 
 		.middle-group {
-			gap: 1.5rem;
+			gap: 0.75rem;
 			align-items: center;
-			justify-content: space-between;
+			justify-content: flex-end;
 			flex: 1;
 			min-width: 0;
 		}
 
-		/* Phones: tighter, so the nav fits beside the logo, search and menu buttons. */
 		.top-nav {
-			gap: 0.75rem;
+			gap: 0.125rem;
 			align-items: center;
 			flex-shrink: 0;
 		}
 
 		.top-nav a {
-			color: var(--sl-color-gray-2);
+			color: var(--ink-text-dim);
 			text-decoration: none;
-			font-size: var(--sl-text-sm);
-			font-weight: 600;
+			font-size: 0.875rem;
+			font-weight: 500;
 			white-space: nowrap;
-			padding: 0.3rem 0;
-			border-bottom: 2px solid transparent;
+			padding: 0.5rem 0.5rem;
+			border-radius: var(--ink-radius-md);
 		}
 
 		.top-nav a:hover {
-			color: var(--sl-color-white);
+			color: var(--ink-text);
+			background: var(--ink-hover);
 		}
 
 		.top-nav a[aria-current='page'] {
-			color: var(--sl-color-white);
-			border-bottom-color: var(--ink-focus);
+			color: var(--ink-text);
+			font-weight: 600;
 		}
 
 		.right-group,
-		.social-icons {
-			gap: 1rem;
+		.right-tools {
+			gap: 0.5rem;
 			align-items: center;
 		}
-		.social-icons::after {
-			content: '';
-			height: 2rem;
-			border-inline-end: 1px solid var(--sl-color-gray-5);
+
+		.evx-download {
+			display: inline-flex;
+			align-items: center;
+			height: 2.25rem;
+			padding: 0 0.875rem;
+			border-radius: var(--ink-radius-md);
+			background: var(--ink-primary);
+			color: var(--ink-on-primary);
+			font-size: 0.875rem;
+			font-weight: 600;
+			text-decoration: none;
+			white-space: nowrap;
+			transition: background-color 0.15s;
+		}
+		.evx-download:hover {
+			background: var(--ink-primary-hover);
+			color: var(--ink-on-primary);
+		}
+
+		.evx-wide,
+		.evx-md {
+			display: none !important;
+		}
+
+		/* Phones: the logo without its name, the main links, search and Download. */
+		@media (max-width: 26rem) {
+			.top-nav a {
+				padding-inline: 0.35rem;
+			}
+			.evx-download {
+				padding: 0 0.6rem;
+			}
 		}
 
 		@media (min-width: 50rem) {
-			.top-nav {
-				gap: 1.5rem;
+			.evx-md {
+				display: flex !important;
+			}
+			.top-nav a.evx-md {
+				display: inline-block !important;
+			}
+			.middle-group {
+				justify-content: space-between;
+				gap: 1rem;
 			}
 			:global(:root[data-has-sidebar]) {
 				--__sidebar-pad: calc(2 * var(--sl-nav-pad-x));
@@ -120,24 +172,28 @@ const isDocs = !isHome && !isAddOns;
 			.header {
 				--__sidebar-width: max(0rem, var(--sl-content-inline-start, 0rem) - var(--sl-nav-pad-x));
 				--__main-column-fr: calc(
-						(
-								100% + var(--__sidebar-pad, 0rem) - var(--__toc-width, var(--sl-sidebar-width)) -
-									(2 * var(--__toc-width, var(--sl-nav-pad-x))) - var(--sl-content-inline-start, 0rem) -
-									var(--sl-content-width)
-							) / 2
-					);
+					(
+							100% + var(--__sidebar-pad, 0rem) - var(--__toc-width, var(--sl-sidebar-width)) -
+								(2 * var(--__toc-width, var(--sl-nav-pad-x))) - var(--sl-content-inline-start, 0rem) -
+								var(--sl-content-width)
+						) / 2
+				);
 				display: grid;
 				grid-template-columns:
-        /* 1 (site title): runs up until the main content column’s left edge or the width of the title, whichever is the largest  */
-					minmax(
-						calc(var(--__sidebar-width) + max(0rem, var(--__main-column-fr) - var(--sl-nav-gap))),
-						auto
-					)
-					/* 2 (nav + search box): all free space that is available. */
+					/* 1 (site title): up to the main content column's left edge, or the title's width */
+					minmax(calc(var(--__sidebar-width) + max(0rem, var(--__main-column-fr) - var(--sl-nav-gap))), auto)
+					/* 2 (nav + search): all free space */
 					1fr
-					/* 3 (right items): use the space that these need. */
+					/* 3 (theme, Download): what they need */
 					auto;
+				gap: var(--sl-nav-gap);
 				align-content: center;
+			}
+		}
+
+		@media (min-width: 72rem) {
+			.top-nav a.evx-wide {
+				display: inline-block !important;
 			}
 		}
 	}
