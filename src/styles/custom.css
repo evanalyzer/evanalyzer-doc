@@ -204,7 +204,7 @@ h1#_top {
 
 /* The Ink caption: uppercase, 11px, semibold, tracked - section labels and
    column heads. */
-.sl-markdown-content th {
+.sl-markdown-content th:not(:where(.not-content *)) {
   font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.05em;
@@ -225,8 +225,7 @@ h1#_top {
 }
 
 /* Inline code and keys. */
-.sl-markdown-content :not(pre) > code,
-.evx-code {
+.sl-markdown-content :not(pre) > code:not(:where(.not-content *)) {
   font-family: var(--sl-font-mono);
   background: var(--ink-hover);
   border-radius: var(--ink-radius-sm);
