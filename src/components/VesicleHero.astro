@@ -1,0 +1,472 @@
+---
+// The start page's hero: coloured vesicles swarm in, form a big
+// "EVAnalyzer" that stays, and a smaller line below cycles through the
+// features. Framework-free: one <canvas> behind the hero content and two
+// empty, aria-hidden boxes that set where the words go. The real heading
+// text is in the page, visually hidden, for screen readers.
+//
+// Ported from the design (start-page.dc.html: sample, build, assign, draw,
+// loop).
+---
+
+<section class="evx-hero" data-evx-hero>
+  <canvas class="evx-hero-canvas" aria-hidden="true"></canvas>
+  <div class="evx-hero-inner">
+    <p class="evx-hero-eyebrow evx-up">Enhanced Visual Analyzer · bioimage analysis</p>
+    <div class="evx-hero-title" data-evx-title aria-hidden="true"></div>
+    <div class="evx-hero-sub" data-evx-sub aria-hidden="true"></div>
+    <h1 class="sr-only">EVAnalyzer</h1>
+    <p class="sr-only">
+      Whole-slide, high-content, deep-learning, spot counting, colocalization, tracking and batch processing
+    </p>
+    <p class="evx-hero-lead evx-up" style="animation-delay: 0.1s">
+      A high-performance analysis tool with a multi-channel viewer and customizable pipelines, for fluorescence
+      microscopy, whole-slide and high-content data.
+    </p>
+    <div class="evx-hero-actions evx-up" style="animation-delay: 0.2s">
+      <a class="evx-btn evx-btn-primary" href="/getting-started/installation/#downloading">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path></svg>
+        Download
+      </a>
+      <a class="evx-btn evx-btn-secondary" href="/getting-started/first-steps/">Get started</a>
+    </div>
+    <div class="evx-hero-meta evx-up" style="animation-delay: 0.28s">
+      <p>Linux, Windows and macOS · no installer, no Java · free for academic and non-commercial use</p>
+      <button type="button" class="evx-hero-pause" data-evx-pause aria-pressed="false">Pause animation</button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .evx-hero {
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--ink-border);
+  }
+  .evx-hero-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+  }
+  .evx-hero-inner {
+    position: relative;
+    z-index: 1;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 72px 32px 88px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 22px;
+  }
+  .evx-hero-eyebrow {
+    margin: 0;
+    font-family: var(--sl-font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-text-mute);
+  }
+  /* Where the words go: big 132px tall, max 980px wide; small 58px, max 640px. */
+  .evx-hero-title {
+    height: 132px;
+    width: 100%;
+    max-width: 980px;
+  }
+  .evx-hero-sub {
+    height: 58px;
+    width: 100%;
+    max-width: 640px;
+    margin-top: -10px;
+  }
+  .evx-hero-lead {
+    margin: 0 auto;
+    font-size: 20px;
+    line-height: 1.55;
+    color: var(--ink-text);
+    max-width: 30em;
+  }
+  .evx-hero-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .evx-hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px 16px;
+  }
+  .evx-hero-meta p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--ink-text-mute);
+  }
+  .evx-hero-pause {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-link);
+    background: none;
+    border: 0;
+    padding: 12px 0;
+    cursor: pointer;
+  }
+  .evx-hero-pause:hover {
+    color: var(--ink-link-hover);
+    text-decoration: underline;
+  }
+
+  @media (max-width: 40rem) {
+    .evx-hero-inner {
+      padding: 48px 16px 56px;
+      gap: 18px;
+    }
+    /* The words scale with the width; keep the boxes as tall as they need. */
+    .evx-hero-title {
+      height: calc(14vw + 24px);
+    }
+    .evx-hero-sub {
+      height: calc(7vw + 18px);
+      margin-top: -6px;
+    }
+    .evx-hero-lead {
+      font-size: 17px;
+    }
+  }
+
+  @keyframes evx-up {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .evx-up {
+    animation: evx-up 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .evx-up {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  type Pt = {
+    x: number; y: number; vx: number; vy: number; ang: number; spd: number;
+    kind: "big" | "small"; sz: number; slot: number; gatherAt: number; releaseAt: number;
+    th: number; ci: number; r: number; ph: number;
+  };
+  type Spots = { targets: { x: number; y: number }[][]; N: number; step: number; cx: number; cy: number };
+
+  // The features the small line cycles through.
+  const WORDS = ["Whole-slide", "High-content", "Deep-learning", "Spot counting", "Colocalization", "Tracking", "Batch processing"];
+  const HOLD_MS = 3500;
+  const PALETTE = ["#2F7BD9", "#0EA5B7", "#2FA37C", "#E0761F", "#C04BD6", "#C9A313"];
+
+  class VesicleHero {
+    hero: HTMLElement;
+    canvas: HTMLCanvasElement;
+    ctx: CanvasRenderingContext2D;
+    titleEl: HTMLElement;
+    subEl: HTMLElement;
+    pauseBtn: HTMLButtonElement | null;
+    reduced: boolean;
+    paused = false;
+    visible = true;
+    mouse: { x: number; y: number } | null = null;
+    cw = 0; ch = 0; dpr = 1;
+    big!: Spots; small!: Spots;
+    sprites: HTMLCanvasElement[] = [];
+    area = { x0: 0, x1: 0, y0: 0, y1: 0 };
+    pts: Pt[] = [];
+    t0 = 0; last = 0; wordIdx = 0;
+    phase: "cloud" | "gather" | "hold" | "release" = "cloud";
+    phaseT = 0; pausedAt = 0; arrived = 0; ss = 0;
+    raf = 0;
+    ready = false;
+
+    constructor(hero: HTMLElement) {
+      this.hero = hero;
+      this.canvas = hero.querySelector("canvas")!;
+      this.ctx = this.canvas.getContext("2d")!;
+      this.titleEl = hero.querySelector("[data-evx-title]")!;
+      this.subEl = hero.querySelector("[data-evx-sub]")!;
+      this.pauseBtn = hero.querySelector("[data-evx-pause]");
+      this.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (this.reduced && this.pauseBtn) this.pauseBtn.hidden = true;
+
+      hero.addEventListener("pointermove", (e) => {
+        const r = hero.getBoundingClientRect();
+        this.mouse = { x: e.clientX - r.left, y: e.clientY - r.top };
+      });
+      hero.addEventListener("pointerleave", () => (this.mouse = null));
+      this.pauseBtn?.addEventListener("click", () => this.togglePause());
+
+      const go = () => {
+        this.ready = true;
+        this.build(false);
+        this.kick();
+      };
+      // Sample the letters only once the bold face is there.
+      if (document.fonts && document.fonts.load) document.fonts.load('700 80px "IBM Plex Sans"').then(go, go);
+      else go();
+
+      new ResizeObserver(() => {
+        if (!this.ready) return;
+        if (Math.abs(hero.clientWidth - this.cw) >= 2 || Math.abs(hero.clientHeight - this.ch) >= 2) {
+          this.build(true);
+          this.kick();
+        }
+      }).observe(hero);
+
+      // No frames while the hero is off screen or the tab is hidden.
+      new IntersectionObserver((entries) => {
+        this.visible = entries.some((e) => e.isIntersecting);
+        this.kick();
+      }).observe(hero);
+      document.addEventListener("visibilitychange", () => this.kick());
+    }
+
+    togglePause() {
+      const now = performance.now();
+      if (!this.paused) this.pausedAt = now;
+      else if (this.pausedAt) this.phaseT += now - this.pausedAt;
+      this.paused = !this.paused;
+      if (this.pauseBtn) {
+        this.pauseBtn.textContent = this.paused ? "Play animation" : "Pause animation";
+        this.pauseBtn.setAttribute("aria-pressed", String(this.paused));
+      }
+      this.kick();
+    }
+
+    // Letter spots for each text, centred in a box: one spot per grid cell the glyph covers.
+    sample(texts: string[], box: HTMLElement, divisor: number): Spots {
+      const hr = this.hero.getBoundingClientRect(), r = box.getBoundingClientRect();
+      const bx = r.left - hr.left, by = r.top - hr.top, bw = Math.max(40, r.width), bh = Math.max(20, r.height);
+      const font = (fs: number) => `700 ${fs}px "IBM Plex Sans", system-ui, sans-serif`;
+      const off = document.createElement("canvas");
+      off.width = Math.ceil(bw); off.height = Math.ceil(bh);
+      const o = off.getContext("2d", { willReadFrequently: true })!, ow = off.width, oh = off.height;
+      o.font = font(100);
+      let widest = 0;
+      for (const t of texts) widest = Math.max(widest, o.measureText(t).width);
+      const fs = Math.min(bh * 0.9, (100 * (bw * 0.98)) / widest);
+      const step = Math.max(3, Math.round(fs / divisor));
+      const sets: { x: number; y: number }[][] = [];
+      let N = 0;
+      for (const t of texts) {
+        o.clearRect(0, 0, ow, oh);
+        o.font = font(fs); o.textAlign = "left"; o.textBaseline = "middle"; o.fillStyle = "#000";
+        const xoff = Math.max(0, (bw - o.measureText(t).width) / 2);
+        o.fillText(t, xoff, bh * 0.52);
+        const data = o.getImageData(0, 0, ow, oh).data, list: { x: number; y: number }[] = [];
+        for (let y = 0; y + step <= oh; y += step)
+          for (let x = 0; x + step <= ow; x += step) {
+            let hit = 0;
+            for (let sy = 0; sy < 3; sy++)
+              for (let sx = 0; sx < 3; sx++) {
+                const px = Math.floor(x + ((sx + 0.5) * step) / 3), py = Math.floor(y + ((sy + 0.5) * step) / 3);
+                if (data[(py * ow + px) * 4 + 3] > 128) hit++;
+              }
+            if (hit >= 3) list.push({ x: bx + x + step / 2, y: by + y + step / 2 });
+          }
+        list.sort((a, b) => a.x - b.x || a.y - b.y);
+        sets.push(list);
+        N = Math.max(N, list.length);
+      }
+      const targets = sets.map((list) => {
+        const out = [];
+        for (let i = 0; i < N; i++) out.push(list[Math.floor((i * list.length) / N)] || { x: bx, y: by });
+        return out;
+      });
+      return { targets, N, step, cx: bx + bw / 2, cy: by + bh / 2 };
+    }
+
+    build(keepSettled: boolean) {
+      const c = this.canvas, hero = this.hero;
+      const W = hero.clientWidth, H = hero.clientHeight;
+      if (!W || !H) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+      this.cw = W; this.ch = H; this.dpr = dpr;
+      let seed = 11;
+      const rnd = () => {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      };
+      this.big = this.sample(["EVAnalyzer"], this.titleEl, 15);
+      this.small = this.sample(WORDS, this.subEl, 13);
+      // One pre-rendered sprite per colour: an open ring with a faint tint.
+      this.sprites = PALETTE.map((hex) => {
+        const S = 96, R = S / 2, sp = document.createElement("canvas");
+        sp.width = S; sp.height = S;
+        const q = sp.getContext("2d")!, n = parseInt(hex.slice(1), 16);
+        q.fillStyle = `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},0.1)`;
+        q.beginPath(); q.arc(R, R, R - 8, 0, Math.PI * 2); q.fill();
+        q.strokeStyle = hex; q.lineWidth = 11;
+        q.beginPath(); q.arc(R, R, R - 7, 0, Math.PI * 2); q.stroke();
+        return sp;
+      });
+      const A = { x0: 8, x1: W - 8, y0: 8, y1: H - 8 };
+      this.area = A;
+      const still = this.reduced || keepSettled;
+      const now = performance.now(), pts: Pt[] = [];
+      const make = (kind: "big" | "small", sz: number): Pt => ({
+        x: A.x0 + rnd() * (A.x1 - A.x0), y: A.y0 + rnd() * (A.y1 - A.y0), vx: 0, vy: 0,
+        ang: rnd() * Math.PI * 2, spd: 34 + rnd() * 44, kind, sz, slot: -1, gatherAt: 0, releaseAt: 0,
+        th: 0.06 + rnd() * 0.5, ci: Math.floor(rnd() * PALETTE.length), r: 0.5 + rnd() * 0.12, ph: rnd() * Math.PI * 2,
+      });
+      // The wordmark's vesicles: they gather once and stay.
+      for (let i = 0; i < this.big.N; i++) {
+        const p = make("big", this.big.step);
+        p.slot = i;
+        p.gatherAt = still ? now - 1000 : now + 500 + Math.random() * 2200;
+        if (still) { p.x = this.big.targets[0][i].x; p.y = this.big.targets[0][i].y; }
+        pts.push(p);
+      }
+      // The feature line's vesicles plus plenty that only roam, in both sizes.
+      const extra = Math.max(240, Math.round(this.small.N * 0.9));
+      for (let i = 0; i < this.small.N + extra; i++) pts.push(make("small", rnd() < 0.3 ? this.big.step : this.small.step));
+      this.pts = pts;
+      if (!keepSettled) { this.t0 = now; this.wordIdx = 0; }
+      this.last = now;
+      if (still) { this.assign(now, true); this.phase = "hold"; this.phaseT = now; }
+      else { this.phase = "cloud"; this.phaseT = now + 1600; }
+    }
+
+    // Nearby small vesicles (with chance) take the feature line's spots, left to right.
+    assign(now: number, instant: boolean) {
+      const sm = this.small, order: { p: Pt; s: number }[] = [];
+      for (const p of this.pts) {
+        if (p.kind !== "small") continue;
+        p.slot = -1; p.releaseAt = 0;
+        if (p.sz !== sm.step) continue;
+        const dx = p.x - sm.cx, dy = (p.y - sm.cy) * 1.6;
+        order.push({ p, s: Math.sqrt(dx * dx + dy * dy) + Math.random() * 380 });
+      }
+      order.sort((a, b) => a.s - b.s);
+      const chosen = order.slice(0, sm.N).map((o) => o.p);
+      chosen.sort((a, b) => a.x - b.x);
+      chosen.forEach((q, i) => {
+        q.slot = i;
+        q.gatherAt = instant ? now - 1000 : now + Math.random() * 1800;
+        if (instant) { const tg = sm.targets[this.wordIdx][i]; q.x = tg.x; q.y = tg.y; }
+      });
+    }
+
+    // Runs frames only while something can change: in view, tab visible, not paused or reduced.
+    kick() {
+      cancelAnimationFrame(this.raf);
+      if (!this.ready) return;
+      const animate = !this.reduced && !this.paused && this.visible && !document.hidden;
+      if (!animate) {
+        this.raf = requestAnimationFrame((now) => this.draw(now, false));
+        return;
+      }
+      const frame = (now: number) => {
+        this.draw(now, true);
+        this.raf = requestAnimationFrame(frame);
+      };
+      this.last = performance.now();
+      this.raf = requestAnimationFrame(frame);
+    }
+
+    draw(now: number, moving: boolean) {
+      if (!this.pts.length) return;
+      const ctx = this.ctx, W = this.cw, H = this.ch;
+      const dt = Math.min(0.05, (now - this.last) / 1000);
+      this.last = now;
+      const t = (now - this.t0) / 1000;
+      ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      if (moving) {
+        const el = now - this.phaseT;
+        if (this.phase === "cloud" && el > 1800) { this.assign(now, false); this.phase = "gather"; this.phaseT = now; }
+        else if (this.phase === "gather" && (this.arrived >= this.small.N * 0.97 || el > 6500)) { this.phase = "hold"; this.phaseT = now; }
+        else if (this.phase === "hold" && el > HOLD_MS) {
+          for (const q of this.pts) if (q.kind === "small" && q.slot >= 0) q.releaseAt = now + Math.random() * 1400;
+          this.phase = "release"; this.phaseT = now;
+        } else if (this.phase === "release" && el > 1600) {
+          this.wordIdx = (this.wordIdx + 1) % this.small.targets.length;
+          this.phase = "cloud"; this.phaseT = now;
+        }
+        // Scroll: 0 with the hero fully in view, 1 once most of it has scrolled away.
+        const hrc = this.hero.getBoundingClientRect();
+        const sRaw = Math.min(1, Math.max(0, -hrc.top / (hrc.height * 0.7)));
+        this.ss += (sRaw - this.ss) * Math.min(1, dt * 6);
+      } else if (this.reduced) {
+        this.ss = 0;
+      }
+      const ss = this.ss;
+      const A = this.area, m = this.mouse, cxA = (A.x0 + A.x1) / 2, cyA = (A.y0 + A.y1) / 2;
+      const bigT = this.big.targets[0], smallT = this.small.targets[this.wordIdx];
+      const fadeIn = this.reduced ? 1 : Math.min(1, t * 2);
+      let arrived = 0;
+      for (const p of this.pts) {
+        if (moving && p.slot >= 0 && p.releaseAt && now >= p.releaseAt) { p.slot = -1; p.releaseAt = 0; p.ang = Math.random() * Math.PI * 2; }
+        // While scrolling away, vesicles let go of their letters one by one, and come back on the way up.
+        const attached = p.slot >= 0 && now >= p.gatherAt && ss < p.th;
+        const tg = attached ? (p.kind === "big" ? bigT[p.slot] : smallT[p.slot]) : null;
+        if (moving) {
+          p.ang += (Math.sin(t * 0.8 + p.ph * 3) * 1.1 + (Math.random() - 0.5) * 2.2) * dt;
+          if (ss < 0.15 && (p.x < A.x0 || p.x > A.x1 || p.y < A.y0 || p.y > A.y1)) {
+            const back = Math.atan2(cyA - p.y, cxA - p.x), dA = Math.atan2(Math.sin(back - p.ang), Math.cos(back - p.ang));
+            p.ang += dA * Math.min(1, dt * 3);
+          }
+          if (tg) {
+            // Drift to its spot at swarm speed on a curving path, easing in on arrival.
+            const gx = tg.x - p.x, gy = tg.y - p.y, dist = Math.sqrt(gx * gx + gy * gy) || 0.001;
+            // The wordmark forms within about 3 s of the intro; the feature
+            // line's vesicles gather at swarm speed.
+            const big = p.kind === "big";
+            const late = Math.max(0, (now - p.gatherAt) / 1000 - (big ? 0.6 : 2.2));
+            const sp = Math.min(p.spd * ((big ? 2.4 : 1.25) + late * (big ? 2.4 : 0.8)), dist * (big ? 3.2 : 2.4)), curve = Math.min(1, dist / 90) * Math.sin(t * 1.4 + p.ph) * 0.6;
+            const ux = gx / dist, uy = gy / dist, ea = Math.min(1, dt * 2.6);
+            p.vx += ((ux - uy * curve) * sp - p.vx) * ea;
+            p.vy += ((uy + ux * curve) * sp - p.vy) * ea;
+            if (p.kind === "small" && dist < 4) arrived++;
+          } else {
+            const wx = Math.cos(p.ang) * p.spd, wy = Math.sin(p.ang) * p.spd - ss * (60 + p.spd), e = Math.min(1, dt * 1.8);
+            p.vx += (wx - p.vx) * e;
+            p.vy += (wy - p.vy) * e;
+          }
+          // The pointer scatters vesicles within 70px.
+          if (m) {
+            const dx = p.x - m.x, dy = p.y - m.y, d2 = dx * dx + dy * dy, R = 70;
+            if (d2 < R * R && d2 > 0.01) {
+              const d = Math.sqrt(d2), f = (1 - d / R) * 5200;
+              p.vx += (dx / d) * f * dt;
+              p.vy += (dy / d) * f * dt;
+            }
+          }
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+        } else if (tg && this.reduced) {
+          p.x = tg.x; p.y = tg.y;
+        }
+        ctx.globalAlpha = fadeIn * (attached ? 1 : 0.8) * (1 - 0.85 * ss);
+        const wob = moving ? p.sz * (attached ? 0.12 : 0.06) : 0;
+        const rr = p.sz * p.r * (moving ? 1 + 0.06 * Math.sin(t * 2.1 + p.ph) : 1);
+        const ox = moving ? Math.sin(t * 1.3 + p.ph) * wob : 0, oy = moving ? Math.cos(t * 1.7 + p.ph * 1.3) * wob : 0;
+        ctx.drawImage(this.sprites[p.ci], p.x + ox - rr, p.y + oy - rr, rr * 2, rr * 2);
+      }
+      if (moving) this.arrived = arrived;
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-evx-hero]").forEach((el) => new VesicleHero(el));
+</script>

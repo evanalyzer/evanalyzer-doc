@@ -42,10 +42,8 @@ export default defineConfig({
                 "Machine-readable JSON Schema for .evaproj project/pipeline files",
             },
           ],
-          // The homepage hero's title animation and compare sliders are raw
-          // HTML (with inline <style>/<script>) injected via Starlight's
-          // hero.title/hero.image, since that's the only way to customize
-          // them - strip those tags so they don't dump as tag soup here.
+          // Inline <style>/<script> (the compare sliders, the start page)
+          // would dump as tag soup here - strip them.
           // Screenshot placeholders (.evx-shot-todo) are notes for the
           // redesign's screenshot pass, not documentation.
           customSelectors: { all: ["style", "script", ".evx-shot-todo"] },
@@ -90,6 +88,7 @@ export default defineConfig({
         SiteTitle: "./src/components/overrides/SiteTitle.astro",
         ThemeSelect: "./src/components/overrides/ThemeSelect.astro",
         Header: "./src/components/overrides/Header.astro",
+        Hero: "./src/components/overrides/Hero.astro",
       },
       sidebar: [
         {

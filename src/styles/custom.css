@@ -590,3 +590,7 @@ main:has(.evx-home) .sl-container {
 main:has(.evx-home) .sl-markdown-content > .evx-home {
   margin: 0;
 }
+/* The start page has its own footer. */
+main:has(.evx-home) .sl-container > footer.sl-flex {
+  display: none;
+}

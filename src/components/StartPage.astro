@@ -1,0 +1,699 @@
+---
+// The start page below the hero (start-page.dc.html): the light/dark
+// screenshot, the formats strip, what EVAnalyzer is, the start cards, the
+// key features, the benchmark, the citation and the footer.
+import CompareSlider from "./CompareSlider.astro";
+import screenshotLight from "../assets/screenshots/screenshot-colors-light.png";
+import screenshotDark from "../assets/screenshots/screenshot-colors-dark.png";
+
+const formats = ["CZI", "ND2", "LIF", "VSI", "OME-TIFF", "BIG-TIFF", "SLD", "SCN"];
+
+const starts = [
+  { title: "Installation", text: "Download for Linux, Windows or macOS. The AI models use your graphics card when there is one.", cta: "Install", href: "/getting-started/installation/", color: "#2F7BD9" },
+  { title: "First steps", text: "Open images, define classes, build a pipeline and run your first analysis.", cta: "Begin", href: "/getting-started/first-steps/", color: "#0EA5B7" },
+  { title: "Commands", text: "Every pipeline command with its parameters and the method behind it.", cta: "Browse commands", href: "/commands/overview/", color: "#C04BD6" },
+  { title: "Tutorials", text: "Spot counting, spots per cell and colocalization, step by step.", cta: "Follow a tutorial", href: "/tutorials/spot-count/", color: "#E0761F" },
+];
+
+// [title, text, colour, link]
+const feats: [string, string, string, string][] = [
+  ["Live preview", "Auto preview re-runs the pipeline on the visible part of the image each time you change a setting.", "#0EA5B7", "/guide/pipelines/#live-preview"],
+  ["High throughput", "Written in Rust and uses every CPU core: 13.6× faster than CellProfiler in parallel mode.", "#2F7BD9", "/comparison/#benchmark"],
+  ["Multiple pipelines", "Run independent pipelines per channel, or chain them so one feeds the next.", "#6366F1", "/guide/pipelines/"],
+  ["Native microscopy formats", "Reads CZI, ND2, LIF, VSI and more through scopeio. No Java, no conversion.", "#0EA5B7", "/fundamentals/image-formats/"],
+  ["Whole-slide support", "Streams and analyses large tiled images tile by tile.", "#2F7BD9", "/fundamentals/image-formats/#big-images"],
+  ["Cross-tile object merging", "Objects that span many tiles are joined back into one.", "#C04BD6", "/fundamentals/cross-tile-merging/"],
+  ["Z-stacks and time-lapse", "Intensity projections, or processing frame by frame.", "#0EA5B7", "/guide/pipelines/"],
+  ["Live multi-channel viewer", "Display controls per channel, a tuning panel and breakpoints inside the pipeline.", "#2F7BD9", "/guide/pipelines/#tuning-panel"],
+  ["Results beside the image", "Select a result row and the image moves to that object.", "#2FA37C", "/guide/results/#split-with-the-image"],
+  ["Object tracking", "LAP, Kalman and overlap tracking, with a Tracks view.", "#6366F1", "/guide/results/#tracks"],
+  ["Charts and results database", "Histogram, scatter, box plot and plate heatmap. Export to XLSX, CSV or Parquet.", "#2F7BD9", "/guide/results/#charts"],
+  ["Remote control", "Work in the GUI on your laptop while a server does the processing.", "#8A8F9C", "/remote/remote-control/"],
+  ["Batch processing", "Queue thousands of images and let them run unattended.", "#8A8F9C", "/cli/cli/"],
+  ["Classical and AI segmentation", "Classical methods next to StarDist, U-Net and Cellpose, on the graphics card when there is one.", "#C04BD6", "/ai/overview/"],
+  ["Train your own classifiers", "Paint examples and train Random Forest, k-NN or neural-network classifiers.", "#2FA37C", "/ai/training/"],
+  ["Light and dark themes", "The same pipeline in light, dark or dim, with the preview against the raw data.", "#E0761F", "/guide/settings/"],
+];
+const tint = (hex: string) => {
+  const v = parseInt(hex.slice(1), 16);
+  return `rgba(${v >> 16},${(v >> 8) & 255},${v & 255},0.12)`;
+};
+
+// Numbers from the comparison page's benchmark table; bar width relative to the slowest.
+const bench = [
+  { tool: "EVAnalyzer core CLI", value: "10.1 s · 3.6 GB", secs: 10.1, ours: true },
+  { tool: "EVAnalyzer Fiji plugin", value: "35.2 s · 19.9 GB", secs: 35.2 },
+  { tool: "Fiji macro", value: "126.5 s · 1.2 GB", secs: 126.5 },
+  { tool: "CellProfiler, 14 processes", value: "192.9 s · 45.7 GB", secs: 192.9 },
+  { tool: "CellProfiler, one process", value: "528.2 s · 4.1 GB", secs: 528.2 },
+];
+const slowest = Math.max(...bench.map((b) => b.secs));
+
+const footer = [
+  { title: "Docs", links: [["Installation", "/getting-started/installation/"], ["First steps", "/getting-started/first-steps/"], ["User guide", "/guide/workspace/"], ["Commands", "/commands/overview/"], ["Tutorials", "/tutorials/spot-count/"]] },
+  { title: "Project", links: [["Features and benchmarks", "/comparison/"], ["Citation", "/citation/"], ["FAQ", "/faq/"], ["About", "/about/"]] },
+  { title: "Community", links: [["GitHub", "https://github.com/evanalyzer/evanalyzer"], ["image.sc forum", "https://forum.image.sc/tag/evanalyzer/2852"], ["Support", "/support/"], ["Add-ons", "/add-ons/"]] },
+];
+---
+
+<div class="evx-home not-content">
+  <section class="evx-wrap evx-shot" aria-label="The app">
+    <figure>
+      <div class="evx-shot-frame">
+        <CompareSlider
+          beforeSrc={screenshotLight}
+          afterSrc={screenshotDark}
+          beforeAlt="EVAnalyzer in light colours: the steps of a spot-detection pipeline on the left, the classes and the image's channels on the right, the preview's objects over a fluorescence image"
+          afterAlt="The same pipeline and preview in dark colours"
+          beforeLabel="Light"
+          afterLabel="Dark"
+        />
+      </div>
+      <figcaption>
+        Configure multi-step pipelines and preview segmentation results live against your raw image data, in light, dark or
+        dim colours.
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="evx-strip" aria-label="Supported formats">
+    <div class="evx-wrap evx-formats">
+      <span class="evx-label">Reads natively</span>
+      {formats.map((f) => <span class="evx-chip">{f}</span>)}
+      <span class="evx-formats-more">and 30 more, through <a href="https://github.com/evanalyzer/scopeio">scopeio</a></span>
+    </div>
+  </section>
+
+  <section class="evx-wrap evx-about" id="about">
+    <div class="evx-about-head">
+      <p class="evx-label">What is EVAnalyzer?</p>
+      <h2>A fast viewer and a pipeline builder, in one program.</h2>
+    </div>
+    <div class="evx-about-body">
+      <p>
+        EVAnalyzer is the successor to the original <a href="https://github.com/evanalyzer/evanalyzer-ij">EVAnalyzer ImageJ plugin</a>.
+        It pairs a fast image viewer with a configurable, multi-step pipeline builder.
+      </p>
+      <p>
+        It reads many image formats and is tuned for fluorescence microscopy and for high-content and whole-slide screening
+        data. It batch-processes large numbers of images and keeps the results in a local database, ready to export.
+      </p>
+      <a class="evx-more" href="/about/">The full history →</a>
+    </div>
+  </section>
+
+  <section class="evx-wrap evx-starts" aria-label="Start here">
+    {
+      starts.map((g) => (
+        <a class="evx-card evx-start" href={g.href}>
+          <span class="evx-start-title">
+            <span class="evx-ring" style={`border-color: ${g.color}`} aria-hidden="true" />
+            <span>{g.title}</span>
+          </span>
+          <span class="evx-start-text">{g.text}</span>
+          <span class="evx-start-cta">{g.cta} →</span>
+        </a>
+      ))
+    }
+  </section>
+
+  <section class="evx-strip evx-features" aria-labelledby="evx-features-h">
+    <div class="evx-wrap">
+      <div class="evx-features-head">
+        <div class="evx-stack">
+          <p class="evx-label">Key features</p>
+          <h2 id="evx-features-h">From the first image to thousands, with the same pipeline.</h2>
+        </div>
+        <a class="evx-more" href="/commands/overview/">All features and commands →</a>
+      </div>
+      <div class="evx-feature-grid">
+        {
+          feats.map(([title, text, color, href]) => (
+            <a class="evx-card evx-feature" href={href}>
+              <span class="evx-feature-title">
+                <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8.5" fill={tint(color)} stroke={color} stroke-width="2.5" />
+                </svg>
+                <h3>{title}</h3>
+              </span>
+              <p>{text}</p>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="evx-wrap evx-bench" id="benchmark" data-evx-bench aria-labelledby="evx-bench-h">
+    <div class="evx-bench-text">
+      <p class="evx-label">Benchmark</p>
+      <h2 id="evx-bench-h">13.6× faster than CellProfiler, with 12× less memory.</h2>
+      <p>
+        The same spot analysis on 81 two-channel 2048 × 2048 images: rolling ball, blur, threshold, connected components,
+        area filter and colocalization. Written in Rust, EVAnalyzer uses every CPU core.
+      </p>
+      <a class="evx-more" href="/comparison/#benchmark">Method, data and pipeline files →</a>
+    </div>
+    <div class="evx-bench-bars">
+      {
+        bench.map((b, i) => (
+          <div class="evx-bar-row">
+            <div class="evx-bar-label">
+              <span class={b.ours ? "evx-bar-ours" : ""}>{b.tool}</span>
+              <span class="evx-bar-value">{b.value}</span>
+            </div>
+            <div class="evx-bar-track">
+              <div
+                class:list={["evx-bar", { "evx-bar-ours": b.ours }]}
+                style={`width: ${((b.secs / slowest) * 100).toFixed(1)}%; transition-delay: ${i * 0.1}s`}
+              />
+            </div>
+          </div>
+        ))
+      }
+      <p class="evx-bench-note">
+        Wall-clock time and peak RAM. Intel Core Ultra 9 185H, 62 GB RAM, Ubuntu 24.04. Shorter is better.
+      </p>
+    </div>
+  </section>
+
+  <section class="evx-wrap evx-cite-wrap" id="cite" aria-label="Citation">
+    <div class="evx-cite">
+      <div class="evx-stack">
+        <span class="evx-label">Using EVAnalyzer in a paper? Please cite</span>
+        <p class="evx-cite-ref">
+          Danmayr, J. (2026). <i>EVAnalyzer: Enhanced Visual Analyzer.</i>{" "}
+          <a href="https://github.com/evanalyzer/evanalyzer">github.com/evanalyzer/evanalyzer</a>
+        </p>
+        <p class="evx-cite-also">
+          Used the original ImageJ plugin? Cite Schürz, Danmayr et al. (2022), <i>Journal of Extracellular Vesicles</i>,{" "}
+          <a href="https://doi.org/10.1002/jev2.12282">doi:10.1002/jev2.12282</a>.
+        </p>
+      </div>
+      <a class="evx-btn evx-btn-secondary evx-btn-sm" href="/citation/">BibTeX and citation page</a>
+    </div>
+  </section>
+
+  <footer class="evx-strip evx-footer">
+    <div class="evx-wrap evx-footer-grid">
+      <div class="evx-stack evx-footer-brand">
+        <span class="evx-footer-name">
+          <svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#3D405B" /><circle cx="32" cy="32" r="29" fill="none" stroke="#5C7CFA" stroke-width="3" /><circle cx="27.5" cy="30" r="5" fill="#51CF66" /><circle cx="44" cy="21" r="4" fill="#FF922B" /><circle cx="43" cy="42" r="4.5" fill="#CC5DE8" /><circle cx="23" cy="47" r="3" fill="#FCC419" /></svg>
+          EVAnalyzer
+        </span>
+        <span class="evx-footer-text">Enhanced Visual Analyzer. Successor of the EVAnalyzer ImageJ plugin.</span>
+      </div>
+      {
+        footer.map((col) => (
+          <nav class="evx-footer-col" aria-label={col.title}>
+            <span class="evx-label">{col.title}</span>
+            {col.links.map(([label, href]) => (
+              <a href={href}>{label}</a>
+            ))}
+          </nav>
+        ))
+      }
+    </div>
+    <div class="evx-wrap evx-footer-legal">
+      © 2019–2026 Joachim Danmayr ·
+      <a href="https://github.com/evanalyzer/evanalyzer/blob/main/LICENSE">PolyForm Noncommercial 1.0.0</a>
+    </div>
+  </footer>
+</div>
+
+<style is:global>
+  .evx-home {
+    color: var(--ink-text);
+    font-family: var(--sl-font);
+  }
+  .evx-home a:not(.evx-btn):not(.evx-card) {
+    color: var(--ink-link);
+  }
+  .evx-home a:not(.evx-btn):not(.evx-card):hover {
+    color: var(--ink-link-hover);
+  }
+  .evx-home h2 {
+    margin: 0;
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    color: var(--ink-text);
+  }
+  .evx-home p {
+    margin: 0;
+  }
+  .evx-wrap {
+    max-width: 1240px;
+    margin-inline: auto;
+    padding-inline: 32px;
+    box-sizing: border-box;
+  }
+  .evx-strip {
+    background: var(--ink-strip);
+    border-block: 1px solid var(--ink-border);
+  }
+  .evx-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .evx-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-text-dim);
+  }
+  .evx-more {
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  /* Buttons (also used by the hero) */
+  .evx-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    height: 46px;
+    padding: 0 18px;
+    box-sizing: border-box;
+    border-radius: var(--ink-radius-md);
+    font-weight: 600;
+    font-size: 15px;
+    text-decoration: none;
+    transition: background-color 0.15s;
+  }
+  .evx-btn-primary,
+  .evx-btn-primary:hover {
+    color: var(--ink-on-primary);
+  }
+  .evx-btn-primary {
+    background: var(--ink-primary);
+  }
+  .evx-btn-primary:hover {
+    background: var(--ink-primary-hover);
+  }
+  .evx-btn-secondary {
+    background: var(--ink-panel);
+    color: var(--ink-text);
+    border: 1px solid var(--ink-border-strong);
+  }
+  .evx-btn-secondary:hover {
+    background: var(--ink-hover);
+    color: var(--ink-text);
+  }
+  .evx-btn-sm {
+    height: 44px;
+    padding: 0 16px;
+    font-size: 14px;
+  }
+
+  .evx-card {
+    border: 1px solid var(--ink-border);
+    border-radius: var(--ink-radius-lg);
+    background: var(--ink-panel);
+    color: var(--ink-text);
+    text-decoration: none;
+    transition:
+      background-color 0.15s,
+      border-color 0.15s;
+  }
+  a.evx-card:hover {
+    background: var(--ink-hover);
+    border-color: var(--ink-border-strong);
+    color: var(--ink-text);
+  }
+
+  /* Screenshot */
+  .evx-shot {
+    padding-block: 8px 72px;
+  }
+  .evx-shot figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .evx-shot-frame {
+    border: 1px solid var(--ink-border);
+    border-radius: var(--ink-radius-lg);
+    overflow: hidden;
+    box-shadow: var(--ink-shadow-hero);
+  }
+  .evx-shot-frame .evx-cs {
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .evx-shot figcaption {
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--ink-text-dim);
+    text-align: center;
+  }
+
+  /* Formats */
+  .evx-formats {
+    padding-block: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+  }
+  .evx-formats .evx-label {
+    margin-right: 6px;
+  }
+  .evx-chip {
+    font-family: var(--sl-font-mono);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-text);
+    background: var(--ink-panel);
+    border: 1px solid var(--ink-border);
+    border-radius: var(--ink-radius-sm);
+    padding: 4px 8px;
+  }
+  .evx-formats-more {
+    font-size: 13.5px;
+    color: var(--ink-text-dim);
+  }
+
+  /* About */
+  .evx-about {
+    padding-block: 88px 72px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px 64px;
+  }
+  .evx-about-head {
+    flex: 1 1 360px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .evx-about-body {
+    flex: 1 1 520px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    font-size: 16.5px;
+    line-height: 1.65;
+    color: var(--ink-text-body);
+  }
+
+  /* Start cards */
+  .evx-starts {
+    padding-bottom: 88px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 14px;
+  }
+  .evx-start {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px;
+  }
+  .evx-start-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .evx-ring {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2.5px solid;
+    box-sizing: border-box;
+  }
+  .evx-start-text {
+    color: var(--ink-text-dim);
+    font-size: 14.5px;
+    line-height: 1.55;
+  }
+  .evx-start-cta {
+    margin-top: auto;
+    padding-top: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-link);
+  }
+
+  /* Key features */
+  .evx-features > .evx-wrap {
+    padding-block: 88px;
+  }
+  .evx-features-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 32px;
+    margin-bottom: 36px;
+  }
+  .evx-features-head h2 {
+    max-width: 20em;
+  }
+  .evx-feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .evx-feature {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px 18px 20px;
+  }
+  .evx-feature-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .evx-feature-title svg {
+    flex: 0 0 auto;
+  }
+  .evx-feature h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink-text);
+  }
+  .evx-feature p {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ink-text-dim);
+  }
+
+  /* Benchmark */
+  .evx-bench {
+    padding-block: 88px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 48px 64px;
+  }
+  .evx-bench-text {
+    flex: 1 1 340px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .evx-bench-text > p:not(.evx-label) {
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--ink-text-body);
+  }
+  .evx-bench-bars {
+    flex: 1 1 560px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    justify-content: center;
+  }
+  .evx-bar-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .evx-bar-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+  }
+  .evx-bar-label .evx-bar-ours {
+    font-weight: 600;
+  }
+  .evx-bar-value {
+    font-family: var(--sl-font-mono);
+    font-size: 13px;
+    color: var(--ink-text-dim);
+    white-space: nowrap;
+  }
+  .evx-bar-track {
+    height: 12px;
+    background: var(--ink-border);
+    border-radius: var(--ink-radius-xs);
+    overflow: hidden;
+  }
+  .evx-bar {
+    height: 100%;
+    min-width: 3px;
+    background: var(--ink-text-faint);
+    border-radius: var(--ink-radius-xs);
+    transform-origin: left;
+    transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .evx-bar.evx-bar-ours {
+    background: var(--ink-link);
+  }
+  /* The bars grow when the section scrolls into view (only with JS on). */
+  .evx-js .evx-bench:not(.evx-in) .evx-bar {
+    transform: scaleX(0);
+  }
+  .evx-bench-note {
+    font-size: 12.5px;
+    color: var(--ink-text-dim);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .evx-bar {
+      transition: none;
+    }
+    .evx-js .evx-bench:not(.evx-in) .evx-bar {
+      transform: none;
+    }
+  }
+
+  /* Citation */
+  .evx-cite-wrap {
+    padding-bottom: 88px;
+  }
+  .evx-cite {
+    border: 1px solid var(--ink-border);
+    border-radius: var(--ink-radius-lg);
+    background: var(--ink-panel);
+    padding: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px 48px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .evx-cite > .evx-stack {
+    flex: 1 1 560px;
+    min-width: 0;
+    gap: 8px;
+  }
+  .evx-cite-ref {
+    font-size: 16.5px;
+    line-height: 1.6;
+  }
+  .evx-cite-also {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ink-text-dim);
+  }
+
+  /* Footer */
+  .evx-footer {
+    border-bottom: 0;
+  }
+  .evx-footer-grid {
+    padding-block: 48px 32px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 28px;
+  }
+  .evx-footer-brand {
+    gap: 10px;
+  }
+  .evx-footer-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .evx-footer-text {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ink-text-dim);
+  }
+  .evx-footer-col {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .evx-footer-col .evx-label {
+    margin-bottom: 4px;
+  }
+  .evx-home .evx-footer-col a {
+    font-size: 14px;
+    color: var(--ink-text-body);
+    text-decoration: none;
+    padding: 4px 0;
+  }
+  .evx-home .evx-footer-col a:hover {
+    color: var(--ink-text);
+    text-decoration: underline;
+  }
+  .evx-footer-legal {
+    padding-bottom: 28px;
+    font-size: 13px;
+    color: var(--ink-text-dim);
+  }
+  .evx-home .evx-footer-legal a {
+    color: var(--ink-text-dim);
+  }
+
+  @media (max-width: 40rem) {
+    .evx-wrap {
+      padding-inline: 16px;
+    }
+    .evx-home h2 {
+      font-size: 27px;
+    }
+    .evx-about,
+    .evx-bench,
+    .evx-features > .evx-wrap {
+      padding-block: 56px;
+    }
+    .evx-starts,
+    .evx-cite-wrap {
+      padding-bottom: 56px;
+    }
+    .evx-shot {
+      padding-bottom: 48px;
+    }
+    .evx-cite {
+      padding: 20px;
+    }
+  }
+</style>
+
+<script>
+  document.documentElement.classList.add("evx-js");
+  const bench = document.querySelector<HTMLElement>("[data-evx-bench]");
+  if (bench) {
+    if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      bench.classList.add("evx-in");
+    } else {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            bench.classList.add("evx-in");
+            io.disconnect();
+          }
+        },
+        { threshold: 0.35 },
+      );
+      io.observe(bench);
+    }
+  }
+</script>

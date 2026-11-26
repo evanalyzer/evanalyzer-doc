@@ -1,0 +1,11 @@
+---
+// Override of @astrojs/starlight/components/Hero.astro.
+// The start page gets the vesicle hero; any other splash page with a hero
+// keeps Starlight's.
+import Default from '@astrojs/starlight/components/Hero.astro';
+import VesicleHero from '../VesicleHero.astro';
+
+const isHome = Astro.locals.starlightRoute.id === '';
+---
+
+{isHome ? <VesicleHero /> : <Default />}
