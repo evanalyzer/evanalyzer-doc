@@ -38,6 +38,11 @@
   --ink-focus-ring: #8b8bf040;
   --ink-link: #a5a5f5;
   --ink-link-hover: #c4c4f8;
+  /* Links and labels on a tinted ground (strips, callouts). */
+  --ink-link-on-tint: var(--ink-link);
+  --ink-ok-text: var(--ink-ok);
+  --ink-warn-text: var(--ink-warn);
+  --ink-err-text: var(--ink-err);
   --ink-err: #f87171;
   --ink-err-tint: #3a1d1f;
   --ink-warn: #fbbf24;
@@ -95,6 +100,11 @@
   --ink-focus-ring: #2a6bdf2e;
   --ink-link: #2a6bdf;
   --ink-link-hover: #1f55b8;
+  /* #2A6BDF is 4.2 : 1 on the strips and 4.45 : 1 on the note tint. */
+  --ink-link-on-tint: #1f55b8;
+  --ink-ok-text: #15803d;
+  --ink-warn-text: #b45309;
+  --ink-err-text: #b91c1c;
   --ink-err: #dc2626;
   --ink-err-tint: #fdf2f2;
   --ink-warn: #d97706;
@@ -104,7 +114,8 @@
   --ink-info: #2a6bdf;
   --ink-info-tint: #eef4ff;
   --ink-info-border: #cfe0fb;
-  --ink-new: #d97706;
+  /* palette.slint's #D97706 is 3.2 : 1 under white 10px text. */
+  --ink-new: #b45309;
   --ink-on-new: #ffffff;
   --ink-cat-preprocess: #0ea5b7;
   --ink-cat-segment: #c04bd6;
@@ -435,24 +446,27 @@ site-search dialog::backdrop {
   color: var(--ink-text-body);
 }
 .starlight-aside--note {
-  --sl-color-asides-text-accent: var(--ink-info);
+  --sl-color-asides-text-accent: var(--ink-link-on-tint);
   --sl-color-asides-border: var(--ink-info-border);
   background-color: var(--ink-info-tint);
 }
 .starlight-aside--tip {
-  --sl-color-asides-text-accent: var(--ink-ok);
+  --sl-color-asides-text-accent: var(--ink-ok-text);
   --sl-color-asides-border: color-mix(in srgb, var(--ink-ok) 30%, transparent);
   background-color: var(--ink-ok-tint);
 }
 .starlight-aside--caution {
-  --sl-color-asides-text-accent: var(--ink-warn);
+  --sl-color-asides-text-accent: var(--ink-warn-text);
   --sl-color-asides-border: color-mix(in srgb, var(--ink-warn) 35%, transparent);
   background-color: var(--ink-warn-tint);
 }
 .starlight-aside--danger {
-  --sl-color-asides-text-accent: var(--ink-err);
+  --sl-color-asides-text-accent: var(--ink-err-text);
   --sl-color-asides-border: color-mix(in srgb, var(--ink-err) 30%, transparent);
   background-color: var(--ink-err-tint);
+}
+.sl-markdown-content .starlight-aside a:not(:where(.not-content *)) {
+  color: var(--sl-color-asides-text-accent);
 }
 .starlight-aside__title {
   font-size: 0.90625rem;

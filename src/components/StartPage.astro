@@ -253,6 +253,9 @@ const footer = [
     background: var(--ink-strip);
     border-block: 1px solid var(--ink-border);
   }
+  .evx-home .evx-strip:not(.evx-footer) a:not(.evx-btn):not(.evx-card) {
+    color: var(--ink-link-on-tint);
+  }
   .evx-stack {
     display: flex;
     flex-direction: column;
@@ -633,13 +636,13 @@ const footer = [
   .evx-footer-col .evx-label {
     margin-bottom: 4px;
   }
-  .evx-home .evx-footer-col a {
+  .evx-home .evx-footer-col a:not(.evx-btn) {
     font-size: 14px;
     color: var(--ink-text-body);
     text-decoration: none;
     padding: 4px 0;
   }
-  .evx-home .evx-footer-col a:hover {
+  .evx-home .evx-footer-col a:not(.evx-btn):hover {
     color: var(--ink-text);
     text-decoration: underline;
   }
@@ -648,7 +651,7 @@ const footer = [
     font-size: 13px;
     color: var(--ink-text-dim);
   }
-  .evx-home .evx-footer-legal a {
+  .evx-home .evx-footer-legal a:not(.evx-btn) {
     color: var(--ink-text-dim);
   }
 

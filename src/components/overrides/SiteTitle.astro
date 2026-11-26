@@ -26,7 +26,12 @@ const { siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
 	/* Narrow phones: logo only, to leave room for the top nav. */
 	@media (max-width: 34rem) {
 		span {
-			display: none;
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip: rect(0 0 0 0);
+			white-space: nowrap;
 		}
 	}
 	img {
