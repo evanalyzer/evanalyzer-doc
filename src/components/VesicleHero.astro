@@ -126,8 +126,9 @@
       gap: 18px;
     }
     /* The word scales with the width; keep the box as tall as it needs. */
+    /* Stacked lockup: the logo on top, the word below. */
     .evx-hero-title {
-      height: calc(14vw + 24px);
+      height: calc(40vw + 96px);
     }
     .evx-hero-lead {
       font-size: 17px;
@@ -308,17 +309,35 @@
       const off = document.createElement("canvas");
       off.width = Math.ceil(b.w); off.height = Math.ceil(b.h);
       const o = off.getContext("2d", { willReadFrequently: true })!, ow = off.width, oh = off.height;
-      const L = Math.round(b.h * 0.92), gap = Math.round(b.h * 0.2);
       o.font = font(100);
-      const fs = Math.min(b.h * 0.82, (100 * (b.w * 0.98 - L - gap)) / o.measureText(text).width);
+      const w100 = o.measureText(text).width;
+      // Narrow screens stack the lockup: the logo on top, the word below at
+      // full width. Side by side, both would have to share the width.
+      // Same breakpoint as the CSS that makes the box taller for the stack.
+      const stacked = window.matchMedia("(max-width: 40rem)").matches;
+      let L: number, lx: number, ly: number, x0: number, yMid: number, fs: number;
+      if (stacked) {
+        L = Math.round(Math.min(b.w * 0.38, b.h * 0.6));
+        const gap = Math.round(L * 0.1);
+        fs = Math.min((b.h - L - gap) * 0.95, (100 * b.w * 0.98) / w100);
+        const wordH = fs * 0.78, top = b.y + (b.h - (L + gap + wordH)) / 2;
+        lx = b.x + (b.w - L) / 2; ly = top;
+        x0 = Math.max(0, (b.w - (fs / 100) * w100) / 2);
+        yMid = top - b.y + L + gap + wordH / 2;
+      } else {
+        L = Math.round(b.h * 0.92);
+        const gap = Math.round(b.h * 0.2);
+        fs = Math.min(b.h * 0.82, (100 * (b.w * 0.98 - L - gap)) / w100);
+        const lockW = L + gap + (fs / 100) * w100;
+        lx = b.x + (b.w - lockW) / 2; ly = b.y + (b.h - L) / 2;
+        // The word where it ends up: right of the logo.
+        x0 = lx + L + gap - b.x;
+        yMid = b.h * 0.52;
+      }
       const step = Math.max(3, Math.round(fs / 15));
       o.font = font(fs); o.textAlign = "left"; o.textBaseline = "middle"; o.fillStyle = "#000";
-      const tw = o.measureText(text).width;
-      const lockW = L + gap + tw, lx = b.x + (b.w - lockW) / 2;
-      // Draw the word where it ends up: right of the logo.
-      const x0 = lx + L + gap - b.x;
       const splitX = b.x + x0 + o.measureText(text.slice(0, 3)).width;
-      o.fillText(text, x0, b.h * 0.52);
+      o.fillText(text, x0, yMid);
       const data = o.getImageData(0, 0, ow, oh).data, spots: TitleSpot[] = [];
       for (let y = 0; y + step <= oh; y += step)
         for (let x = 0; x + step <= ow; x += step) {
@@ -330,7 +349,7 @@
             }
           if (hit >= 3) spots.push({ x: b.x + x + step / 2, y: b.y + y + step / 2, eva: b.x + x + step / 2 < splitX });
         }
-      return { spots, step, logo: { x: lx, y: b.y + (b.h - L) / 2, L } };
+      return { spots, step, logo: { x: lx, y: ly, L } };
     }
 
     // The logo, sampled in two layers: the disc with its rim (stays put) and
