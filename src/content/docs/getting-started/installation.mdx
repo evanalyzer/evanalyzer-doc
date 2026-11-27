@@ -12,7 +12,7 @@ There is one package per platform. The AI models (Cellpose, StarDist, U-Net) run
 
 ## Downloading
 
-Pick your operating system and processor, and whether you want the desktop app or the command-line package for Linux servers. The link below always points at the latest published release on [GitHub](https://github.com/evanalyzer/evanalyzer/releases).
+Pick your operating system and processor, and whether you want the desktop app, the command-line package for Linux servers or the Docker image. The link below always points at the latest published release on [GitHub](https://github.com/evanalyzer/evanalyzer/releases).
 
 **Linux:** Requires Ubuntu 24.04+, Debian 13+, Fedora 40+ or another Linux with glibc 2.39 or newer - see [System Requirements](/getting-started/system-requirements/#operating-systems).
 
@@ -21,51 +21,20 @@ Pick your operating system and processor, and whether you want the desktop app o
 :::tip[Not sure which to pick?]
 Most PCs have an x86-64 (Intel or AMD) processor. Choose **ARM64** for ARM machines such as Windows on Snapdragon laptops or a Raspberry Pi / ARM server running 64-bit Linux.
 
-Choose the **Desktop app** unless you set EVAnalyzer up on a Linux server or compute cluster without a display. The desktop app also runs the [command line](/cli/cli/).
+Choose the **Desktop app** unless you set EVAnalyzer up on a Linux server or compute cluster without a display - then **Command line only** or **Docker**. The desktop app also runs the [command line](/cli/cli/); the Docker image is described under [Docker and Compute Clusters](/cli/cli/#docker-and-compute-clusters).
 :::
 
 :::note[Looking for project templates or AI models?]
 Those live on the separate [Add-ons](/add-ons/) page, linked at the top of every page.
 :::
 
-Extract the downloaded archive to a directory of your choice and keep its contents together (on Windows, keep `duckdb.dll` next to `evanalyzer.exe`; on macOS, the `.dylib` files next to `evanalyzer`). Besides the app, every package holds `LICENSE` and `THIRD-PARTY-NOTICES.txt` - the licences of the third-party components shipped with it. A `SHA256SUMS` file on the release page lets you check a download.
-
-## Command-Line Packages and Docker
-
-For servers and compute clusters there are command-line packages for Linux (x86-64 and ARM64): the same program without the GUI, so they need no display or font libraries - only glibc 2.39 or newer, like the other Linux packages. They run the [command line](/cli/cli/), the [server](/remote/remote-control/) and its workers, including the AI models.
-
-Both unpack with plain `tar -xzf`:
-
-```sh
-mkdir evanalyzer && tar -xzf evanalyzer-cli-linux-x86_64.tar.gz -C evanalyzer
-./evanalyzer/evanalyzer cli --help
-```
-
-The same packages are published as the Docker image `joda001/evanalyzer`, which also runs with Apptainer / Singularity on clusters with an older glibc - see [Docker and Compute Clusters](/cli/cli/#docker-and-compute-clusters).
-
-## VS Code Extension
-
-The [EVAnalyzer File Support](/vscode/extension/) extension adds validation, autocomplete, and creation wizards for `.evapipe`, `.evaproj`, and `.evapt` files to VS Code.
-
-**[Download the latest release →](https://github.com/evanalyzer/evanalyzer-vscode/releases/latest)**
-
-Grab the `evanalyzer-file-support-*.vsix` file from the release's assets, then install it:
-
-```sh
-code --install-extension evanalyzer-file-support-*.vsix
-```
-
-:::note[Not yet on the Marketplace]
-This extension isn't published to the VS Code Marketplace or Open VSX yet, so it's installed from the downloaded `.vsix` file rather than through the Extensions view's search. You can also install it via **Extensions → ... → Install from VSIX...** in VS Code - see [VS Code Extension](/vscode/extension/#installation) for details.
-:::
+`THIRD-PARTY-NOTICES.txt` in every package holds the licences of the third-party components shipped with it. A `SHA256SUMS` file on the release page lets you check a download.
 
 ## Starting EVAnalyzer
 
-### Linux
+The steps under the picker start EVAnalyzer. This section has the details for the first start on each system.
 
-```sh
-./evanalyzer
-```
+### Linux
 
 :::note[Linux libraries]
 
@@ -82,12 +51,6 @@ sudo pacman -S libxkbcommon-x11         # Arch Linux, Manjaro
 :::
 
 ### Windows
-
-Double-click `evanalyzer.exe`, or from PowerShell:
-
-```powershell
-.\evanalyzer.exe
-```
 
 The Windows program (`evanalyzer.exe`) is code-signed (since the builds after 1.1.0-alpha.3), so Windows shows a verified publisher instead of _Unknown publisher_. You can check the signature in the file's **Properties › Digital Signatures**.
 
@@ -107,18 +70,8 @@ You will only need to do this once. Windows remembers your choice for this execu
 
 ### macOS
 
-Open Terminal in the extracted folder and start the program:
-
-```sh
-./evanalyzer
-```
-
 :::note[macOS Gatekeeper quarantine]
-EVAnalyzer is signed ad hoc but not notarized through Apple's developer program, so macOS places a quarantine flag on the downloaded files and refuses to start them. Remove the flag once, in the extracted folder:
-
-```sh
-xattr -dr com.apple.quarantine .
-```
+EVAnalyzer is signed ad hoc but not notarized through Apple's developer program, so macOS places a quarantine flag on the downloaded files and refuses to start them until you remove it with `xattr -dr com.apple.quarantine .` in the extracted folder (step 2 under the picker).
 
 Alternatively, try to start `evanalyzer` once, then open **System Settings › Privacy & Security**, scroll down to the **Security** section and click **Open Anyway** next to the message about `evanalyzer`. The `README.txt` in the package repeats these steps.
 :::

@@ -6,7 +6,8 @@
 //
 // One package per platform: the AI models pick the graphics card through
 // its driver, so there are no separate GPU builds. Only Linux has a
-// command-line-only package.
+// command-line-only package. The Docker image (linux/amd64 and
+// linux/arm64) runs wherever Docker does.
 
 const OSES = [
   { id: "windows", name: "Windows", sub: "x86-64 or ARM64" },
@@ -19,7 +20,8 @@ const ARCHES = [
 ];
 const KINDS = [
   { id: "app", name: "Desktop app" },
-  { id: "cli", name: "Command line only" },
+  { id: "cli", name: "Command line" },
+  { id: "docker", name: "Docker" },
 ];
 
 const PACKAGES = [
@@ -47,13 +49,18 @@ const STEPS: Record<string, Step[]> = {
     { title: "Run", text: "List the commands, then run a project or start a server.", cmd: "./evanalyzer/evanalyzer cli --help" },
     { title: "On a cluster", text: "With an older glibc, use the Docker image joda001/evanalyzer, also with Apptainer or Singularity." },
   ],
+  docker: [
+    { title: "Pull", text: "The image holds the command line, the server and its workers, for x86-64 and ARM64.", cmd: "docker pull joda001/evanalyzer:latest" },
+    { title: "Run a project", text: "Mount the folder with the project and its images at /data. The results land in /data/results.", cmd: 'docker run --rm -v "${PWD}:/data" joda001/evanalyzer cli analyze --project /data/my.evaproj --images /data/images' },
+    { title: "On a cluster", text: "Apptainer and Singularity run the image as is, as your own user, also with an older glibc.", cmd: "apptainer pull evanalyzer.sif docker://joda001/evanalyzer:latest" },
+  ],
   macos: [
     { title: "Unpack", text: "Extract the archive. Keep the .dylib files next to evanalyzer." },
     { title: "Remove the quarantine flag", text: "The app is signed ad hoc, not notarized: macOS refuses to start it until you remove the flag once, in the extracted folder.", cmd: "xattr -dr com.apple.quarantine ." },
     { title: "Start", text: "Run it from Terminal. Or use Open Anyway in System Settings › Privacy & Security.", cmd: "./evanalyzer" },
   ],
 };
-const STEP_OS: Record<string, string> = { windows: "Windows", linux: "Linux", "linux-cli": "a Linux server", macos: "macOS" };
+const STEP_OS: Record<string, string> = { windows: "Windows", linux: "Linux", "linux-cli": "a Linux server", docker: "Docker", macos: "macOS" };
 ---
 
 <div class="evx-dl not-content" data-evx-dl>
@@ -77,7 +84,7 @@ const STEP_OS: Record<string, string> = { windows: "Windows", linux: "Linux", "l
         <div class="evx-dl-seg">
           {ARCHES.map((a) => (<button type="button" data-arch={a.id} aria-pressed="false">{a.name}</button>))}
         </div>
-        <p class="evx-dl-hint" data-arch-hint hidden>macOS builds are for Apple Silicon (ARM64) only.</p>
+        <p class="evx-dl-hint" data-arch-hint hidden></p>
       </fieldset>
       <fieldset>
         <legend>Package</legend>
@@ -85,7 +92,8 @@ const STEP_OS: Record<string, string> = { windows: "Windows", linux: "Linux", "l
           {KINDS.map((k) => (<button type="button" data-kind={k.id} aria-pressed="false">{k.name}</button>))}
         </div>
         <p class="evx-dl-hint" data-kind-hint>
-          The desktop app also runs the command line. The command-line-only package is for Linux servers and clusters.
+          The desktop app also runs the command line. The command-line-only package is for Linux servers and clusters; the
+          Docker image runs the same program wherever Docker runs.
         </p>
       </fieldset>
     </div>
@@ -104,6 +112,7 @@ const STEP_OS: Record<string, string> = { windows: "Windows", linux: "Linux", "l
     </div>
   </section>
 
+  <div class="evx-dl-steps-wrap">
   {
     Object.entries(STEPS).map(([key, steps]) => (
       <section class="evx-dl-steps" data-steps={key} hidden={key !== "windows"} aria-label={`Start EVAnalyzer on ${STEP_OS[key]}`}>
@@ -121,6 +130,7 @@ const STEP_OS: Record<string, string> = { windows: "Windows", linux: "Linux", "l
       </section>
     ))
   }
+  </div>
 
   <section class="evx-dl-all" aria-label="All packages">
     <h3>All packages</h3>
@@ -149,20 +159,16 @@ const STEP_OS: Record<string, string> = { windows: "Windows", linux: "Linux", "l
   </section>
 
   <section class="evx-dl-other" aria-label="Other ways to run it">
-    <div class="evx-dl-step">
+    <div class="evx-dl-step" id="command-line-packages-and-docker">
       <span class="evx-dl-step-title">Command line and server</span>
-      <span class="evx-dl-step-text">The Linux command-line packages run the command line, the server and its workers with no GUI, x86-64 and ARM64.</span>
+      <span class="evx-dl-step-text">The Linux command-line packages and the Docker image run the command line, the server and its workers with no GUI, x86-64 and ARM64. Pick them above.</span>
       <a href="/cli/cli/" class="evx-dl-more">Command line interface →</a>
     </div>
-    <div class="evx-dl-step">
-      <span class="evx-dl-step-title">Docker</span>
-      <span class="evx-dl-step-text">The image joda001/evanalyzer, also with Apptainer or Singularity on clusters.</span>
-      <code class="evx-dl-cmd">docker pull joda001/evanalyzer:latest</code>
-    </div>
-    <div class="evx-dl-step">
+    <div class="evx-dl-step" id="vs-code-extension">
       <span class="evx-dl-step-title">VS Code extension</span>
-      <span class="evx-dl-step-text">EVAnalyzer File Support checks, completes and creates .evapipe, .evaproj and .evapt files.</span>
+      <span class="evx-dl-step-text">EVAnalyzer File Support checks, completes and creates .evapipe, .evaproj and .evapt files. Not on the Marketplace yet: install the .vsix from its latest release.</span>
       <code class="evx-dl-cmd">code --install-extension evanalyzer-file-support-*.vsix</code>
+      <span class="evx-dl-links"><a href="https://github.com/evanalyzer/evanalyzer-vscode/releases/latest">Latest release →</a><a href="/vscode/extension/">The extension →</a></span>
     </div>
   </section>
 </div>
@@ -170,6 +176,7 @@ const STEP_OS: Record<string, string> = { windows: "Windows", linux: "Linux", "l
 <script>
   const REPO = "evanalyzer/evanalyzer";
   const LATEST = `https://github.com/${REPO}/releases/latest`;
+  const DOCKER_HUB = "https://hub.docker.com/r/joda001/evanalyzer";
   const NAMES: Record<string, string> = { windows: "Windows", linux: "Linux", macos: "macOS" };
 
   type Asset = { name: string; size: number; browser_download_url: string };
@@ -216,13 +223,36 @@ const STEP_OS: Record<string, string> = { windows: "Windows", linux: "Linux", "l
       const os = state.os;
       const mac = os === "macos";
       const arch = mac ? "arm64" : state.archChoice;
-      const kind = os === "linux" ? state.kindChoice : "app";
-      archBtns.forEach((b) => (b.disabled = mac && b.dataset.arch === "x86_64"));
+      const kind = state.kindChoice === "cli" && os !== "linux" ? "app" : state.kindChoice;
+      const docker = kind === "docker";
+      archBtns.forEach((b) => (b.disabled = docker || (mac && b.dataset.arch === "x86_64")));
       kindBtns.forEach((b) => (b.disabled = os !== "linux" && b.dataset.kind === "cli"));
-      $<HTMLElement>("[data-arch-hint]").hidden = !mac;
+      const archHint = $<HTMLElement>("[data-arch-hint]");
+      archHint.textContent = docker ? "The Docker image runs on x86-64 and ARM64: Docker picks the right one." : "macOS builds are for Apple Silicon (ARM64) only.";
+      archHint.hidden = !(mac || docker);
       press(osBtns, "os", os);
-      press(archBtns, "arch", arch);
+      press(archBtns, "arch", docker ? "" : arch);
       press(kindBtns, "kind", kind);
+
+      const link = $<HTMLAnchorElement>("[data-pick-link]");
+      const label = $("[data-pick-label]");
+      const status = $("[data-pick-status]");
+      const stepsKey = docker ? "docker" : kind === "cli" ? "linux-cli" : os;
+      root!.querySelectorAll<HTMLElement>("[data-steps]").forEach((s) => (s.hidden = s.dataset.steps !== stepsKey));
+
+      if (docker) {
+        $("[data-pick-title]").textContent = "Docker · x86-64 and ARM64";
+        $("[data-pick-file]").textContent = "joda001/evanalyzer:latest";
+        link.href = DOCKER_HUB;
+        label.textContent = "Open on Docker Hub";
+        status.textContent = "latest is the newest stable release; every release also has its version tag.";
+        const dnotes = [
+          "The AI steps run on the CPU in the container: the image has no GPU driver.",
+          "No GUI: the command line, the server and its workers.",
+        ];
+        $("[data-pick-notes]").replaceChildren(...dnotes.map((n) => Object.assign(document.createElement("li"), { textContent: n })));
+        return;
+      }
 
       const file = fileName(os, arch, kind);
       $("[data-pick-title]").textContent =
@@ -237,18 +267,13 @@ const STEP_OS: Record<string, string> = { windows: "Windows", linux: "Linux", "l
       if (mac) notes.push("Apple Silicon only. The app is not notarized: see the start steps below.");
       $("[data-pick-notes]").replaceChildren(...notes.map((n) => Object.assign(document.createElement("li"), { textContent: n })));
 
-      const stepsKey = kind === "cli" ? "linux-cli" : os;
-      root!.querySelectorAll<HTMLElement>("[data-steps]").forEach((s) => (s.hidden = s.dataset.steps !== stepsKey));
-
-      const link = $<HTMLAnchorElement>("[data-pick-link]");
-      const label = $("[data-pick-label]");
-      const status = $("[data-pick-status]");
       link.href = LATEST;
       label.textContent = "Download from the latest release";
       status.textContent = "Looking up the latest release…";
       try {
         const release = await latestRelease();
-        if (fileName(state.os, state.os === "macos" ? "arm64" : state.archChoice, state.os === "linux" ? state.kindChoice : "app") !== file) return;
+        // Another choice was made while the release loaded.
+        if ($("[data-pick-file]").textContent !== file) return;
         const asset = release?.assets.find((a) => a.name.toLowerCase() === file);
         if (release && asset) {
           link.href = asset.browser_download_url;
@@ -358,9 +383,11 @@ const STEP_OS: Record<string, string> = { windows: "Windows", linux: "Linux", "l
     font-size: 12.5px;
     color: var(--ink-text-dim);
   }
+  /* Equal columns across the card: the choices sit on one line. */
   .evx-dl-seg {
-    display: inline-flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
     padding: 3px;
     gap: 2px;
     background: var(--ink-raised);
@@ -371,7 +398,8 @@ const STEP_OS: Record<string, string> = { windows: "Windows", linux: "Linux", "l
     font-size: 13.5px;
     font-weight: 600;
     height: 36px;
-    padding: 0 14px;
+    padding: 0 8px;
+    white-space: nowrap;
     border: 0;
     border-radius: var(--ink-radius-sm);
     cursor: pointer;
@@ -506,6 +534,14 @@ const STEP_OS: Record<string, string> = { windows: "Windows", linux: "Linux", "l
   }
   :root:not([data-theme="light"]) .evx-dl-cmd {
     border: 1px solid var(--ink-border);
+  }
+  .evx-dl-links {
+    margin-top: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    font-size: 14px;
+    font-weight: 500;
   }
   .evx-dl-more {
     margin-top: auto;
