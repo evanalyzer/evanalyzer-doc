@@ -1,12 +1,12 @@
 ---
-// The start page's hero: coloured vesicles swarm in, form a big
-// "EVAnalyzer" that stays, and a smaller line below cycles through the
-// features. Framework-free: one <canvas> behind the hero content and two
-// empty, aria-hidden boxes that set where the words go. The real heading
-// text is in the page, visually hidden, for screen readers.
+// The start page's hero: coloured vesicles swarm in and form a big
+// "EVAnalyzer" that stays, while plenty more keep roaming. Framework-free:
+// one <canvas> behind the hero content and an empty, aria-hidden box that
+// sets where the word goes. The real heading text is in the page, visually
+// hidden, for screen readers.
 //
-// Ported from the design (start-page.dc.html: sample, build, assign, draw,
-// loop).
+// Ported from the design (start-page.dc.html: sample, build, draw, loop),
+// without its cycling feature line.
 ---
 
 <section class="evx-hero" data-evx-hero>
@@ -14,11 +14,7 @@
   <div class="evx-hero-inner">
     <p class="evx-hero-eyebrow evx-up">Enhanced Visual Analyzer · bioimage analysis</p>
     <div class="evx-hero-title" data-evx-title aria-hidden="true"></div>
-    <div class="evx-hero-sub" data-evx-sub aria-hidden="true"></div>
     <h1 class="sr-only">EVAnalyzer</h1>
-    <p class="sr-only">
-      Whole-slide, high-content, deep-learning, spot counting, colocalization, tracking and batch processing
-    </p>
     <p class="evx-hero-lead evx-up" style="animation-delay: 0.1s">
       A high-performance analysis tool with a multi-channel viewer and customizable pipelines, for fluorescence
       microscopy, whole-slide and high-content data.
@@ -73,17 +69,11 @@
     text-transform: uppercase;
     color: var(--ink-text-mute);
   }
-  /* Where the words go: big 132px tall, max 980px wide; small 58px, max 640px. */
+  /* Where the word goes: 132px tall, max 980px wide. */
   .evx-hero-title {
     height: 132px;
     width: 100%;
     max-width: 980px;
-  }
-  .evx-hero-sub {
-    height: 58px;
-    width: 100%;
-    max-width: 640px;
-    margin-top: -10px;
   }
   .evx-hero-lead {
     margin: 0 auto;
@@ -130,13 +120,9 @@
       padding: 48px 16px 56px;
       gap: 18px;
     }
-    /* The words scale with the width; keep the boxes as tall as they need. */
+    /* The word scales with the width; keep the box as tall as it needs. */
     .evx-hero-title {
       height: calc(14vw + 24px);
-    }
-    .evx-hero-sub {
-      height: calc(7vw + 18px);
-      margin-top: -6px;
     }
     .evx-hero-lead {
       font-size: 17px;
@@ -166,14 +152,10 @@
 <script>
   type Pt = {
     x: number; y: number; vx: number; vy: number; ang: number; spd: number;
-    kind: "big" | "small"; sz: number; slot: number; gatherAt: number; releaseAt: number;
-    th: number; ci: number; r: number; ph: number;
+    sz: number; slot: number; gatherAt: number; th: number; ci: number; r: number; ph: number;
   };
-  type Spots = { targets: { x: number; y: number }[][]; N: number; step: number; cx: number; cy: number };
+  type Spots = { targets: { x: number; y: number }[]; N: number; step: number };
 
-  // The features the small line cycles through.
-  const WORDS = ["Whole-slide", "High-content", "Deep-learning", "Spot counting", "Colocalization", "Tracking", "Batch processing"];
-  const HOLD_MS = 3500;
   const PALETTE = ["#2F7BD9", "#0EA5B7", "#2FA37C", "#E0761F", "#C04BD6", "#C9A313"];
 
   class VesicleHero {
@@ -181,20 +163,17 @@
     canvas: HTMLCanvasElement;
     ctx: CanvasRenderingContext2D;
     titleEl: HTMLElement;
-    subEl: HTMLElement;
     pauseBtn: HTMLButtonElement | null;
     reduced: boolean;
     paused = false;
     visible = true;
     mouse: { x: number; y: number } | null = null;
     cw = 0; ch = 0; dpr = 1;
-    big!: Spots; small!: Spots;
+    big!: Spots;
     sprites: HTMLCanvasElement[] = [];
     area = { x0: 0, x1: 0, y0: 0, y1: 0 };
     pts: Pt[] = [];
-    t0 = 0; last = 0; wordIdx = 0;
-    phase: "cloud" | "gather" | "hold" | "release" = "cloud";
-    phaseT = 0; pausedAt = 0; arrived = 0; ss = 0;
+    t0 = 0; last = 0; ss = 0;
     raf = 0;
     ready = false;
 
@@ -203,7 +182,6 @@
       this.canvas = hero.querySelector("canvas")!;
       this.ctx = this.canvas.getContext("2d")!;
       this.titleEl = hero.querySelector("[data-evx-title]")!;
-      this.subEl = hero.querySelector("[data-evx-sub]")!;
       this.pauseBtn = hero.querySelector("[data-evx-pause]");
       this.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (this.reduced && this.pauseBtn) this.pauseBtn.hidden = true;
@@ -241,9 +219,6 @@
     }
 
     togglePause() {
-      const now = performance.now();
-      if (!this.paused) this.pausedAt = now;
-      else if (this.pausedAt) this.phaseT += now - this.pausedAt;
       this.paused = !this.paused;
       if (this.pauseBtn) {
         this.pauseBtn.textContent = this.paused ? "Play animation" : "Pause animation";
@@ -252,8 +227,8 @@
       this.kick();
     }
 
-    // Letter spots for each text, centred in a box: one spot per grid cell the glyph covers.
-    sample(texts: string[], box: HTMLElement, divisor: number): Spots {
+    // Letter spots for the text, centred in a box: one spot per grid cell the glyph covers.
+    sample(text: string, box: HTMLElement, divisor: number): Spots {
       const hr = this.hero.getBoundingClientRect(), r = box.getBoundingClientRect();
       const bx = r.left - hr.left, by = r.top - hr.top, bw = Math.max(40, r.width), bh = Math.max(20, r.height);
       const font = (fs: number) => `700 ${fs}px "IBM Plex Sans", system-ui, sans-serif`;
@@ -261,38 +236,24 @@
       off.width = Math.ceil(bw); off.height = Math.ceil(bh);
       const o = off.getContext("2d", { willReadFrequently: true })!, ow = off.width, oh = off.height;
       o.font = font(100);
-      let widest = 0;
-      for (const t of texts) widest = Math.max(widest, o.measureText(t).width);
-      const fs = Math.min(bh * 0.9, (100 * (bw * 0.98)) / widest);
+      const fs = Math.min(bh * 0.9, (100 * (bw * 0.98)) / o.measureText(text).width);
       const step = Math.max(3, Math.round(fs / divisor));
-      const sets: { x: number; y: number }[][] = [];
-      let N = 0;
-      for (const t of texts) {
-        o.clearRect(0, 0, ow, oh);
-        o.font = font(fs); o.textAlign = "left"; o.textBaseline = "middle"; o.fillStyle = "#000";
-        const xoff = Math.max(0, (bw - o.measureText(t).width) / 2);
-        o.fillText(t, xoff, bh * 0.52);
-        const data = o.getImageData(0, 0, ow, oh).data, list: { x: number; y: number }[] = [];
-        for (let y = 0; y + step <= oh; y += step)
-          for (let x = 0; x + step <= ow; x += step) {
-            let hit = 0;
-            for (let sy = 0; sy < 3; sy++)
-              for (let sx = 0; sx < 3; sx++) {
-                const px = Math.floor(x + ((sx + 0.5) * step) / 3), py = Math.floor(y + ((sy + 0.5) * step) / 3);
-                if (data[(py * ow + px) * 4 + 3] > 128) hit++;
-              }
-            if (hit >= 3) list.push({ x: bx + x + step / 2, y: by + y + step / 2 });
-          }
-        list.sort((a, b) => a.x - b.x || a.y - b.y);
-        sets.push(list);
-        N = Math.max(N, list.length);
-      }
-      const targets = sets.map((list) => {
-        const out = [];
-        for (let i = 0; i < N; i++) out.push(list[Math.floor((i * list.length) / N)] || { x: bx, y: by });
-        return out;
-      });
-      return { targets, N, step, cx: bx + bw / 2, cy: by + bh / 2 };
+      o.font = font(fs); o.textAlign = "left"; o.textBaseline = "middle"; o.fillStyle = "#000";
+      const xoff = Math.max(0, (bw - o.measureText(text).width) / 2);
+      o.fillText(text, xoff, bh * 0.52);
+      const data = o.getImageData(0, 0, ow, oh).data, targets: { x: number; y: number }[] = [];
+      for (let y = 0; y + step <= oh; y += step)
+        for (let x = 0; x + step <= ow; x += step) {
+          let hit = 0;
+          for (let sy = 0; sy < 3; sy++)
+            for (let sx = 0; sx < 3; sx++) {
+              const px = Math.floor(x + ((sx + 0.5) * step) / 3), py = Math.floor(y + ((sy + 0.5) * step) / 3);
+              if (data[(py * ow + px) * 4 + 3] > 128) hit++;
+            }
+          if (hit >= 3) targets.push({ x: bx + x + step / 2, y: by + y + step / 2 });
+        }
+      targets.sort((a, b) => a.x - b.x || a.y - b.y);
+      return { targets, N: targets.length, step };
     }
 
     build(keepSettled: boolean) {
@@ -307,8 +268,7 @@
         seed = (seed * 16807) % 2147483647;
         return (seed - 1) / 2147483646;
       };
-      this.big = this.sample(["EVAnalyzer"], this.titleEl, 15);
-      this.small = this.sample(WORDS, this.subEl, 13);
+      this.big = this.sample("EVAnalyzer", this.titleEl, 15);
       // One pre-rendered sprite per colour: an open ring with a faint tint.
       this.sprites = PALETTE.map((hex) => {
         const S = 96, R = S / 2, sp = document.createElement("canvas");
@@ -324,47 +284,27 @@
       this.area = A;
       const still = this.reduced || keepSettled;
       const now = performance.now(), pts: Pt[] = [];
-      const make = (kind: "big" | "small", sz: number): Pt => ({
+      const make = (sz: number): Pt => ({
         x: A.x0 + rnd() * (A.x1 - A.x0), y: A.y0 + rnd() * (A.y1 - A.y0), vx: 0, vy: 0,
-        ang: rnd() * Math.PI * 2, spd: 34 + rnd() * 44, kind, sz, slot: -1, gatherAt: 0, releaseAt: 0,
+        ang: rnd() * Math.PI * 2, spd: 34 + rnd() * 44, sz, slot: -1, gatherAt: 0,
         th: 0.06 + rnd() * 0.5, ci: Math.floor(rnd() * PALETTE.length), r: 0.5 + rnd() * 0.12, ph: rnd() * Math.PI * 2,
       });
       // The wordmark's vesicles: they gather once and stay.
       for (let i = 0; i < this.big.N; i++) {
-        const p = make("big", this.big.step);
+        const p = make(this.big.step);
         p.slot = i;
         p.gatherAt = still ? now - 1000 : now + 500 + Math.random() * 2200;
-        if (still) { p.x = this.big.targets[0][i].x; p.y = this.big.targets[0][i].y; }
+        if (still) { p.x = this.big.targets[i].x; p.y = this.big.targets[i].y; }
         pts.push(p);
       }
-      // The feature line's vesicles plus plenty that only roam, in both sizes.
-      const extra = Math.max(240, Math.round(this.small.N * 0.9));
-      for (let i = 0; i < this.small.N + extra; i++) pts.push(make("small", rnd() < 0.3 ? this.big.step : this.small.step));
+      // Plenty more that only roam the hero, mostly smaller ones, about as
+      // many per area as before the feature line was dropped.
+      const small = Math.max(3, Math.round(this.big.step * 0.5));
+      const roamers = Math.min(900, Math.max(250, Math.round((W * H) / 1400)));
+      for (let i = 0; i < roamers; i++) pts.push(make(rnd() < 0.3 ? this.big.step : small));
       this.pts = pts;
-      if (!keepSettled) { this.t0 = now; this.wordIdx = 0; }
+      if (!keepSettled) this.t0 = now;
       this.last = now;
-      if (still) { this.assign(now, true); this.phase = "hold"; this.phaseT = now; }
-      else { this.phase = "cloud"; this.phaseT = now + 1600; }
-    }
-
-    // Nearby small vesicles (with chance) take the feature line's spots, left to right.
-    assign(now: number, instant: boolean) {
-      const sm = this.small, order: { p: Pt; s: number }[] = [];
-      for (const p of this.pts) {
-        if (p.kind !== "small") continue;
-        p.slot = -1; p.releaseAt = 0;
-        if (p.sz !== sm.step) continue;
-        const dx = p.x - sm.cx, dy = (p.y - sm.cy) * 1.6;
-        order.push({ p, s: Math.sqrt(dx * dx + dy * dy) + Math.random() * 380 });
-      }
-      order.sort((a, b) => a.s - b.s);
-      const chosen = order.slice(0, sm.N).map((o) => o.p);
-      chosen.sort((a, b) => a.x - b.x);
-      chosen.forEach((q, i) => {
-        q.slot = i;
-        q.gatherAt = instant ? now - 1000 : now + Math.random() * 1800;
-        if (instant) { const tg = sm.targets[this.wordIdx][i]; q.x = tg.x; q.y = tg.y; }
-      });
     }
 
     // Runs frames only while something can change: in view, tab visible, not paused or reduced.
@@ -393,16 +333,6 @@
       ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
       if (moving) {
-        const el = now - this.phaseT;
-        if (this.phase === "cloud" && el > 1800) { this.assign(now, false); this.phase = "gather"; this.phaseT = now; }
-        else if (this.phase === "gather" && (this.arrived >= this.small.N * 0.97 || el > 6500)) { this.phase = "hold"; this.phaseT = now; }
-        else if (this.phase === "hold" && el > HOLD_MS) {
-          for (const q of this.pts) if (q.kind === "small" && q.slot >= 0) q.releaseAt = now + Math.random() * 1400;
-          this.phase = "release"; this.phaseT = now;
-        } else if (this.phase === "release" && el > 1600) {
-          this.wordIdx = (this.wordIdx + 1) % this.small.targets.length;
-          this.phase = "cloud"; this.phaseT = now;
-        }
         // Scroll: 0 with the hero fully in view, 1 once most of it has scrolled away.
         const hrc = this.hero.getBoundingClientRect();
         const sRaw = Math.min(1, Math.max(0, -hrc.top / (hrc.height * 0.7)));
@@ -412,14 +342,12 @@
       }
       const ss = this.ss;
       const A = this.area, m = this.mouse, cxA = (A.x0 + A.x1) / 2, cyA = (A.y0 + A.y1) / 2;
-      const bigT = this.big.targets[0], smallT = this.small.targets[this.wordIdx];
+      const bigT = this.big.targets;
       const fadeIn = this.reduced ? 1 : Math.min(1, t * 2);
-      let arrived = 0;
       for (const p of this.pts) {
-        if (moving && p.slot >= 0 && p.releaseAt && now >= p.releaseAt) { p.slot = -1; p.releaseAt = 0; p.ang = Math.random() * Math.PI * 2; }
         // While scrolling away, vesicles let go of their letters one by one, and come back on the way up.
         const attached = p.slot >= 0 && now >= p.gatherAt && ss < p.th;
-        const tg = attached ? (p.kind === "big" ? bigT[p.slot] : smallT[p.slot]) : null;
+        const tg = attached ? bigT[p.slot] : null;
         if (moving) {
           p.ang += (Math.sin(t * 0.8 + p.ph * 3) * 1.1 + (Math.random() - 0.5) * 2.2) * dt;
           if (ss < 0.15 && (p.x < A.x0 || p.x > A.x1 || p.y < A.y0 || p.y > A.y1)) {
@@ -429,15 +357,12 @@
           if (tg) {
             // Drift to its spot at swarm speed on a curving path, easing in on arrival.
             const gx = tg.x - p.x, gy = tg.y - p.y, dist = Math.sqrt(gx * gx + gy * gy) || 0.001;
-            // The wordmark forms within about 3 s of the intro; the feature
-            // line's vesicles gather at swarm speed.
-            const big = p.kind === "big";
-            const late = Math.max(0, (now - p.gatherAt) / 1000 - (big ? 0.6 : 2.2));
-            const sp = Math.min(p.spd * ((big ? 2.4 : 1.25) + late * (big ? 2.4 : 0.8)), dist * (big ? 3.2 : 2.4)), curve = Math.min(1, dist / 90) * Math.sin(t * 1.4 + p.ph) * 0.6;
+            // The wordmark forms within about 3 s of the intro.
+            const late = Math.max(0, (now - p.gatherAt) / 1000 - 0.6);
+            const sp = Math.min(p.spd * (2.4 + late * 2.4), dist * 3.2), curve = Math.min(1, dist / 90) * Math.sin(t * 1.4 + p.ph) * 0.6;
             const ux = gx / dist, uy = gy / dist, ea = Math.min(1, dt * 2.6);
             p.vx += ((ux - uy * curve) * sp - p.vx) * ea;
             p.vy += ((uy + ux * curve) * sp - p.vy) * ea;
-            if (p.kind === "small" && dist < 4) arrived++;
           } else {
             const wx = Math.cos(p.ang) * p.spd, wy = Math.sin(p.ang) * p.spd - ss * (60 + p.spd), e = Math.min(1, dt * 1.8);
             p.vx += (wx - p.vx) * e;
@@ -463,7 +388,6 @@
         const ox = moving ? Math.sin(t * 1.3 + p.ph) * wob : 0, oy = moving ? Math.cos(t * 1.7 + p.ph * 1.3) * wob : 0;
         ctx.drawImage(this.sprites[p.ci], p.x + ox - rr, p.y + oy - rr, rr * 2, rr * 2);
       }
-      if (moving) this.arrived = arrived;
       ctx.globalAlpha = 1;
     }
   }
