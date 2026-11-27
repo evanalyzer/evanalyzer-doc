@@ -1,359 +1,604 @@
 ---
-const REPO = "evanalyzer/evanalyzer";
+// The download picker on the installation page (download.dc.html):
+// operating system, processor and package, the resulting file with a link
+// into the latest GitHub release, the start steps for that system, all
+// packages, and the other ways to run EVAnalyzer.
+//
+// One package per platform: the AI models pick the graphics card through
+// its driver, so there are no separate GPU builds. Only Linux has a
+// command-line-only package. The Docker image (linux/amd64 and
+// linux/arm64) runs wherever Docker does.
+
+const OSES = [
+  { id: "windows", name: "Windows", sub: "x86-64 or ARM64" },
+  { id: "linux", name: "Linux", sub: "x86-64 or ARM64" },
+  { id: "macos", name: "macOS", sub: "Apple Silicon" },
+];
+const ARCHES = [
+  { id: "x86_64", name: "x86-64 (Intel, AMD)" },
+  { id: "arm64", name: "ARM64" },
+];
+const KINDS = [
+  { id: "app", name: "Desktop app" },
+  { id: "cli", name: "Command line" },
+  { id: "docker", name: "Docker" },
+];
+
+const PACKAGES = [
+  { p: "Windows x86-64", app: "evanalyzer-windows-x86_64.zip", cli: null },
+  { p: "Windows ARM64", app: "evanalyzer-windows-arm64.zip", cli: null },
+  { p: "Linux x86-64", app: "evanalyzer-linux-x86_64.tar.gz", cli: "evanalyzer-cli-linux-x86_64.tar.gz" },
+  { p: "Linux ARM64", app: "evanalyzer-linux-arm64.tar.gz", cli: "evanalyzer-cli-linux-arm64.tar.gz" },
+  { p: "macOS Apple Silicon", app: "evanalyzer-macos-arm64.tar.gz", cli: null },
+];
+
+type Step = { title: string; text: string; cmd?: string };
+const STEPS: Record<string, Step[]> = {
+  windows: [
+    { title: "Unpack", text: "Extract the zip to a folder you can write to. Keep duckdb.dll next to evanalyzer.exe." },
+    { title: "Start", text: "Double-click evanalyzer.exe, or run it from PowerShell.", cmd: ".\\evanalyzer.exe" },
+    { title: "If SmartScreen warns", text: "The program is code-signed, but SmartScreen may still warn the first time. Click More info, then Run anyway. You only do this once." },
+  ],
+  linux: [
+    { title: "Unpack", text: "Extract the archive and open a terminal in its folder.", cmd: "tar -xzf evanalyzer-linux-*.tar.gz" },
+    { title: "Start", text: "Run the program from that folder.", cmd: "./evanalyzer" },
+    { title: "On X11", text: "If it does not start under X11, install libxkbcommon-x11-0 with your package manager.", cmd: "sudo apt install libxkbcommon-x11-0" },
+  ],
+  "linux-cli": [
+    { title: "Unpack", text: "The same program without the GUI: no display or font libraries needed.", cmd: "mkdir evanalyzer && tar -xzf evanalyzer-cli-linux-*.tar.gz -C evanalyzer" },
+    { title: "Run", text: "List the commands, then run a project or start a server.", cmd: "./evanalyzer/evanalyzer cli --help" },
+    { title: "On a cluster", text: "With an older glibc, use the Docker image joda001/evanalyzer, also with Apptainer or Singularity." },
+  ],
+  docker: [
+    { title: "Pull", text: "The image holds the command line, the server and its workers, for x86-64 and ARM64.", cmd: "docker pull joda001/evanalyzer:latest" },
+    { title: "Run a project", text: "Mount the folder with the project and its images at /data. The results land in /data/results.", cmd: 'docker run --rm -v "${PWD}:/data" joda001/evanalyzer cli analyze --project /data/my.evaproj --images /data/images' },
+    { title: "On a cluster", text: "Apptainer and Singularity run the image as is, as your own user, also with an older glibc.", cmd: "apptainer pull evanalyzer.sif docker://joda001/evanalyzer:latest" },
+  ],
+  macos: [
+    { title: "Unpack", text: "Extract the archive. Keep the .dylib files next to evanalyzer." },
+    { title: "Remove the quarantine flag", text: "The app is signed ad hoc, not notarized: macOS refuses to start it until you remove the flag once, in the extracted folder.", cmd: "xattr -dr com.apple.quarantine ." },
+    { title: "Start", text: "Run it from Terminal. Or use Open Anyway in System Settings › Privacy & Security.", cmd: "./evanalyzer" },
+  ],
+};
+const STEP_OS: Record<string, string> = { windows: "Windows", linux: "Linux", "linux-cli": "a Linux server", docker: "Docker", macos: "macOS" };
 ---
 
-<div class="download-picker not-content" data-repo={REPO}>
-  <div class="picker-step">
-    <p class="picker-label">1. Choose your operating system</p>
-    <div class="picker-options" role="group" aria-label="Operating system">
-      <button type="button" class="picker-btn" data-os="windows">
-        <span class="picker-btn-title">Windows</span>
-      </button>
-      <button type="button" class="picker-btn" data-os="linux">
-        <span class="picker-btn-title">Linux</span>
-      </button>
-      <button type="button" class="picker-btn" data-os="macos">
-        <span class="picker-btn-title">macOS</span>
-      </button>
+<div class="evx-dl not-content" data-evx-dl>
+  <section class="evx-dl-pick" aria-label="Choose your download">
+    <div class="evx-dl-card evx-dl-choices">
+      <fieldset>
+        <legend>Operating system</legend>
+        <div class="evx-dl-os">
+          {
+            OSES.map((o) => (
+              <button type="button" class="evx-dl-opt" data-os={o.id} aria-pressed="false">
+                <span class="evx-dl-opt-name">{o.name}</span>
+                <span class="evx-dl-opt-sub">{o.sub}</span>
+              </button>
+            ))
+          }
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Processor</legend>
+        <div class="evx-dl-seg">
+          {ARCHES.map((a) => (<button type="button" data-arch={a.id} aria-pressed="false">{a.name}</button>))}
+        </div>
+        <p class="evx-dl-hint" data-arch-hint hidden></p>
+      </fieldset>
+      <fieldset>
+        <legend>Package</legend>
+        <div class="evx-dl-seg">
+          {KINDS.map((k) => (<button type="button" data-kind={k.id} aria-pressed="false">{k.name}</button>))}
+        </div>
+        <p class="evx-dl-hint" data-kind-hint>
+          The desktop app also runs the command line. The command-line-only package is for Linux servers and clusters; the
+          Docker image runs the same program wherever Docker runs.
+        </p>
+      </fieldset>
     </div>
+
+    <div class="evx-dl-card evx-dl-result" aria-live="polite">
+      <span class="evx-dl-label">Your download</span>
+      <span class="evx-dl-title" data-pick-title>Pick your system</span>
+      <span class="evx-dl-file" data-pick-file>evanalyzer-…</span>
+      <a class="evx-dl-btn" data-pick-link href="https://github.com/evanalyzer/evanalyzer/releases/latest">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path></svg>
+        <span data-pick-label>Download from the latest release</span>
+      </a>
+      <p class="evx-dl-status" data-pick-status></p>
+      <ul class="evx-dl-notes" data-pick-notes></ul>
+      <span class="evx-dl-fine">Every package includes LICENSE and THIRD-PARTY-NOTICES.txt.</span>
+    </div>
+  </section>
+
+  <div class="evx-dl-steps-wrap">
+  {
+    Object.entries(STEPS).map(([key, steps]) => (
+      <section class="evx-dl-steps" data-steps={key} hidden={key !== "windows"} aria-label={`Start EVAnalyzer on ${STEP_OS[key]}`}>
+        <h3>Start EVAnalyzer on {STEP_OS[key]}</h3>
+        <div class="evx-dl-step-grid">
+          {steps.map((st, i) => (
+            <div class="evx-dl-step">
+              <span class="evx-dl-step-n">{String(i + 1).padStart(2, "0")}</span>
+              <span class="evx-dl-step-title">{st.title}</span>
+              <span class="evx-dl-step-text">{st.text}</span>
+              {st.cmd && <code class="evx-dl-cmd">{st.cmd}</code>}
+            </div>
+          ))}
+        </div>
+      </section>
+    ))
+  }
   </div>
 
-  <div class="picker-step">
-    <p class="picker-label">2. Choose your processor</p>
-    <div class="picker-options" role="group" aria-label="Processor">
-      <button type="button" class="picker-btn" data-arch="x86_64">
-        <span class="picker-btn-title">x86-64</span>
-        <span class="picker-btn-sub">Intel / AMD - most PCs</span>
-      </button>
-      <button type="button" class="picker-btn" data-arch="arm64">
-        <span class="picker-btn-title">ARM64</span>
-        <span class="picker-btn-sub">Snapdragon, Apple Silicon, ARM servers</span>
-      </button>
+  <section class="evx-dl-all" aria-label="All packages">
+    <h3>All packages</h3>
+    <div class="evx-dl-table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Platform</th><th scope="col">Desktop app</th><th scope="col">Command line only</th></tr>
+        </thead>
+        <tbody>
+          {
+            PACKAGES.map((r) => (
+              <tr>
+                <th scope="row">{r.p}</th>
+                <td class="evx-mono">{r.app}</td>
+                <td class:list={["evx-mono", { "evx-none": !r.cli }]}>{r.cli ?? "use the desktop app"}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
     </div>
-    <p class="picker-note" data-arch-note hidden>
-      macOS builds are for Apple Silicon (ARM64) only.
+    <p class="evx-dl-fine">
+      One package per platform: the AI models run on a discrete graphics card when its driver provides one, otherwise on the
+      CPU. See <a href="#checking-the-gpu">Checking the GPU</a>.
     </p>
-  </div>
+  </section>
 
-  <div class="picker-step">
-    <p class="picker-label">3. Desktop app or command line?</p>
-    <div class="picker-options" role="group" aria-label="Package">
-      <button type="button" class="picker-btn" data-kind="app">
-        <span class="picker-btn-title">Desktop app</span>
-        <span class="picker-btn-sub">With the user interface - also runs the command line</span>
-      </button>
-      <button type="button" class="picker-btn" data-kind="cli">
-        <span class="picker-btn-title">Command line only</span>
-        <span class="picker-btn-sub">Linux servers and clusters - no display needed</span>
-      </button>
+  <section class="evx-dl-other" aria-label="Other ways to run it">
+    <div class="evx-dl-step" id="command-line-packages-and-docker">
+      <span class="evx-dl-step-title">Command line and server</span>
+      <span class="evx-dl-step-text">The Linux command-line packages and the Docker image run the command line, the server and its workers with no GUI, x86-64 and ARM64. Pick them above.</span>
+      <a href="/cli/cli/" class="evx-dl-more">Command line interface →</a>
     </div>
-    <p class="picker-note" data-kind-note hidden>
-      The command-line-only package is for Linux. On Windows and macOS the desktop app runs the command line too (<code>evanalyzer cli …</code>).
-    </p>
-  </div>
-
-  <div class="picker-result" data-result>
-    <p class="picker-placeholder">Pick an operating system above to see the matching download.</p>
-  </div>
+    <div class="evx-dl-step" id="vs-code-extension">
+      <span class="evx-dl-step-title">VS Code extension</span>
+      <span class="evx-dl-step-text">EVAnalyzer File Support checks, completes and creates .evapipe, .evaproj and .evapt files. Not on the Marketplace yet: install the .vsix from its latest release.</span>
+      <code class="evx-dl-cmd">code --install-extension evanalyzer-file-support-*.vsix</code>
+      <span class="evx-dl-links"><a href="https://github.com/evanalyzer/evanalyzer-vscode/releases/latest">Latest release →</a><a href="/vscode/extension/">The extension →</a></span>
+    </div>
+  </section>
 </div>
 
-<script define:vars={{ REPO }}>
-  // Module scripts never set `document.currentScript`, and only one picker is
-  // ever rendered per page, so a plain class lookup is the reliable option.
-  const root = document.querySelector(".download-picker");
-  const osButtons = root.querySelectorAll("[data-os]");
-  const archButtons = root.querySelectorAll("[data-arch]");
-  const archNote = root.querySelector("[data-arch-note]");
-  const kindButtons = root.querySelectorAll("[data-kind]");
-  const kindNote = root.querySelector("[data-kind-note]");
-  const resultEl = root.querySelector("[data-result]");
+<script>
+  const REPO = "evanalyzer/evanalyzer";
+  const LATEST = `https://github.com/${REPO}/releases/latest`;
+  const DOCKER_HUB = "https://hub.docker.com/r/joda001/evanalyzer";
+  const NAMES: Record<string, string> = { windows: "Windows", linux: "Linux", macos: "macOS" };
 
-  // archChoice is what the user picked; arch is what is shown (macOS forces ARM64).
-  // kindChoice is what the user picked; kind is what is shown (only Linux has
-  // a command-line-only package).
-  let state = { os: null, arch: "x86_64", archChoice: "x86_64", kind: "app", kindChoice: "app" };
-  let releasePromise = null;
+  type Asset = { name: string; size: number; browser_download_url: string };
+  type Release = { tag_name: string; draft: boolean; prerelease: boolean; assets: Asset[] };
 
-  function osKeywords(os) {
-    return { windows: ["windows"], linux: ["linux"], macos: ["macos", "darwin"] }[os] || [];
-  }
+  const root = document.querySelector<HTMLElement>("[data-evx-dl]");
+  if (root) {
+    const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const osBtns = root.querySelectorAll<HTMLButtonElement>("[data-os]");
+    const archBtns = root.querySelectorAll<HTMLButtonElement>("[data-arch]");
+    const kindBtns = root.querySelectorAll<HTMLButtonElement>("[data-kind]");
+    const ua = navigator.userAgent.toLowerCase();
+    const state = {
+      os: ua.includes("mac") ? "macos" : ua.includes("win") ? "windows" : "linux",
+      archChoice: /aarch64|arm64|armv8/.test(ua) ? "arm64" : "x86_64",
+      kindChoice: "app",
+    };
 
-  function archKeywords(arch) {
-    return { x86_64: ["x86_64", "x64", "amd64"], arm64: ["arm64", "aarch64"] }[arch] || [];
-  }
-
-  // Packages: evanalyzer-<os>-<arch>.<ext> (desktop app) and
-  // evanalyzer-cli-linux-<arch>.tar.gz (command line only).
-  function assetMatches(name, os, arch, kind) {
-    const n = name.toLowerCase();
-    if (!n.startsWith("evanalyzer-")) return false;
-    if (n.endsWith(".sha256") || n.endsWith(".sig") || n.includes("sha256sums")) return false;
-    // Older releases also had separate GPU packages - one package per platform now.
-    if (n.includes("-cuda")) return false;
-    if (!osKeywords(os).some((k) => n.includes(k))) return false;
-    if (!archKeywords(arch).some((k) => n.includes(k))) return false;
-    const isCli = n.startsWith("evanalyzer-cli-");
-    return kind === "cli" ? isCli : !isCli;
-  }
-
-  function formatSize(bytes) {
-    const mb = bytes / (1024 * 1024);
-    if (mb > 1024) return `${(mb / 1024).toFixed(2)} GB`;
-    return `${mb.toFixed(0)} MB`;
-  }
-
-  // Only the newest published release counts - pre-releases and drafts are skipped,
-  // and an older release is never offered as a fallback.
-  async function fetchLatestRelease() {
-    if (!releasePromise) {
-      releasePromise = fetch(`https://api.github.com/repos/${REPO}/releases?per_page=30`)
-        .then((res) => {
-          if (!res.ok) throw new Error(`GitHub API returned ${res.status}`);
-          return res.json();
+    // Only the newest published release counts: pre-releases and drafts are skipped.
+    let releasePromise: Promise<Release | null> | null = null;
+    const latestRelease = () =>
+      (releasePromise ??= fetch(`https://api.github.com/repos/${REPO}/releases?per_page=30`)
+        .then((r) => {
+          if (!r.ok) throw new Error(`GitHub API returned ${r.status}`);
+          return r.json();
         })
-        .then((releases) => releases.find((r) => r.tag_name !== "app-deps" && !r.draft && !r.prerelease) || null);
+        .then((list: Release[]) => list.find((r) => r.tag_name !== "app-deps" && !r.draft && !r.prerelease) ?? null));
+
+    const formatSize = (b: number) => {
+      const mb = b / (1024 * 1024);
+      return mb > 1024 ? `${(mb / 1024).toFixed(2)} GB` : `${mb.toFixed(0)} MB`;
+    };
+
+    function fileName(os: string, arch: string, kind: string) {
+      if (kind === "cli") return `evanalyzer-cli-linux-${arch}.tar.gz`;
+      return os === "windows" ? `evanalyzer-windows-${arch}.zip` : `evanalyzer-${os}-${arch}.tar.gz`;
     }
-    return releasePromise;
-  }
 
-  function releasesUrl() {
-    return `https://github.com/${REPO}/releases/latest`;
-  }
-
-  function renderLoading() {
-    resultEl.innerHTML = `<p class="picker-placeholder">Looking up the latest build…</p>`;
-  }
-
-  function renderError(message) {
-    resultEl.innerHTML = `
-      <p class="picker-error">${message}</p>
-      <p><a href="${releasesUrl()}">Browse all releases on GitHub →</a></p>
-    `;
-  }
-
-  function renderNoSelection() {
-    resultEl.innerHTML = `<p class="picker-placeholder">Pick an operating system above to see the matching download.</p>`;
-  }
-
-  function renderNoMatch() {
-    resultEl.innerHTML = `
-      <p class="picker-error">No build for this combination has been published yet.</p>
-      <p><a href="${releasesUrl()}">Check the releases page →</a> - a build may be uploading.</p>
-    `;
-  }
-
-  function renderMatch(release, assets) {
-    const sorted = [...assets].sort((a, b) => a.name.localeCompare(b.name));
-    const links = sorted
-      .map(
-        (a) => `
-        <a class="picker-download" href="${a.browser_download_url}">
-          <span class="picker-download-name">${a.name}</span>
-          <span class="picker-download-size">${formatSize(a.size)}</span>
-        </a>`
-      )
-      .join("");
-
-    resultEl.innerHTML = `
-      <p class="picker-version">Latest matching release: <strong>${release.tag_name}</strong></p>
-      <div class="picker-downloads">${links}</div>
-    `;
-  }
-
-  async function update() {
-    if (!state.os) {
-      renderNoSelection();
-      return;
+    function press(btns: NodeListOf<HTMLButtonElement>, key: string, value: string) {
+      btns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset[key] === value)));
     }
-    renderLoading();
-    try {
-      const release = await fetchLatestRelease();
-      const assets = release
-        ? (release.assets || []).filter((a) => assetMatches(a.name, state.os, state.arch, state.kind))
-        : [];
-      if (assets.length > 0) {
-        renderMatch(release, assets);
+
+    async function render() {
+      const os = state.os;
+      const mac = os === "macos";
+      const arch = mac ? "arm64" : state.archChoice;
+      const kind = state.kindChoice === "cli" && os !== "linux" ? "app" : state.kindChoice;
+      const docker = kind === "docker";
+      archBtns.forEach((b) => (b.disabled = docker || (mac && b.dataset.arch === "x86_64")));
+      kindBtns.forEach((b) => (b.disabled = os !== "linux" && b.dataset.kind === "cli"));
+      const archHint = $<HTMLElement>("[data-arch-hint]");
+      archHint.textContent = docker ? "The Docker image runs on x86-64 and ARM64: Docker picks the right one." : "macOS builds are for Apple Silicon (ARM64) only.";
+      archHint.hidden = !(mac || docker);
+      press(osBtns, "os", os);
+      press(archBtns, "arch", docker ? "" : arch);
+      press(kindBtns, "kind", kind);
+
+      const link = $<HTMLAnchorElement>("[data-pick-link]");
+      const label = $("[data-pick-label]");
+      const status = $("[data-pick-status]");
+      const stepsKey = docker ? "docker" : kind === "cli" ? "linux-cli" : os;
+      root!.querySelectorAll<HTMLElement>("[data-steps]").forEach((s) => (s.hidden = s.dataset.steps !== stepsKey));
+
+      if (docker) {
+        $("[data-pick-title]").textContent = "Docker · x86-64 and ARM64";
+        $("[data-pick-file]").textContent = "joda001/evanalyzer:latest";
+        link.href = DOCKER_HUB;
+        label.textContent = "Open on Docker Hub";
+        status.textContent = "latest is the newest stable release; every release also has its version tag.";
+        const dnotes = [
+          "The AI steps run on the CPU in the container: the image has no GPU driver.",
+          "No GUI: the command line, the server and its workers.",
+        ];
+        $("[data-pick-notes]").replaceChildren(...dnotes.map((n) => Object.assign(document.createElement("li"), { textContent: n })));
         return;
       }
-      renderNoMatch();
-    } catch (err) {
-      renderError(`Couldn't reach the GitHub API (${err.message}).`);
+
+      const file = fileName(os, arch, kind);
+      $("[data-pick-title]").textContent =
+        `${NAMES[os]} · ${mac ? "Apple Silicon" : arch === "arm64" ? "ARM64" : "x86-64"} · ${kind === "cli" ? "Command line" : "Desktop app"}`;
+      $("[data-pick-file]").textContent = file;
+
+      const notes: string[] = [];
+      notes.push("The AI models run on a discrete graphics card when there is one, otherwise on the CPU.");
+      if (os === "linux") notes.push("Needs glibc 2.39 or newer: Ubuntu 24.04+, Debian 13+ or Fedora 40+.");
+      if (kind === "cli") notes.push("No display needed: the command line, the server and its workers.");
+      if (os === "windows") notes.push("Most PCs are x86-64. ARM64 is for Windows on Snapdragon.");
+      if (mac) notes.push("Apple Silicon only. The app is not notarized: see the start steps below.");
+      $("[data-pick-notes]").replaceChildren(...notes.map((n) => Object.assign(document.createElement("li"), { textContent: n })));
+
+      link.href = LATEST;
+      label.textContent = "Download from the latest release";
+      status.textContent = "Looking up the latest release…";
+      try {
+        const release = await latestRelease();
+        // Another choice was made while the release loaded.
+        if ($("[data-pick-file]").textContent !== file) return;
+        const asset = release?.assets.find((a) => a.name.toLowerCase() === file);
+        if (release && asset) {
+          link.href = asset.browser_download_url;
+          label.textContent = `Download ${formatSize(asset.size)}`;
+          status.textContent = `Release ${release.tag_name}`;
+        } else {
+          status.textContent = release
+            ? `This package is not in the latest release (${release.tag_name}) yet - the link opens the release page.`
+            : "No published release found - the link opens the releases page.";
+        }
+      } catch {
+        status.textContent = "Couldn't reach GitHub - the link opens the release page.";
+      }
     }
-  }
 
-  function select(buttons, isSelected) {
-    buttons.forEach((b) => b.classList.toggle("is-selected", isSelected(b)));
-  }
-
-  // macOS has only ARM64 builds, and only Linux has a command-line-only
-  // package: disable what doesn't exist and fall back to what does.
-  function applyConstraints() {
-    const isMac = state.os === "macos";
-    archButtons.forEach((b) => (b.disabled = isMac && b.dataset.arch === "x86_64"));
-    archNote.hidden = !isMac;
-    state.arch = isMac ? "arm64" : state.archChoice;
-    select(archButtons, (b) => b.dataset.arch === state.arch);
-
-    const noCli = state.os !== null && state.os !== "linux";
-    kindButtons.forEach((b) => (b.disabled = noCli && b.dataset.kind === "cli"));
-    kindNote.hidden = !(noCli && state.kindChoice === "cli");
-    state.kind = noCli ? "app" : state.kindChoice;
-    select(kindButtons, (b) => b.dataset.kind === state.kind);
-  }
-
-  osButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.os = btn.dataset.os;
-      select(osButtons, (b) => b === btn);
-      applyConstraints();
-      update();
-    });
-  });
-
-  archButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      if (btn.disabled) return;
-      state.archChoice = btn.dataset.arch;
-      applyConstraints();
-      update();
-    });
-  });
-
-  kindButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      if (btn.disabled) return;
-      state.kindChoice = btn.dataset.kind;
-      applyConstraints();
-      update();
-    });
-  });
-
-  // Default selection: the desktop app, OS and architecture guessed from the browser
-  // (user can override). Browsers rarely tell ARM apart, so x86-64 is the default
-  // except on macOS, which only has Apple Silicon builds.
-  const ua = navigator.userAgent.toLowerCase();
-  if (/aarch64|arm64|armv8/.test(ua)) state.archChoice = "arm64";
-  applyConstraints();
-  const guessedOs = ua.includes("windows") ? "windows" : ua.includes("mac") ? "macos" : ua.includes("linux") ? "linux" : null;
-  if (guessedOs) {
-    const btn = root.querySelector(`[data-os="${guessedOs}"]`);
-    if (btn) btn.click();
+    osBtns.forEach((b) => b.addEventListener("click", () => { state.os = b.dataset.os!; render(); }));
+    archBtns.forEach((b) => b.addEventListener("click", () => { if (!b.disabled) { state.archChoice = b.dataset.arch!; render(); } }));
+    kindBtns.forEach((b) => b.addEventListener("click", () => { if (!b.disabled) { state.kindChoice = b.dataset.kind!; render(); } }));
+    render();
   }
 </script>
 
 <style>
-  .download-picker {
+  .evx-dl {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
-    margin: 1.5rem 0;
+    gap: 40px;
+    margin: 1.5rem 0 2.5rem;
+    color: var(--ink-text);
+  }
+  .evx-dl h3 {
+    margin: 0 0 14px;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .evx-dl a {
+    color: var(--ink-link);
+  }
+  .evx-dl a:hover {
+    color: var(--ink-link-hover);
   }
 
-  .picker-label {
-    font-weight: 600;
-    margin: 0 0 0.5rem 0;
-  }
-
-  .picker-options {
+  .evx-dl-pick {
     display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
     flex-wrap: wrap;
+    gap: 16px;
+    align-items: stretch;
   }
-
-  .picker-btn {
+  .evx-dl-card {
+    flex: 1 1 320px;
+    min-width: 0;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 0.15rem;
-    padding: 0.65rem 1.1rem;
-    border: 1px solid var(--sl-color-gray-5);
-    border-radius: var(--ink-radius-lg);
-    background: var(--sl-color-bg);
-    color: var(--sl-color-text);
-    cursor: pointer;
-    min-width: 9rem;
-    transition: border-color 0.15s ease, background 0.15s ease;
-  }
-
-  .picker-btn:hover:not(:disabled) {
-    background: var(--ink-hover);
-  }
-
-  .picker-btn.is-selected {
-    border-color: var(--ink-focus);
-    background: var(--ink-selection);
-    box-shadow: 0 0 0 3px var(--ink-focus-ring);
-  }
-
-  .picker-btn:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
-
-  .picker-btn-title {
-    font-weight: 600;
-  }
-
-  .picker-btn-sub {
-    font-size: 0.8rem;
-    color: var(--sl-color-gray-3);
-  }
-
-  .picker-note {
-    margin-top: 0.5rem;
-    font-size: 0.85rem;
-    color: var(--sl-color-gray-3);
-  }
-
-  .picker-result {
-    padding: 1rem 1.25rem;
-    border: 1px solid var(--sl-color-gray-5);
+    padding: 22px;
+    border: 1px solid var(--ink-border);
     border-radius: var(--ink-radius-lg);
     background: var(--ink-panel);
   }
-
-  .picker-placeholder {
-    color: var(--sl-color-gray-3);
+  .evx-dl-choices {
+    gap: 20px;
+  }
+  .evx-dl fieldset {
+    border: 0;
     margin: 0;
+    padding: 0;
+    min-width: 0;
   }
-
-  .picker-error {
-    color: var(--sl-color-orange);
-    margin: 0 0 0.5rem 0;
+  .evx-dl legend {
+    padding: 0;
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight: 600;
   }
-
-  .picker-version {
-    margin: 0 0 0.75rem 0;
+  .evx-dl-os {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
   }
-
-  .picker-downloads {
+  .evx-dl-opt {
+    font: inherit;
+    text-align: left;
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 2px;
+    padding: 10px 12px;
+    min-height: 60px;
+    border-radius: var(--ink-radius-md);
+    cursor: pointer;
+    background: var(--ink-field);
+    border: 1.5px solid var(--ink-border);
+    color: var(--ink-text);
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+  .evx-dl-opt:hover {
+    border-color: var(--ink-text-faint);
+  }
+  .evx-dl-opt[aria-pressed="true"] {
+    background: var(--ink-panel);
+    border-color: var(--ink-primary);
+  }
+  .evx-dl-opt-name {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .evx-dl-opt-sub {
+    font-size: 12.5px;
+    color: var(--ink-text-dim);
+  }
+  /* Equal columns across the card: the choices sit on one line. */
+  .evx-dl-seg {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    padding: 3px;
+    gap: 2px;
+    background: var(--ink-raised);
+    border-radius: var(--ink-radius-md);
+  }
+  .evx-dl-seg button {
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    height: 36px;
+    padding: 0 8px;
+    white-space: nowrap;
+    border: 0;
+    border-radius: var(--ink-radius-sm);
+    cursor: pointer;
+    background: transparent;
+    color: var(--ink-text-dim);
+  }
+  .evx-dl-seg button[aria-pressed="true"] {
+    background: var(--ink-panel);
+    color: var(--ink-text);
+    box-shadow: 0 1px 2px rgba(14, 15, 18, 0.12);
+  }
+  .evx-dl-seg button:disabled {
+    color: var(--ink-text-faint);
+    cursor: not-allowed;
+  }
+  .evx-dl-hint {
+    margin: 8px 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ink-text-dim);
   }
 
-  .picker-download {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0.6rem 1rem;
+  .evx-dl-result {
+    gap: 14px;
+  }
+  .evx-dl-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-text-dim);
+  }
+  .evx-dl-title {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .evx-dl-file {
+    font-family: var(--sl-font-mono);
+    font-size: 13.5px;
+    border: 1px solid var(--ink-border);
     border-radius: var(--ink-radius-md);
+    padding: 10px 12px;
+    word-break: break-all;
+  }
+  .evx-dl .evx-dl-btn {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 9px;
     background: var(--ink-primary);
     color: var(--ink-on-primary);
     text-decoration: none;
     font-weight: 600;
+    font-size: 15px;
+    padding: 0 18px;
+    height: 46px;
+    border-radius: var(--ink-radius-md);
+    transition: background-color 0.15s;
   }
-
-  .picker-download:hover {
+  .evx-dl .evx-dl-btn:hover {
     background: var(--ink-primary-hover);
+    color: var(--ink-on-primary);
+  }
+  .evx-dl-status {
+    margin: -4px 0 0;
+    font-size: 13px;
+    color: var(--ink-text-dim);
+  }
+  .evx-dl-status:empty {
+    display: none;
+  }
+  .evx-dl-notes {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ink-text-body);
+  }
+  .evx-dl-fine {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--ink-text-dim);
+  }
+  .evx-dl-all .evx-dl-fine {
+    margin-top: 10px;
+    font-size: 13.5px;
   }
 
-  .picker-download-size {
-    font-weight: 400;
-    opacity: 0.85;
-    font-size: 0.85rem;
-    margin-left: 1rem;
-    white-space: nowrap;
+  .evx-dl-step-grid,
+  .evx-dl-other {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .evx-dl-step {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px 18px;
+    border: 1px solid var(--ink-border);
+    border-radius: var(--ink-radius-lg);
+    background: var(--ink-panel);
+  }
+  .evx-dl-step-n {
+    font-family: var(--sl-font-mono);
+    font-size: 12px;
+    color: var(--ink-text-mute);
+  }
+  .evx-dl-step-title {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .evx-dl-step-text {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ink-text-body);
+  }
+  .evx-dl-cmd {
+    margin-top: auto;
+    font-family: var(--sl-font-mono);
+    font-size: 12.5px;
+    color: var(--ink-code-text);
+    background: var(--ink-code-bg);
+    border-radius: var(--ink-radius-md);
+    padding: 10px 12px;
+    overflow-wrap: anywhere;
+  }
+  :root:not([data-theme="light"]) .evx-dl-cmd {
+    border: 1px solid var(--ink-border);
+  }
+  .evx-dl-links {
+    margin-top: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .evx-dl-more {
+    margin-top: auto;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .evx-dl-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--ink-border);
+    border-radius: var(--ink-radius-lg);
+    background: var(--ink-panel);
+  }
+  .evx-dl table {
+    width: 100%;
+    min-width: 600px;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  .evx-dl thead tr {
+    background: var(--ink-hover);
+  }
+  .evx-dl thead th {
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-text-dim);
+  }
+  .evx-dl tbody tr {
+    border-top: 1px solid var(--ink-border);
+  }
+  .evx-dl tbody th {
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 600;
+  }
+  .evx-dl td {
+    padding: 10px 14px;
+  }
+  .evx-mono {
+    font-family: var(--sl-font-mono);
+    font-size: 13px;
+  }
+  .evx-none {
+    font-family: var(--sl-font);
+    color: var(--ink-text-dim);
+  }
+
+  @media (max-width: 30rem) {
+    .evx-dl-os {
+      grid-template-columns: 1fr;
+    }
+    .evx-dl-opt {
+      min-height: 0;
+    }
   }
 </style>

@@ -7,17 +7,17 @@ const { siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
 ---
 
 <a href={siteTitleHref} class="site-title sl-flex">
-	<img src={logo.src} width="28" height="28" alt="" />
+	<img src={logo.src} width="30" height="30" alt="" />
 	<span translate="no">{siteTitle}</span>
 </a>
 
 <style>
 	.site-title {
 		align-items: center;
-		gap: 0.55rem;
-		font-size: var(--sl-text-h4);
+		gap: 0.625rem;
+		font-size: 1.0625rem;
 		font-weight: 700;
-		letter-spacing: -0.02em;
+		letter-spacing: -0.01em;
 		font-family: var(--sl-font);
 		color: var(--sl-color-white);
 		text-decoration: none;
@@ -26,12 +26,17 @@ const { siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
 	/* Narrow phones: logo only, to leave room for the top nav. */
 	@media (max-width: 34rem) {
 		span {
-			display: none;
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip: rect(0 0 0 0);
+			white-space: nowrap;
 		}
 	}
 	img {
-		width: 1.75rem;
-		height: 1.75rem;
+		width: 1.875rem;
+		height: 1.875rem;
 		flex-shrink: 0;
 	}
 </style>

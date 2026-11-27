@@ -42,10 +42,8 @@ export default defineConfig({
                 "Machine-readable JSON Schema for .evaproj project/pipeline files",
             },
           ],
-          // The homepage hero's title animation and compare sliders are raw
-          // HTML (with inline <style>/<script>) injected via Starlight's
-          // hero.title/hero.image, since that's the only way to customize
-          // them - strip those tags so they don't dump as tag soup here.
+          // Inline <style>/<script> (the compare sliders, the start page)
+          // would dump as tag soup here - strip them.
           // Screenshot placeholders (.evx-shot-todo) are notes for the
           // redesign's screenshot pass, not documentation.
           customSelectors: { all: ["style", "script", ".evx-shot-todo"] },
@@ -72,31 +70,25 @@ export default defineConfig({
           tag: "link",
           attrs: { rel: "icon", href: "/favicon.png", type: "image/png" },
         },
-        {
-          tag: "link",
-          attrs: { rel: "preconnect", href: "https://fonts.googleapis.com" },
-        },
-        {
-          tag: "link",
-          attrs: {
-            rel: "preconnect",
-            href: "https://fonts.gstatic.com",
-            crossorigin: true,
-          },
-        },
-        {
-          tag: "link",
-          attrs: {
-            rel: "stylesheet",
-            href: "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap",
-          },
-        },
       ],
-      customCss: ["katex/dist/katex.min.css", "./src/styles/custom.css"],
+      // IBM Plex, self-hosted (the app bundles the same fonts).
+      customCss: [
+        "@fontsource/ibm-plex-sans/400.css",
+        "@fontsource/ibm-plex-sans/400-italic.css",
+        "@fontsource/ibm-plex-sans/500.css",
+        "@fontsource/ibm-plex-sans/600.css",
+        "@fontsource/ibm-plex-sans/700.css",
+        "@fontsource/ibm-plex-mono/400.css",
+        "@fontsource/ibm-plex-mono/500.css",
+        "@fontsource/ibm-plex-mono/600.css",
+        "katex/dist/katex.min.css",
+        "./src/styles/custom.css",
+      ],
       components: {
         SiteTitle: "./src/components/overrides/SiteTitle.astro",
         ThemeSelect: "./src/components/overrides/ThemeSelect.astro",
         Header: "./src/components/overrides/Header.astro",
+        Hero: "./src/components/overrides/Hero.astro",
       },
       sidebar: [
         {

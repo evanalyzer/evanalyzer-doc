@@ -1,0 +1,610 @@
+---
+// The start page's hero: a swarm of coloured vesicles builds the logo and
+// the word "EVAnalyzer" side by side; the word then turns blue ("EVA") and
+// near-black ("nalyzer"), and the coloured spots inside the logo drift
+// around inside its disc. Plenty more vesicles keep roaming the hero.
+//
+// Framework-free: one <canvas> behind the hero content and an empty,
+// aria-hidden box that sets where the lockup goes. The real heading text is
+// in the page, visually hidden, for screen readers.
+//
+// Ported from the design's "Start page" artboard (Main.dc.html: sampleTitle,
+// sampleLogo, moveGroups, build, draw).
+---
+
+<section class="evx-hero" data-evx-hero>
+  <canvas class="evx-hero-canvas" aria-hidden="true"></canvas>
+  <div class="evx-hero-inner">
+    <p class="evx-hero-eyebrow evx-up">Enhanced Visual Analyzer · bioimage analysis</p>
+    <div class="evx-hero-title" data-evx-title aria-hidden="true"></div>
+    <h1 class="sr-only">EVAnalyzer</h1>
+    <p class="evx-hero-lead evx-up" style="animation-delay: 0.1s">
+      A high-performance analysis tool with a multi-channel viewer and customizable pipelines, for fluorescence,
+      confocal, brightfield, histology and electron microscopy (TEM, SEM), whole-slide and high-content data, and any
+      other kind of image.
+    </p>
+    <div class="evx-hero-actions evx-up" style="animation-delay: 0.2s">
+      <a class="evx-btn evx-btn-primary" href="/getting-started/installation/#downloading">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path></svg>
+        Download
+      </a>
+      <a class="evx-btn evx-btn-secondary" href="/getting-started/first-steps/">Get started</a>
+    </div>
+    <div class="evx-hero-meta evx-up" style="animation-delay: 0.28s">
+      <p>Linux, Windows and macOS · no installer, no Java · free for academic and non-commercial use</p>
+      <button type="button" class="evx-hero-pause" data-evx-pause aria-pressed="false">Pause animation</button>
+      <button type="button" class="evx-hero-pause" data-evx-replay>Replay animation</button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .evx-hero {
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--ink-border);
+  }
+  .evx-hero-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+  }
+  .evx-hero-inner {
+    position: relative;
+    z-index: 1;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 72px 32px 88px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 22px;
+  }
+  .evx-hero-eyebrow {
+    margin: 0;
+    font-family: var(--sl-font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-text-mute);
+  }
+  /* Where the logo and the word go: 140px tall, max 1120px wide. */
+  .evx-hero-title {
+    height: 140px;
+    width: 100%;
+    max-width: 1120px;
+  }
+  .evx-hero-lead {
+    margin: 0 auto;
+    font-size: 20px;
+    line-height: 1.55;
+    color: var(--ink-text);
+    max-width: 30em;
+  }
+  .evx-hero-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .evx-hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px 16px;
+  }
+  .evx-hero-meta p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--ink-text-mute);
+  }
+  .evx-hero-pause {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-link);
+    background: none;
+    border: 0;
+    padding: 12px 0;
+    cursor: pointer;
+  }
+  .evx-hero-pause:hover {
+    color: var(--ink-link-hover);
+    text-decoration: underline;
+  }
+
+  @media (max-width: 40rem) {
+    .evx-hero-inner {
+      padding: 48px 16px 56px;
+      gap: 18px;
+    }
+    /* The word scales with the width; keep the box as tall as it needs. */
+    /* Stacked lockup: the logo on top, the word below. */
+    .evx-hero-title {
+      height: calc(40vw + 96px);
+    }
+    .evx-hero-lead {
+      font-size: 17px;
+    }
+  }
+
+  @keyframes evx-up {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .evx-up {
+    animation: evx-up 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .evx-up {
+      animation: none;
+    }
+  }
+</style>
+
+
+<script>
+  type XY = { x: number; y: number };
+  type TitleSpot = XY & { eva: boolean };
+  type LogoSpot = XY & { col: string; dim: boolean; grp: number };
+  type Group = { cx: number; cy: number; r: number; paint: (g: CanvasRenderingContext2D) => void; x: number; y: number; vx: number; vy: number };
+  type Pt = {
+    x: number; y: number; vx: number; vy: number; ang: number; spd: number;
+    kind: "title" | "logo" | "free"; sz: number; img: HTMLCanvasElement; img2: HTMLCanvasElement | null; eva: boolean;
+    tg: XY | null; grp: number; dim: boolean; gatherAt: number; colAt: number; th: number; r: number; ph: number;
+  };
+
+  const PALETTE = ["#2F7BD9", "#0EA5B7", "#2FA37C", "#E0761F", "#C04BD6", "#C9A313"];
+  // The logo's colours (src/assets/logo.svg): disc, rim, then the inner spots.
+  const LOGO_COLS = ["#3D405B", "#5C7CFA", "#22B8CF", "#51CF66", "#FF922B", "#CC5DE8", "#FCC419"];
+  const EVA_BLUE = "#5C7CFA";
+  const font = (fs: number) => `700 ${fs}px "IBM Plex Sans", system-ui, sans-serif`;
+
+  class VesicleHero {
+    hero: HTMLElement;
+    canvas: HTMLCanvasElement;
+    ctx: CanvasRenderingContext2D;
+    titleEl: HTMLElement;
+    pauseBtn: HTMLButtonElement | null;
+    reduced: boolean;
+    paused = false;
+    visible = true;
+    ready = false;
+    mouse: XY | null = null;
+    cw = 0; ch = 0; dpr = 1;
+    sprites = new Map<string, HTMLCanvasElement>();
+    title!: { spots: TitleSpot[]; step: number; logo: { x: number; y: number; L: number } };
+    logo!: { spots: LogoSpot[]; step: number; groups: Group[]; k: number };
+    area = { x0: 0, x1: 0, y0: 0, y1: 0 };
+    pts: Pt[] = [];
+    t0 = 0; last = 0; ss = 0; raf = 0;
+    phase: "title" | "logo" | "done" = "title";
+    phaseT = 0; recolored = false; driftT0 = 0;
+    titleArrived = 0; logoArrived = 0;
+
+    constructor(hero: HTMLElement) {
+      this.hero = hero;
+      this.canvas = hero.querySelector("canvas")!;
+      this.ctx = this.canvas.getContext("2d")!;
+      this.titleEl = hero.querySelector("[data-evx-title]")!;
+      this.pauseBtn = hero.querySelector("[data-evx-pause]");
+      const replayBtn = hero.querySelector<HTMLButtonElement>("[data-evx-replay]");
+      this.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (this.reduced) {
+        if (this.pauseBtn) this.pauseBtn.hidden = true;
+        if (replayBtn) replayBtn.hidden = true;
+      }
+
+      hero.addEventListener("pointermove", (e) => {
+        const r = hero.getBoundingClientRect();
+        this.mouse = { x: e.clientX - r.left, y: e.clientY - r.top };
+      });
+      hero.addEventListener("pointerleave", () => (this.mouse = null));
+      this.pauseBtn?.addEventListener("click", () => this.togglePause());
+      // Start the whole intro again: swarm, wordmark and logo, recolour, drift.
+      replayBtn?.addEventListener("click", () => {
+        if (this.paused) this.togglePause();
+        this.build(false);
+        this.kick();
+      });
+
+      const go = () => {
+        this.ready = true;
+        this.build(false);
+        this.kick();
+      };
+      // Sample the letters once the bold face is there, and start once the
+      // text around it has its fonts too (so the hero no longer reflows).
+      if (document.fonts && document.fonts.load) {
+        Promise.all([document.fonts.load('700 80px "IBM Plex Sans"'), document.fonts.ready]).then(go, go);
+      } else go();
+
+      // A resize during the intro starts it again; after it, the lockup is rebuilt in place.
+      new ResizeObserver(() => {
+        if (!this.ready) return;
+        if (Math.abs(hero.clientWidth - this.cw) >= 2 || Math.abs(hero.clientHeight - this.ch) >= 2) {
+          this.build(this.phase === "done");
+          this.kick();
+        }
+      }).observe(hero);
+
+      // "nalyzer" is near-black on light and the theme's text colour on dark.
+      new MutationObserver(() => {
+        for (const p of this.pts) if (p.kind === "title" && !p.eva) p.img2 = this.sprite(this.wordColor());
+        this.kick();
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+      // No frames while the hero is off screen or the tab is hidden.
+      new IntersectionObserver((entries) => {
+        this.visible = entries.some((e) => e.isIntersecting);
+        this.kick();
+      }).observe(hero);
+      document.addEventListener("visibilitychange", () => this.kick());
+    }
+
+    wordColor() {
+      return getComputedStyle(document.documentElement).getPropertyValue("--ink-text").trim() || "#1A1A1E";
+    }
+
+    togglePause() {
+      const now = performance.now();
+      this.paused = !this.paused;
+      // Keep the phases' clocks where they were.
+      if (!this.paused && this.pausedAt) {
+        const d = now - this.pausedAt;
+        this.phaseT += d;
+        if (this.driftT0) this.driftT0 += d;
+      }
+      this.pausedAt = this.paused ? now : 0;
+      if (this.pauseBtn) {
+        this.pauseBtn.textContent = this.paused ? "Play animation" : "Pause animation";
+        this.pauseBtn.setAttribute("aria-pressed", String(this.paused));
+      }
+      this.kick();
+    }
+    pausedAt = 0;
+
+    // One ring sprite per colour: an open ring with a faint tint, made on first use.
+    sprite(hex: string) {
+      let sp = this.sprites.get(hex);
+      if (sp) return sp;
+      const S = 96, R = S / 2;
+      sp = document.createElement("canvas");
+      sp.width = S; sp.height = S;
+      const q = sp.getContext("2d")!;
+      q.strokeStyle = hex;
+      q.fillStyle = hex;
+      q.globalAlpha = 0.12;
+      q.beginPath(); q.arc(R, R, R - 8, 0, Math.PI * 2); q.fill();
+      q.globalAlpha = 1;
+      q.lineWidth = 11;
+      q.beginPath(); q.arc(R, R, R - 7, 0, Math.PI * 2); q.stroke();
+      this.sprites.set(hex, sp);
+      return sp;
+    }
+
+    boxOf(el: HTMLElement) {
+      const hr = this.hero.getBoundingClientRect(), r = el.getBoundingClientRect();
+      return { x: r.left - hr.left, y: r.top - hr.top, w: Math.max(20, r.width), h: Math.max(20, r.height) };
+    }
+
+    // Letter spots for the word, one per grid cell the glyph covers, and where
+    // the logo goes: the lockup (logo as tall as the box, a gap, the word) is
+    // centred in the box.
+    sampleTitle(text: string, box: HTMLElement) {
+      const b = this.boxOf(box);
+      const off = document.createElement("canvas");
+      off.width = Math.ceil(b.w); off.height = Math.ceil(b.h);
+      const o = off.getContext("2d", { willReadFrequently: true })!, ow = off.width, oh = off.height;
+      o.font = font(100);
+      const w100 = o.measureText(text).width;
+      // Narrow screens stack the lockup: the logo on top, the word below at
+      // full width. Side by side, both would have to share the width.
+      // Same breakpoint as the CSS that makes the box taller for the stack.
+      const stacked = window.matchMedia("(max-width: 40rem)").matches;
+      let L: number, lx: number, ly: number, x0: number, yMid: number, fs: number;
+      if (stacked) {
+        L = Math.round(Math.min(b.w * 0.38, b.h * 0.6));
+        const gap = Math.round(L * 0.1);
+        fs = Math.min((b.h - L - gap) * 0.95, (100 * b.w * 0.98) / w100);
+        const wordH = fs * 0.78, top = b.y + (b.h - (L + gap + wordH)) / 2;
+        lx = b.x + (b.w - L) / 2; ly = top;
+        x0 = Math.max(0, (b.w - (fs / 100) * w100) / 2);
+        yMid = top - b.y + L + gap + wordH / 2;
+      } else {
+        L = Math.round(b.h * 0.92);
+        const gap = Math.round(b.h * 0.2);
+        fs = Math.min(b.h * 0.82, (100 * (b.w * 0.98 - L - gap)) / w100);
+        const lockW = L + gap + (fs / 100) * w100;
+        lx = b.x + (b.w - lockW) / 2; ly = b.y + (b.h - L) / 2;
+        // The word where it ends up: right of the logo.
+        x0 = lx + L + gap - b.x;
+        yMid = b.h * 0.52;
+      }
+      const step = Math.max(3, Math.round(fs / 15));
+      o.font = font(fs); o.textAlign = "left"; o.textBaseline = "middle"; o.fillStyle = "#000";
+      const splitX = b.x + x0 + o.measureText(text.slice(0, 3)).width;
+      o.fillText(text, x0, yMid);
+      const data = o.getImageData(0, 0, ow, oh).data, spots: TitleSpot[] = [];
+      for (let y = 0; y + step <= oh; y += step)
+        for (let x = 0; x + step <= ow; x += step) {
+          let hit = 0;
+          for (let sy = 0; sy < 3; sy++)
+            for (let sx = 0; sx < 3; sx++) {
+              const px = Math.floor(x + ((sx + 0.5) * step) / 3), py = Math.floor(y + ((sy + 0.5) * step) / 3);
+              if (data[(py * ow + px) * 4 + 3] > 128) hit++;
+            }
+          if (hit >= 3) spots.push({ x: b.x + x + step / 2, y: b.y + y + step / 2, eva: b.x + x + step / 2 < splitX });
+        }
+      return { spots, step, logo: { x: lx, y: ly, L } };
+    }
+
+    // The logo, sampled in two layers: the disc with its rim (stays put) and
+    // the four inner spot groups (drift around).
+    sampleLogo(r: { x: number; y: number; L: number }) {
+      const L = r.L, k = L / 64, ox = r.x, oy = r.y;
+      const rgb = LOGO_COLS.map((h) => {
+        const n = parseInt(h.slice(1), 16);
+        return [n >> 16, (n >> 8) & 255, n & 255];
+      });
+      const step = Math.max(3, Math.round(L / 24));
+      const layer = (paint: (g: CanvasRenderingContext2D) => void) => {
+        const off = document.createElement("canvas");
+        off.width = Math.ceil(L); off.height = Math.ceil(L);
+        const g = off.getContext("2d", { willReadFrequently: true })!;
+        g.scale(k, k);
+        paint(g);
+        const data = g.getImageData(0, 0, off.width, off.height).data, list: LogoSpot[] = [];
+        for (let y = 0; y + step <= off.height; y += step)
+          for (let x = 0; x + step <= off.width; x += step) {
+            const px = Math.floor(x + step / 2), py = Math.floor(y + step / 2), i = (py * off.width + px) * 4;
+            if (data[i + 3] < 128) continue;
+            let best = 0, bd = 1e9;
+            for (let c = 0; c < rgb.length; c++) {
+              const dr = data[i] - rgb[c][0], dg = data[i + 1] - rgb[c][1], db = data[i + 2] - rgb[c][2], dd = dr * dr + dg * dg + db * db;
+              if (dd < bd) { bd = dd; best = c; }
+            }
+            list.push({ x: ox + x + step / 2, y: oy + y + step / 2, col: best === 0 ? "#8C90AA" : LOGO_COLS[best], dim: best === 0, grp: -1 });
+          }
+        return list;
+      };
+      const disc = layer((g) => {
+        g.fillStyle = "#3D405B"; g.beginPath(); g.arc(32, 32, 29, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "#5C7CFA"; g.lineWidth = 3; g.beginPath(); g.arc(32, 32, 29, 0, Math.PI * 2); g.stroke();
+      });
+      // The inner spots, each with its centre and radius (logo units) so it moves as one piece.
+      const groups: Group[] = [
+        { cx: 27.2, cy: 30.1, r: 10.8, paint: (g) => {
+          g.strokeStyle = "#22B8CF"; g.lineWidth = 3.2;
+          g.stroke(new Path2D("M17.5 28c1-6 7.2-9.6 12.6-8 5.4 1.5 8.4 7.4 6.6 12.7-1.7 5.2-7.6 8.4-12.8 6.8-4.7-1.5-7.4-6.5-6.4-11.5z"));
+          g.fillStyle = "#51CF66"; g.beginPath(); g.arc(27.5, 30, 3.8, 0, Math.PI * 2); g.fill();
+        }, x: 0, y: 0, vx: 0, vy: 0 },
+        { cx: 44.1, cy: 21.6, r: 4.8, paint: (g) => {
+          g.fillStyle = "#FF922B";
+          g.fill(new Path2D("M40 18.5c1.6-2.6 5.6-3.3 7.7-1.2 2.2 2 2.1 5.6 0.2 7.5-1.9 2-5.7 2.5-7.6 0.6-1.6-1.6-1.6-4.6-0.3-6.9z"));
+        }, x: 0, y: 0, vx: 0, vy: 0 },
+        { cx: 43.3, cy: 41.6, r: 5.4, paint: (g) => {
+          g.fillStyle = "#CC5DE8";
+          g.fill(new Path2D("M37.5 40c0.8-3.4 4.7-5.4 8-4.3 3.2 1 4.6 4.7 3.4 7.8-1.2 3.2-4.9 4.8-8 3.8-2.8-0.9-4.1-4.3-3.4-7.3z"));
+        }, x: 0, y: 0, vx: 0, vy: 0 },
+        { cx: 23.7, cy: 47.3, r: 3.2, paint: (g) => {
+          g.fillStyle = "#FCC419";
+          g.fill(new Path2D("M21.3 46c0.6-1.8 2.8-2.6 4.4-1.7 1.5 0.8 1.9 3 0.9 4.4-1 1.5-3.2 1.8-4.5 0.8-0.9-0.8-1.2-2.3-0.8-3.5z"));
+        }, x: 0, y: 0, vx: 0, vy: 0 },
+      ];
+      const inner: LogoSpot[] = [];
+      groups.forEach((gr, gi) => {
+        for (const sp of layer(gr.paint)) { sp.grp = gi; inner.push(sp); }
+        const a = Math.random() * Math.PI * 2;
+        gr.vx = Math.cos(a) * 2.2; gr.vy = Math.sin(a) * 2.2;
+      });
+      return { spots: disc.concat(inner), step, groups, k };
+    }
+
+    // The inner spots wander inside the disc, bounce off its rim and nudge each other (logo units per second).
+    moveGroups(dt: number, t: number) {
+      const G = this.logo.groups, R = 26.3;
+      G.forEach((g, i) => {
+        g.vx += (Math.sin(t * 0.7 + i * 2.1) * 1.2 + (Math.random() - 0.5) * 3) * dt;
+        g.vy += (Math.cos(t * 0.6 + i * 1.7) * 1.2 + (Math.random() - 0.5) * 3) * dt;
+        const sp = Math.hypot(g.vx, g.vy), max = 3.4;
+        if (sp > max) { g.vx *= max / sp; g.vy *= max / sp; }
+        if (sp < 1.2 && sp > 0.001) { g.vx *= 1.2 / sp; g.vy *= 1.2 / sp; }
+        g.x += g.vx * dt; g.y += g.vy * dt;
+        // Stay inside the disc: reflect off the rim.
+        const px = g.cx + g.x - 32, py = g.cy + g.y - 32, d = Math.hypot(px, py), lim = R - g.r;
+        if (d > lim) {
+          const nx = px / d, ny = py / d, dot = g.vx * nx + g.vy * ny;
+          if (dot > 0) { g.vx -= 2 * dot * nx; g.vy -= 2 * dot * ny; }
+          g.x -= nx * (d - lim); g.y -= ny * (d - lim);
+        }
+      });
+      for (let i = 0; i < G.length; i++)
+        for (let j = i + 1; j < G.length; j++) {
+          const a = G[i], b = G[j];
+          const dx = b.cx + b.x - (a.cx + a.x), dy = b.cy + b.y - (a.cy + a.y), dd = Math.hypot(dx, dy) || 0.01, min = a.r + b.r + 0.8;
+          if (dd < min) {
+            const ux = dx / dd, uy = dy / dd, push = (min - dd) / 2;
+            a.x -= ux * push; a.y -= uy * push; b.x += ux * push; b.y += uy * push;
+            const rel = (b.vx - a.vx) * ux + (b.vy - a.vy) * uy;
+            if (rel < 0) { a.vx += rel * ux; a.vy += rel * uy; b.vx -= rel * ux; b.vy -= rel * uy; }
+          }
+        }
+    }
+
+    build(keepSettled: boolean) {
+      const c = this.canvas, hero = this.hero;
+      const W = hero.clientWidth, H = hero.clientHeight;
+      if (!W || !H) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+      this.cw = W; this.ch = H; this.dpr = dpr;
+      let seed = 11;
+      const rnd = () => {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      };
+      this.title = this.sampleTitle("EVAnalyzer", this.titleEl);
+      this.logo = this.sampleLogo(this.title.logo);
+      const A = { x0: 8, x1: W - 8, y0: 8, y1: H - 8 };
+      this.area = A;
+      const still = this.reduced || keepSettled;
+      const now = performance.now(), pts: Pt[] = [];
+      const word = this.wordColor();
+      const make = (kind: Pt["kind"], sz: number, col?: string): Pt => ({
+        x: A.x0 + rnd() * (A.x1 - A.x0), y: A.y0 + rnd() * (A.y1 - A.y0), vx: 0, vy: 0,
+        ang: rnd() * Math.PI * 2, spd: 34 + rnd() * 44, kind, sz,
+        img: this.sprite(col || PALETTE[Math.floor(rnd() * PALETTE.length)]), img2: null, eva: false,
+        tg: null, grp: -1, dim: false, gatherAt: 0, colAt: Infinity,
+        th: 0.06 + rnd() * 0.5, r: 0.5 + rnd() * 0.12, ph: rnd() * Math.PI * 2,
+      });
+      // 1 · the word's vesicles: out of the swarm, and they stay
+      for (const ts of this.title.spots) {
+        const p = make("title", this.title.step);
+        p.tg = ts; p.eva = ts.eva;
+        p.img2 = this.sprite(ts.eva ? EVA_BLUE : word);
+        p.colAt = still ? now - 5000 : Infinity;
+        p.gatherAt = still ? now - 1000 : now + 500 + Math.random() * 2200;
+        if (still) { p.x = ts.x; p.y = ts.y; }
+        pts.push(p);
+      }
+      // 2 · the logo's vesicles: they gather at the same time as the word
+      for (const ls of this.logo.spots) {
+        const p = make("logo", this.logo.step, ls.col);
+        p.tg = ls; p.grp = ls.grp; p.dim = ls.dim;
+        p.gatherAt = still ? now - 1000 : now + 500 + Math.random() * 2200;
+        if (still) { p.x = ls.x; p.y = ls.y; }
+        pts.push(p);
+      }
+      // 3 · plenty that only roam, in two sizes
+      const extra = Math.max(260, Math.round(this.title.spots.length * 0.5));
+      for (let i = 0; i < extra; i++) pts.push(make("free", rnd() < 0.4 ? this.title.step : Math.max(3, Math.round(this.title.step * 0.75))));
+      this.pts = pts;
+      if (!keepSettled || !this.t0) this.t0 = now;
+      this.last = now;
+      this.phase = still ? "done" : "title";
+      this.phaseT = now;
+      this.recolored = still;
+      this.driftT0 = 0;
+    }
+
+    // Runs frames only while something can change: in view, tab visible, not paused or reduced.
+    kick() {
+      cancelAnimationFrame(this.raf);
+      if (!this.ready) return;
+      const animate = !this.reduced && !this.paused && this.visible && !document.hidden;
+      if (!animate) {
+        this.raf = requestAnimationFrame((now) => this.draw(now, false));
+        return;
+      }
+      const frame = (now: number) => {
+        this.draw(now, true);
+        this.raf = requestAnimationFrame(frame);
+      };
+      this.last = performance.now();
+      this.raf = requestAnimationFrame(frame);
+    }
+
+    draw(now: number, moving: boolean) {
+      if (!this.pts.length) return;
+      const ctx = this.ctx, W = this.cw, H = this.ch;
+      const dt = Math.min(0.05, (now - this.last) / 1000);
+      this.last = now;
+      const t = (now - this.t0) / 1000;
+      ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      if (moving) {
+        // Once the word stands, wait for the logo, then recolour; then the inner spots drift.
+        if (this.phase === "title" && (this.titleArrived >= this.title.spots.length * 0.97 || now - this.phaseT > 6500)) {
+          this.phase = "logo"; this.phaseT = now;
+        }
+        if (this.phase === "logo" && !this.recolored && (this.logoArrived >= this.logo.spots.length * 0.95 || now - this.phaseT > 7000)) {
+          this.recolored = true; this.phase = "done";
+          for (const p of this.pts) if (p.kind === "title") p.colAt = now + 300 + Math.random() * 900;
+        }
+        if (this.recolored) {
+          this.driftT0 = this.driftT0 || now + 1200;
+          if (now > this.driftT0) this.moveGroups(dt, t);
+        }
+        // Scroll: 0 with the hero fully in view, 1 once most of it has scrolled away.
+        const hrc = this.hero.getBoundingClientRect();
+        const sRaw = Math.min(1, Math.max(0, -hrc.top / (hrc.height * 0.7)));
+        this.ss += (sRaw - this.ss) * Math.min(1, dt * 6);
+      } else if (this.reduced) {
+        this.ss = 0;
+      }
+      const ss = this.ss, A = this.area, m = this.mouse, cxA = (A.x0 + A.x1) / 2, cyA = (A.y0 + A.y1) / 2;
+      const fadeIn = this.reduced ? 1 : Math.min(1, t * 2);
+      let arrived = 0, logoArrived = 0;
+      for (const p of this.pts) {
+        // While scrolling away, vesicles let go of the lockup one by one, and come back on the way up.
+        const attached = !!p.tg && now >= p.gatherAt && ss < p.th;
+        let tgx = 0, tgy = 0;
+        if (p.tg) {
+          tgx = p.tg.x; tgy = p.tg.y;
+          if (p.grp >= 0) { const g = this.logo.groups[p.grp]; tgx += g.x * this.logo.k; tgy += g.y * this.logo.k; }
+        }
+        if (moving) {
+          p.ang += (Math.sin(t * 0.8 + p.ph * 3) * 1.1 + (Math.random() - 0.5) * 2.2) * dt;
+          if (ss < 0.15 && (p.x < A.x0 || p.x > A.x1 || p.y < A.y0 || p.y > A.y1)) {
+            const back = Math.atan2(cyA - p.y, cxA - p.x), dA = Math.atan2(Math.sin(back - p.ang), Math.cos(back - p.ang));
+            p.ang += dA * Math.min(1, dt * 3);
+          }
+          if (attached) {
+            // Drift to its spot on a curving path, easing in on arrival; the lockup forms in about 3 s.
+            const gx = tgx - p.x, gy = tgy - p.y, dist = Math.hypot(gx, gy) || 0.001;
+            const late = Math.max(0, (now - p.gatherAt) / 1000 - 0.6);
+            const sp = Math.min(p.spd * (2.4 + late * 2.4), dist * 3.2), curve = Math.min(1, dist / 90) * Math.sin(t * 1.4 + p.ph) * 0.6;
+            const ux = gx / dist, uy = gy / dist, ea = Math.min(1, dt * 2.6);
+            p.vx += ((ux - uy * curve) * sp - p.vx) * ea;
+            p.vy += ((uy + ux * curve) * sp - p.vy) * ea;
+            if (dist < 4) { if (p.kind === "title") arrived++; else logoArrived++; }
+          } else {
+            const wx = Math.cos(p.ang) * p.spd, wy = Math.sin(p.ang) * p.spd - ss * (60 + p.spd), e = Math.min(1, dt * 1.8);
+            p.vx += (wx - p.vx) * e;
+            p.vy += (wy - p.vy) * e;
+          }
+          // The pointer scatters vesicles within 70px.
+          if (m) {
+            const dx = p.x - m.x, dy = p.y - m.y, d2 = dx * dx + dy * dy, R = 70;
+            if (d2 < R * R && d2 > 0.01) {
+              const d = Math.sqrt(d2), f = (1 - d / R) * 5200;
+              p.vx += (dx / d) * f * dt;
+              p.vy += (dy / d) * f * dt;
+            }
+          }
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+        } else if (attached && this.reduced) {
+          p.x = tgx; p.y = tgy;
+        }
+        const base = fadeIn * (attached ? (p.dim ? 0.6 : 1) : 0.8) * (1 - 0.85 * ss);
+        const wob = moving ? p.sz * (attached ? 0.12 : 0.06) : 0;
+        const rr = p.sz * p.r * (p.dim && attached ? 0.85 : 1) * (moving ? 1 + 0.06 * Math.sin(t * 2.1 + p.ph) : 1);
+        const x = p.x + (moving ? Math.sin(t * 1.3 + p.ph) * wob : 0) - rr;
+        const y = p.y + (moving ? Math.cos(t * 1.7 + p.ph * 1.3) * wob : 0) - rr;
+        // The word's vesicles cross-fade into blue "EVA" and near-black "nalyzer".
+        const ck = p.img2 ? Math.min(1, Math.max(0, (now - p.colAt) / 1100)) : 0;
+        if (ck < 1) { ctx.globalAlpha = base * (1 - ck); ctx.drawImage(p.img, x, y, rr * 2, rr * 2); }
+        if (ck > 0) { ctx.globalAlpha = base * ck; ctx.drawImage(p.img2!, x, y, rr * 2, rr * 2); }
+      }
+      if (moving) { this.titleArrived = arrived; this.logoArrived = logoArrived; }
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-evx-hero]").forEach((el) => new VesicleHero(el));
+</script>
