@@ -18,7 +18,7 @@ const starts = [
 // [title, text, colour, link]
 const feats: [string, string, string, string][] = [
   ["Live preview", "Auto preview re-runs the pipeline on the visible part of the image each time you change a setting.", "#0EA5B7", "/guide/pipelines/#live-preview"],
-  ["High throughput", "Written in Rust and uses every CPU core: 13.6× faster than CellProfiler in parallel mode.", "#2F7BD9", "/comparison/#benchmark"],
+  ["High throughput", "Written in Rust and uses every CPU core: faster than every other tool we measured.", "#2F7BD9", "/comparison/#benchmark"],
   ["Multiple pipelines", "Run independent pipelines per channel, or chain them so one feeds the next.", "#6366F1", "/guide/pipelines/"],
   ["Native microscopy formats", "Reads CZI, ND2, LIF, VSI and more through scopeio. No Java, no conversion.", "#0EA5B7", "/fundamentals/image-formats/"],
   ["Whole-slide support", "Streams and analyses large tiled images tile by tile.", "#2F7BD9", "/fundamentals/image-formats/#big-images"],
@@ -39,14 +39,20 @@ const tint = (hex: string) => {
   return `rgba(${v >> 16},${(v >> 8) & 255},${v & 255},0.12)`;
 };
 
-// Numbers from the comparison page's benchmark table; bar width relative to the slowest.
+// Times from the comparison page's benchmark table, the other tools left
+// unnamed; bar width relative to the slowest.
 const bench = [
-  { tool: "EVAnalyzer core CLI", value: "10.1 s · 3.6 GB", secs: 10.1, ours: true },
-  { tool: "EVAnalyzer Fiji plugin", value: "35.2 s · 19.9 GB", secs: 35.2 },
-  { tool: "Fiji macro", value: "126.5 s · 1.2 GB", secs: 126.5 },
-  { tool: "CellProfiler, 14 processes", value: "192.9 s · 45.7 GB", secs: 192.9 },
-  { tool: "CellProfiler, one process", value: "528.2 s · 4.1 GB", secs: 528.2 },
+  { tool: "EVAnalyzer", value: "10.1 s · 3.6 GB", secs: 10.1, ours: true },
+  { tool: "Other tool A", value: "35.2 s · 19.9 GB", secs: 35.2 },
+  { tool: "Other tool B", value: "126.5 s · 1.2 GB", secs: 126.5 },
+  { tool: "Other tool C", value: "192.9 s · 45.7 GB", secs: 192.9 },
+  { tool: "Other tool D", value: "528.2 s · 4.1 GB", secs: 528.2 },
 ];
+const ours = bench[0].secs;
+const others = bench.slice(1).map((b) => b.secs / ours);
+// "3.5× to 52× faster"
+const fmtX = (x: number) => (x < 10 ? x.toFixed(1) : Math.round(x).toString()) + "×";
+const speedRange = `${fmtX(Math.min(...others))} to ${fmtX(Math.max(...others))}`;
 const slowest = Math.max(...bench.map((b) => b.secs));
 
 const footer = [
@@ -147,10 +153,11 @@ const footer = [
   <section class="evx-wrap evx-bench" id="benchmark" data-evx-bench aria-labelledby="evx-bench-h">
     <div class="evx-bench-text">
       <p class="evx-label">Benchmark</p>
-      <h2 id="evx-bench-h">13.6× faster than CellProfiler, with 12× less memory.</h2>
+      <h2 id="evx-bench-h">Faster than every other tool we measured.</h2>
       <p>
         The same spot analysis on 81 two-channel 2048 × 2048 images: rolling ball, blur, threshold, connected components,
-        area filter and colocalization. Written in Rust, EVAnalyzer uses every CPU core.
+        area filter and colocalization. Written in Rust, EVAnalyzer uses every CPU core: {speedRange} faster than the other tools
+        we measured.
       </p>
       <a class="evx-more" href="/comparison/#benchmark">Method, data and pipeline files →</a>
     </div>

@@ -28,16 +28,6 @@ Choose the **Desktop app** unless you set EVAnalyzer up on a Linux server or com
 Those live on the separate [Add-ons](/add-ons/) page, linked at the top of every page.
 :::
 
-Packages follow this naming scheme on the [GitHub Releases page](https://github.com/evanalyzer/evanalyzer/releases/latest):
-
-| Platform              | Desktop app                      | Command line only                    |
-| --------------------- | -------------------------------- | ------------------------------------ |
-| Windows x86-64        | `evanalyzer-windows-x86_64.zip`  | -                                    |
-| Windows ARM64         | `evanalyzer-windows-arm64.zip`   | -                                    |
-| Linux x86-64          | `evanalyzer-linux-x86_64.tar.gz` | `evanalyzer-cli-linux-x86_64.tar.gz` |
-| Linux ARM64           | `evanalyzer-linux-arm64.tar.gz`  | `evanalyzer-cli-linux-arm64.tar.gz`  |
-| macOS (Apple Silicon) | `evanalyzer-macos-arm64.tar.gz`  | -                                    |
-
 Extract the downloaded archive to a directory of your choice and keep its contents together (on Windows, keep `duckdb.dll` next to `evanalyzer.exe`; on macOS, the `.dylib` files next to `evanalyzer`). Besides the app, every package holds `LICENSE` and `THIRD-PARTY-NOTICES.txt` - the licences of the third-party components shipped with it. A `SHA256SUMS` file on the release page lets you check a download.
 
 ## Command-Line Packages and Docker
