@@ -37,7 +37,7 @@ GitHub's **Cite this repository** button on the [repository](https://github.com/
 
 ## EVAnalyzer (ImageJ plugin, 2022)
 
-EVAnalyzer started as an ImageJ/Fiji plugin before being rewritten as the standalone application described in these docs. If your work used the original plugin, please cite:
+This is the reference for the earlier EVAnalyzer Fiji/ImageJ plugin for extracellular-vesicle analysis, a separate tool that shares the name but not the code with this application. Cite it only if your work used that plugin. If you used the application described in these docs, cite [EVAnalyzer (this application)](#evanalyzer-this-application) above.
 
 > Schürz, M., Danmayr, J., Jaritsch, M., Klinglmayr, E., Benirschke, H. M., Matea, C. -. T., Zimmerebner, P., Rauter, J., Wolf, M., Gomes, F. G., Kratochvil, Z., Heger, Z., Miller, A., Heuser, T., Stanojlovic, V., Kiefer, J., Plank, T., Johnson, L., Himly, M., … Meisner-Kober, N. (2022). EVAnalyzer: High content imaging for rigorous characterisation of single extracellular vesicles using standard laboratory equipment and a new open-source ImageJ/Fiji plugin. Journal of Extracellular Vesicles, 11, e12282. [https://doi.org/10.1002/jev2.12282](https://doi.org/10.1002/jev2.12282)
 
