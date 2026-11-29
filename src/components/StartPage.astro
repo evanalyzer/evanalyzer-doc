@@ -43,14 +43,13 @@ const tint = (hex: string) => {
 // unnamed; bar width relative to the slowest.
 const bench = [
   { tool: "EVAnalyzer", value: "10.1 s · 3.6 GB", secs: 10.1, ours: true },
-  { tool: "Other tool A", value: "35.2 s · 19.9 GB", secs: 35.2 },
-  { tool: "Other tool B", value: "126.5 s · 1.2 GB", secs: 126.5 },
-  { tool: "Other tool C", value: "192.9 s · 45.7 GB", secs: 192.9 },
-  { tool: "Other tool D", value: "528.2 s · 4.1 GB", secs: 528.2 },
+  { tool: "Other tool A", value: "126.5 s · 1.2 GB", secs: 126.5 },
+  { tool: "Other tool B", value: "192.9 s · 45.7 GB", secs: 192.9 },
+  { tool: "Other tool C", value: "528.2 s · 4.1 GB", secs: 528.2 },
 ];
 const ours = bench[0].secs;
 const others = bench.slice(1).map((b) => b.secs / ours);
-// "3.5× to 52× faster"
+// "13× to 52× faster"
 const fmtX = (x: number) => (x < 10 ? x.toFixed(1) : Math.round(x).toString()) + "×";
 const speedRange = `${fmtX(Math.min(...others))} to ${fmtX(Math.max(...others))}`;
 const slowest = Math.max(...bench.map((b) => b.secs));
