@@ -38,4 +38,4 @@ Gaussian smoothing is the foundation of *scale-space theory* in computer vision 
 
 ## Citation
 
-The step runs the Gaussian filter of kornia-rs and cites it: Riba E. et al., "Kornia-rs: A Low-Level 3D Computer Vision Library In Rust," _arXiv_, 2025. [doi:10.48550/arXiv.2505.12425](https://doi.org/10.48550/arXiv.2505.12425) See [Citation](/citation/#citing-the-algorithms-you-used) for exporting the citations of a project.
+The step cites EVAnalyzer. See [Citation](/citation/#citing-the-algorithms-you-used) for exporting the citations of a project.

@@ -97,13 +97,14 @@ Commands for modifying the shape of regions. Morphological Transform is both **P
 
 ## AI Segmentation
 
-Commands that run a pretrained deep-learning model for segmentation - on a discrete GPU when there is one, otherwise on the CPU (see [AI Models](/ai/overview/#where-ai-models-run)).
+Commands that run a deep-learning model or a trained classifier for segmentation - on a discrete GPU when there is one, otherwise on the CPU (see [AI Models](/ai/overview/#where-ai-models-run)).
 
 | Command                                                            | Purpose                                                                                                   |
 | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
 | [Stardist](/commands/ai-segmentation/stardist/)                    | Instance segmentation via star-convex polygons - separates touching objects directly                      |
 | [UNet](/commands/ai-segmentation/unet/)                            | Semantic foreground/background mask - pair with Connected Components (+ Watershed) to separate instances  |
 | [Cellpose](/commands/ai-segmentation/cellpose/)                    | Instance segmentation via flow-field dynamics - handles irregular and overlapping shapes                  |
+| [SpotNet](/commands/ai-segmentation/spotnet/) | Spot centres as one-pixel objects with a [SpotNet](/ai/spotnet/) model you [train yourself](/ai/training-networks/) - separates touching spots |
 | [AI Pixel Classifier](/commands/ai-segmentation/pixel-classifier/) | Semantic mask from a Random Forest/k-NN/MLP model you [train yourself](/ai/training/) on painted examples |
 
 ## Object Processing

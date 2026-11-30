@@ -11,22 +11,30 @@ Samples of 8, 16 and 32 bits (unsigned or signed) and 32/64-bit floating point a
 | Format | Extension(s) |
 | --- | --- |
 | TIFF / BigTIFF / OME-TIFF | `.tif` `.tiff` `.tf2` `.tf8` `.btf` |
+| TIFF variants: MetaMorph STK, Olympus FluoView and SIS, Nikon NIS-Elements, Philips, ScanImage | `.tif` `.tiff` `.stk` |
+| OME-XML | `.ome` |
 | Zeiss CZI / LSM / ZVI | `.czi` `.lsm` `.zvi` |
-| Nikon ND2 | `.nd2` |
-| Leica LIF / LOF / XLEF / SCN | `.lif` `.lof` `.xlef` `.xlcf` `.xlif` `.scn` |
-| Olympus VSI / OIB / OIF / OIR | `.vsi` `.oib` `.oif` `.oir` |
+| Zeiss Xradia | `.txm` `.txrm` `.xrm` |
+| Nikon ND2 / NEF | `.nd2` `.nef` |
+| Leica LIF / LOF / XLEF / SCN | `.lif` `.lof` `.xlef` `.xlcf` `.xlif` `.xllf` `.scn` |
+| Olympus VSI / OIB / OIF / OIR / OMP2INFO | `.vsi` `.oib` `.oif` `.oir` `.omp2info` |
 | Aperio SVS | `.svs` |
-| Hamamatsu NDPI | `.ndpi` `.ndpis` |
+| Hamamatsu NDPI / NDPIS / VMS / DCIMG | `.ndpi` `.ndpis` `.vms` `.dcimg` |
 | 3DHistech MIRAX | `.mrxs` |
 | Ventana BIF, Akoya QPTIFF | `.bif` `.qptiff` |
-| Imaris, DeltaVision, MetaMorph | `.ims` `.dv` `.r3d` `.stk` `.nd` |
+| Imaris, DeltaVision, MetaMorph ND | `.ims` `.dv` `.r3d` `.nd` |
+| ICS (Image Cytometry Standard) | `.ics` `.ids` `.ids.gz` |
+| Imspector OBF, Becker & Hickl SPCM | `.obf` `.msr` `.sdt` |
+| High-content screening: Opera Flex, IN Cell Analyzer, MetaXpress, CellVoyager CV7000 / CV8000 | `.flex` `.xdce` `.htd` `.wpi` |
+| Electron microscopy: Gatan DigitalMicrograph, MRC, CEOS Panta Rhei | `.dm3` `.dm4` `.mrc` `.mrcs` `.st` `.ali` `.rec` `.map` `.preali` `.prz` |
+| Volumes: NIfTI, Analyze 7.5, NRRD, AmiraMesh, Keller Lab Block, BigDataViewer | `.nii` `.nii.gz` `.hdr` `.nrrd` `.nhdr` `.am` `.amiramesh` `.grey` `.hx` `.labels` `.klb` `.h5` |
 | DICOM | `.dcm` `.dicom` |
-| PNG, JPEG, JPEG 2000, BMP | `.png` `.jpg` `.jpeg` `.jp2` `.j2k` `.bmp` |
+| PNG, JPEG, JPEG 2000, BMP, AVI | `.png` `.jpg` `.jpeg` `.jp2` `.j2k` `.j2c` `.bmp` `.avi` |
 
 Only files with these extensions are listed in the [Images panel](/guide/images/). Companion files that belong to a main file - such as the `.ets` files next to a `.vsi` - are opened through the main file.
 
 :::note
-Formats that earlier versions could open but are not in this list (e.g. `.ics`, `.sld`, `.lei`, `.dm3`) can't be opened any more - convert them to OME-TIFF.
+Formats that earlier versions could open but are not in this list (e.g. `.sld`, `.lei`) can't be opened any more - convert them to OME-TIFF.
 :::
 
 :::tip[Best results]

@@ -17,7 +17,7 @@ EVAnalyzer's focus is on as-simple-as-possible usage with a modern graphical use
 
 ### Portable
 
-EVAnalyzer users don't need to install any third-party software or plugins: one zip download contains everything - the application, its own image reader [scopeio](https://github.com/evanalyzer/scopeio) for the microscopy formats, and the AI runtime. Just download, extract, and start EVAnalyzer. The AI models use a GPU through the graphics driver already installed on the computer - there is no separate GPU package. Even users with no programming experience should be able to apply complex image-processing algorithms using EVAnalyzer.
+EVAnalyzer users don't need to install any third-party software or plugins: one download (a zip on Windows, a tar.gz on Linux and macOS) contains everything - the application, its own image reader [scopeio](https://github.com/evanalyzer/scopeio) for the microscopy formats, and the AI runtime. Just download, extract, and start EVAnalyzer. The AI models use a GPU through the graphics driver already installed on the computer - there is no separate GPU package. Even users with no programming experience should be able to apply complex image-processing algorithms using EVAnalyzer.
 
 EVAnalyzer is provided for Windows and Linux (x86-64 and ARM64) and for macOS (Apple Silicon). It behaves the same regardless of which host system you start it on, and pipelines can be shared across operating systems without losing any functionality.
 

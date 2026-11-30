@@ -78,7 +78,7 @@ Rows where a checkmark hides a gap like this carry a footnote.
 
 \*QuPath's Cellpose/StarDist support ships as separately installed extensions, not bundled by default.
 
-† EVAnalyzer runs Cellpose-SAM, StarDist and U-Net models built in, on a discrete GPU or the CPU. It reads model weights as `.safetensors` (or `.evanet`, the same format with EVAnalyzer's own extension): ready-made ones are on the [Add-ons page](/add-ons/#ai-models), other models of these architectures are converted once with a script - ONNX, TensorFlow or PyTorch files can't be run directly.
+† EVAnalyzer runs Cellpose-SAM, StarDist and U-Net models built in, on a discrete GPU or the CPU. It reads model weights as `.safetensors`: ready-made ones are on the [Add-ons page](/add-ons/#ai-models), other models of these architectures are converted once with a script - ONNX, TensorFlow or PyTorch files can't be run directly.
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: Morphological Transform
-description: Dilate, erode, open or close the image or the segmentation mask - what it works on follows from the step's place in the pipeline.
+description: Dilate, erode, open, close, gradient or top-hat on the image or the segmentation mask - what it works on follows from the step's place in the pipeline.
 ---
 
 The **Morphological Transform** command applies a structuring element to reshape regions. Before a segmentation it works on the image; after one (e.g. a [Threshold](/commands/segmentation/threshold/)) it works on the segmentation mask, typically to clean it up before the objects are extracted.
@@ -17,12 +17,17 @@ All four operations boil down to sliding a small shape (the structuring element)
 | **Erode**  | Shrinks bright regions; removes thin protrusions and isolated noise pixels          |
 | **Open**   | Erode followed by dilate - removes small bright objects while preserving large ones |
 | **Close**  | Dilate followed by erode - fills small dark holes while preserving overall shape    |
+| **Gradient** <span class="evx-new">NEW</span> | The dilation minus the erosion: the edges of bright regions |
+| **White Top Hat** <span class="evx-new">NEW</span> | The image minus its opening: small bright structures (spots, thin lines) without the background they sit on |
+| **Black Top Hat** <span class="evx-new">NEW</span> | The closing minus the image: small dark structures (gaps, holes), shown bright |
+
+Pixels outside the image are ignored: nothing darkens or shrinks from the image border, so **Erode** and **Open** no longer eat objects that touch it. **Close** (and **Black Top Hat**) therefore also fills a gap between an object and the border that is narrower than half the kernel.
 
 ## Parameters
 
 | Parameter        | Description                                                                                                         |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------- |
-| **Operation**    | _Dilate_ (default), _Erode_, _Open_ or _Close_                                                                      |
+| **Operation**    | _Dilate_ (default), _Erode_, _Open_, _Close_, _Gradient_, _White Top Hat_ or _Black Top Hat_ |
 | **Kernel size**  | Diameter of the structuring element in pixels: an odd number from 3 to 101 (default 3). An even size stops the step with an error - the kernel would have no centre pixel and shift the objects. |
 | **Kernel shape** | _(advanced)_ _Box_ (square, default), _Ellipse_ (disk) or _Cross_ (plus)                                            |
 | **Works on**     | Read-only: **Image** or **Segmentation mask**, set by the step's place (see below)                                   |
@@ -55,6 +60,8 @@ Every class of the mask is transformed as its own mask, whatever the class numbe
 - **Dilate** grows each class into the background only, never over another class.
 - **Erode** shrinks touching classes away from each other equally.
 - **Open** and **Close** run per class.
+- **Gradient** gives the outline of every object, inside and outside its border: a labelled pixel keeps its class, a background pixel gets the highest class reaching it.
+- **White Top Hat** keeps what the opening removes of each class; **Black Top Hat** the background pixels the closing fills, with the filling class.
 
 A mask with a single class (the usual case after a Threshold) is plain binary morphology.
 
@@ -72,3 +79,8 @@ Older project files with the former **Use grayscale** switch still load: the mig
 ## Background
 
 The mathematical framework behind these operations - structuring elements, erosion, dilation, and their compositions - is mathematical morphology, developed by Georges Matheron and Jean Serra at the Centre de Morphologie Mathématique in the 1960s-70s and formalized in Jean Serra, *Image Analysis and Mathematical Morphology*, Academic Press, 1982.
+
+Along the columns, the minimum and maximum over the kernel use the running minimum/maximum of van Herk and of Gil and Werman. The step cites all three:
+
+- Marcel van Herk, "A fast algorithm for local minimum and maximum filters on rectangular and octagonal kernels," _Pattern Recognition Letters_, 1992, 517-521. [doi:10.1016/0167-8655(92)90069-C](https://doi.org/10.1016/0167-8655(92)90069-C)
+- Joseph Gil, Michael Werman, "Computing 2-D min, median, and max filters," _IEEE Transactions on Pattern Analysis and Machine Intelligence_, 1993, 504-507. [doi:10.1109/34.211471](https://doi.org/10.1109/34.211471)

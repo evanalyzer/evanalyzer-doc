@@ -62,6 +62,7 @@ In the [pipeline list](/guide/pipelines/#pipeline-switcher) of the switcher head
 | `S`            | Select            |
 | `K`            | Paint marker      |
 | `L`            | Ruler (measure a line's length) |
+| `X`            | Spot (mark a one-pixel spot; needs a class) |
 | `R`            | Paint rectangle   |
 | `E`            | Paint ellipse     |
 | `P`            | Paint polygon     |

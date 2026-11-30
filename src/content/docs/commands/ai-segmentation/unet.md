@@ -13,7 +13,7 @@ U-Net's defining feature is its symmetric shape: an encoder repeatedly downsampl
 
 | Parameter                 | Description                                                                                                                                                     |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Model path**            | The U-Net model file (`.evanet` or `.safetensors`) - see [Getting a model](#getting-a-model).                                                                                     |
+| **Model path**            | The U-Net model file (`.safetensors`) - see [Getting a model](#getting-a-model).                                                                                     |
 | **Segmentation class**    | The segmentation class assigned to pixels classified as foreground.                                                                                             |
 | **Probability threshold** | Probability above which a pixel is classified as foreground. Range: 0.0–1.0 (default 0.5).                                                                      |
 | **Output mode**           | _(advanced)_ How to interpret a multi-channel model output - **Softmax classes** (default) or **Independent channels**. Ignored for single-channel outputs. See [Output mode](#output-mode). |
@@ -25,16 +25,21 @@ U-Net's defining feature is its symmetric shape: an encoder repeatedly downsampl
 
 ## Getting a model
 
-EVAnalyzer runs U-Nets itself and reads its model weights as `.evanet` or `.safetensors` files (`.evanet` is a safetensors file with EVAnalyzer's own extension). Ready-made U-Nets are on the [Add-ons page](/add-ons/#ai-models) - download the `.evanet` file and point **Model path** at it.
+EVAnalyzer runs U-Nets itself and reads its model weights as `.safetensors` files with EVAnalyzer's metadata. Ready-made U-Nets are on the [Add-ons page](/add-ons/#ai-models) - download the `.safetensors` file and point **Model path** at it.
 
 Supported is the U-Net architecture of [torch-em](https://github.com/constantinpape/torch-em) (`UNet2d`), which most U-Nets on [bioimage.io](https://bioimage.io) use. The step feeds the model one channel, so the model must take a single-channel image. It gives either:
 
 - one channel: the per-pixel foreground probability (the model applies its final sigmoid itself), or
 - more than one channel, in which case **Output mode** and **Foreground channel** decide how the foreground probability is taken.
 
-Converting another torch-em U-Net takes two steps with the dev tools of the EVAnalyzer repository: [`export_unet_weights.py`](https://github.com/evanalyzer/evanalyzer/blob/main/docs/export_unet_weights.py) writes the network's weights as a safetensors file, and the `convert_unet` example of the `evanalyzer_nn` crate adds the architecture (from the model's `rdf.yaml`) and writes the `.evanet` file. This needs EVAnalyzer [built from source](/development/building/); the usage is described at the top of `crates/nn/examples/convert_unet.rs`.
+Converting another torch-em U-Net takes two steps with the dev tools of the EVAnalyzer repository: [`export_unet_weights.py`](https://github.com/evanalyzer/evanalyzer/blob/main/docs/export_unet_weights.py) writes the network's weights as a safetensors file, and the `convert_unet` example of the `evanalyzer_nn` crate adds the architecture (from the model's `rdf.yaml`) and writes the model file (`.safetensors`). This needs EVAnalyzer [built from source](/development/building/); the usage is described at the top of `crates/nn/examples/convert_unet.rs`. With `--check=<test_input_0.npy>,<test_output_0.npy>` (the package's test files) it runs the written model on the test input and refuses the conversion if the result differs from the package's test output beyond rounding.
 
 Any tile size works. A U-Net halves the image several times (four times for the usual depth of 4) and fails on sizes that aren't a multiple of 16 then, so EVAnalyzer mirror-pads each tile to that multiple plus a 16 px border - context for the pixels at the tile edge, like the "halo" bioimage.io models declare - and crops the prediction back to the tile. On a GPU the convolutions run in half precision (f16); the results match the CPU's up to rounding. See [Where AI models run](/ai/overview/#where-ai-models-run).
+
+
+### Checking the model file
+
+Under **Model path** the step shows what the chosen file is. A U-Net model gets a card - _"✓ U-Net · runs in this step"_ - with the model's name, description, licence and source as far as the file says. A model of another kind (e.g. a SpotNet) is marked in amber with the step that runs it. A file that isn't an EVAnalyzer model (e.g. a Cellpose `.pt` - convert it once), a model this version doesn't run, or a file that can't be read is marked in red. The field's border and the ⚠ in the step's header show the problem too, and a run with the wrong file stops with a message naming the step to use.
 
 ## Output mode
 

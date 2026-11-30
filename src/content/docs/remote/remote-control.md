@@ -100,7 +100,7 @@ An analysis belongs to the worker, not to the connection that started it. Closin
   ./evanalyzer cli --remote wss://workstation:7400 --user alice jobs attach
   ```
 
-Each user runs one analysis at a time - a second one is refused until the first has finished. A classifier training survives a disconnect too: the worker saves the model into the project's `models` folder itself. Previews and exports stop with their connection.
+Each user runs one analysis at a time - a second one is refused until the first has finished. A training - classifier or network - survives a disconnect too: the worker saves the model into the project's `models` folder itself. Previews and exports stop with their connection.
 
 A results database records how its analysis ended. One that was cancelled, failed or interrupted (crash, killed worker) shows a warning in the results window and in `evanalyzer cli results view`.
 

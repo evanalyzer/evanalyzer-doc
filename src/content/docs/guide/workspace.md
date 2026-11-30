@@ -111,7 +111,7 @@ The panels float over the image and only take the room they need; the image show
 
 The objects, Z and T, and the values under the pointer are in the [image bar](/guide/images/#the-image-bar) at the bottom of the image; the [navigator](/guide/images/#navigator) is in a corner.
 
-Dialogs open where they belong - step settings next to the steps, class settings left of the right-hand panel, Settings as a sheet on the right. They don't block the window: the image, the panels and the shortcuts stay usable, and every dialog can be moved by its head. `Esc` closes the open one.
+Dialogs open where they belong - step settings next to the steps, class settings left of the right-hand panel, Settings as a sheet on the right. They don't block the window: the image, the panels and the shortcuts stay usable, and every dialog can be moved by its head. `Esc` closes the open one - except the AI training panel, which stays open (there `Esc` is for the image).
 
 ## Command palette
 

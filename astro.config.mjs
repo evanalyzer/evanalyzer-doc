@@ -143,7 +143,9 @@ export default defineConfig({
           collapsed: true,
           items: [
             { label: "AI Models", slug: "ai/overview" },
+            { label: "SpotNet", slug: "ai/spotnet" },
             { label: "Training a Classifier", slug: "ai/training" },
+            { label: "Training a Network", slug: "ai/training-networks" },
             { label: "Random Forest", slug: "ai/random-forest" },
             {
               label: "k-Nearest Neighbors",
@@ -312,6 +314,10 @@ export default defineConfig({
                 {
                   label: "Cellpose",
                   slug: "commands/ai-segmentation/cellpose",
+                },
+                {
+                  label: "SpotNet",
+                  slug: "commands/ai-segmentation/spotnet",
                 },
                 {
                   label: "AI Pixel Classifier",

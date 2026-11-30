@@ -11,7 +11,7 @@ The **AI Stardist Segmentation** command runs instance segmentation using a pret
 
 | Parameter                 | Description                                                                                                                                                                          |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Model path**            | The StarDist model file (`.evanet` or `.safetensors`) - see [Getting a model](#getting-a-model).                                                                                                         |
+| **Model path**            | The StarDist model file (`.safetensors`) - see [Getting a model](#getting-a-model).                                                                                                         |
 | **Segmentation class**    | The segmentation class assigned to every detected object's pixels.                                                                                                                   |
 | **Probability threshold** | Probability above which a grid cell is considered a candidate object centre. Range: 0.0–1.0 (default 0.5).                                                                           |
 | **NMS threshold**         | _(advanced)_ Pixel-overlap ratio (intersection / union) above which a lower-scoring candidate polygon is suppressed in favour of an overlapping higher-scoring one. Range: 0.0–1.0 (default 0.3). |
@@ -20,16 +20,21 @@ The **AI Stardist Segmentation** command runs instance segmentation using a pret
 
 ## Getting a model
 
-EVAnalyzer runs StarDist 2D itself and reads its model weights as `.evanet` or `.safetensors` files (`.evanet` is a safetensors file with EVAnalyzer's own extension). Check the [Add-ons page](/add-ons/#ai-models) for ready-made models.
+EVAnalyzer runs StarDist 2D itself and reads its model weights as `.safetensors` files with EVAnalyzer's metadata. Check the [Add-ons page](/add-ons/#ai-models) for ready-made models.
 
 To use another StarDist model - e.g. the official `2D_versatile_fluo` from [stardist-models](https://github.com/stardist/stardist-models), or one you trained yourself - convert its model folder (`config.json` + `weights_best.h5`) once with [`convert_stardist.py`](https://github.com/evanalyzer/evanalyzer/blob/main/docs/convert_stardist.py) from the EVAnalyzer repository. It takes the folder that holds the model, the model's name and the file to write:
 
 ```bash
 pip install tensorflow-cpu stardist safetensors
-python convert_stardist.py models 2D_versatile_fluo 2D_versatile_fluo.evanet
+python convert_stardist.py models 2D_versatile_fluo 2D_versatile_fluo.safetensors
 ```
 
 Supported are 2D StarDist models with a U-Net backbone, one object class, ReLU activations, no batch normalization and 2 x 2 pooling - the script refuses anything else. The step feeds the model one channel, so the model must take a single-channel image. If the model predicts on a coarser grid than the pixels (e.g. `grid` 2 x 2), the polygons are scaled back to the image automatically.
+
+
+### Checking the model file
+
+Under **Model path** the step shows what the chosen file is. A StarDist 2D model gets a card - _"✓ StarDist 2D · runs in this step"_ - with the model's name, description, licence and source as far as the file says. A model of another kind (e.g. a SpotNet) is marked in amber with the step that runs it. A file that isn't an EVAnalyzer model (e.g. a Cellpose `.pt` - convert it once), a model this version doesn't run, or a file that can't be read is marked in red. The field's border and the ⚠ in the step's header show the problem too, and a run with the wrong file stops with a message naming the step to use.
 
 ## How it works
 

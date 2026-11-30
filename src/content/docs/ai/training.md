@@ -7,7 +7,7 @@ Unlike [AI Models](/ai/overview/), which run a **pretrained** deep-learning netw
 
 Open it with **EVA › AI training…**. It opens as a sheet on the right, so the image and your annotations stay in view while you set it up.
 
-The sheet - **Train classifier** _from your annotations_ - is built from foldable sections: **CLASSES TO LEARN**, **EXAMPLES FROM**, **FEATURES**, **MODEL** and **EXAMPLE OBJECTS**, with the model's name, **Load…** and **Train** in its footer.
+The sheet - **Train classifier** _from your annotations_ - has three tabs: **Pixel classifier**, **Object classifier** and **Deep-Learning**. This page covers the two classifiers; **Deep-Learning** trains a neural network on the pixels themselves - see [Training a Network](/ai/training-networks/). A classifier's tab is built from foldable sections: **IMAGES**, **CLASSES TO LEARN**, **EXAMPLES FROM**, **FEATURES**, **MODEL** and **EXAMPLE OBJECTS**, with the model's name, **Load…** and **Train** in its footer.
 
 ![The Train classifier sheet on the right: Pixel classifier, the classes to learn, examples from, the features with channel chips, presets and the feature × size table, and Load… and Train in the footer](../../../assets/screenshots/screenshot-ai-training.png)
 
@@ -42,7 +42,12 @@ Open **EVA › AI training…** and pick **Pixel classifier** (_"Decides for eve
 
 **CLASSES TO LEARN** lists the project's classes, each with its number of examples. The list follows while you draw or classify objects - you don't need to reopen the sheet. Classes with examples are pre-checked; any class can be ticked ahead of labelling it.
 
-**EXAMPLES FROM** says where the examples come from (_"This image + 2 more · 94"_). By default only the image shown is used; **EXAMPLE OBJECTS › Show the objects of other images too** adds the annotations of the other images, each image with a box to use it or not.
+**IMAGES › Images to train on** chooses the images whose examples are used:
+
+- **Marked for training** (default) - the images marked in the images list: open an image's card and set **Use for training** to **Training** (a folder's or group's **⋯** marks all of its images). Marked images show a grey brain icon in the list; **Show them in the list** narrows the list to them. Images marked **Validation** are left out - a classifier doesn't check itself on them.
+- **Only this image** - just the image you look at, whatever is marked.
+
+With no image marked, the section says so (_"No image is marked for training. Mark images in the images list …"_). **EXAMPLES FROM** then says where the examples come from (_"This image + 2 more · 94"_).
 
 ### 4. Check the examples
 

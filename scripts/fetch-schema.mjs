@@ -16,10 +16,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO = "evanalyzer/evanalyzer";
-// A commit of the remove-libtorch branch (main with project exports, plus AI
-// models on burn with .evanet files): pinned, so it doesn't float. Use a
-// release tag once one has them.
-const REF = "882fd2231640bbd66f3207b44cdfa0e16a28116a";
+// A commit of main (AI models on burn, SpotNet and deep-learning training):
+// pinned, so it doesn't float. Use a release tag once one has them.
+const REF = "bae039e977c3fabef87ebde2ccc8e16f474c50e4";
 const SCHEMA_PATH_IN_REPO = "docs/project.schema.json";
 const SOURCE_URL = `https://raw.githubusercontent.com/${REPO}/${REF}/${SCHEMA_PATH_IN_REPO}`;
 

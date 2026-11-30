@@ -12,7 +12,7 @@ Rather than predicting a shape directly, the model predicts a vector field: at e
 
 ## Usage
 
-1. **Download the model.** The Cellpose-SAM model file (`.evanet` or `.safetensors`) is on the [Add-ons page](/add-ons/#ai-models). See [Getting a model](#getting-a-model) below if you need a different checkpoint.
+1. **Download the model.** The Cellpose-SAM model file (`.safetensors`) is on the [Add-ons page](/add-ons/#ai-models). See [Getting a model](#getting-a-model) below if you need a different checkpoint.
 2. **Add AI Cellpose Segmentation to the pipeline.** Point **Model path** at the downloaded model file and tune the parameters below. The step normalizes the image itself (see **Normalization**), so no contrast step is needed before it.
 3. **Fill the holes (optional).** Cellpose fills the holes inside every object as the last post-processing step. Add [Fill Object Holes](/commands/object/fill-object-holes/) directly after this command to get the same result.
 4. **Follow with Extract Objects.** Append [Extract Objects](/commands/object/extract-objects/) after this command (or after Fill Object Holes) - AI Cellpose Segmentation already writes a per-instance label map, so Extract Objects can turn it straight into object records without a Connected Components/Watershed step in between. From there, [Classify Objects](/commands/object/classify-objects/) assigns the final object class.
@@ -21,7 +21,7 @@ Rather than predicting a shape directly, the model predicts a vector field: at e
 
 | Parameter                 | Description                                                                                                                                                                                                      |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Model path**             | The Cellpose-SAM model file (`.evanet` or `.safetensors`) - see [Getting a model](#getting-a-model).                                                                                                                               |
+| **Model path**             | The Cellpose-SAM model file (`.safetensors`) - see [Getting a model](#getting-a-model).                                                                                                                               |
 | **Segmentation class**     | The segmentation class assigned to every detected object's pixels.                                                                                                                                              |
 | **Input channels**         | _(advanced)_ Number of input channels the model expects. The grayscale image goes in channel 0; any further channels are zero-filled (or filled with copies of the image, see **Replicate gray channel**). `2` (cytoplasm + optional nucleus) is standard; `1` is for single-channel exports. Range: 1–3 (default 2), matching Cellpose-SAM's patch-embedding convolution, which only has weights for up to 3 input channels. |
 | **Probability threshold**  | Cell probability above which a pixel takes part in the flow dynamics and can be assigned to an object. Range: 0.0–1.0 (default 0.5 - corresponds to Cellpose's default logit threshold of `0`).                |
@@ -37,14 +37,19 @@ Rather than predicting a shape directly, the model predicts a vector field: at e
 
 The ready-made Cellpose-SAM model is on the [Add-ons page](/add-ons/#ai-models): download the model file file and point **Model path** at it.
 
-EVAnalyzer runs Cellpose-SAM itself and reads its model weights as `.evanet` or `.safetensors` files (`.evanet` is a safetensors file with EVAnalyzer's own extension). To use a different checkpoint (e.g. a fine-tuned one), convert it once with [`convert_cellpose_sam.py`](https://github.com/evanalyzer/evanalyzer/blob/main/docs/convert_cellpose_sam.py) from the EVAnalyzer repository. It takes the checkpoint as the `cellpose` package saves it (e.g. `cpsam_v2` from [huggingface.co/mouseland/cellpose-sam](https://huggingface.co/mouseland/cellpose-sam)) and writes the model file:
+EVAnalyzer runs Cellpose-SAM itself and reads its model weights as `.safetensors` files with EVAnalyzer's metadata. To use a different checkpoint (e.g. a fine-tuned one), convert it once with [`convert_cellpose_sam.py`](https://github.com/evanalyzer/evanalyzer/blob/main/docs/convert_cellpose_sam.py) from the EVAnalyzer repository. It takes the checkpoint as the `cellpose` package saves it (e.g. `cpsam_v2` from [huggingface.co/mouseland/cellpose-sam](https://huggingface.co/mouseland/cellpose-sam)) and writes the model file:
 
 ```bash
 pip install "cellpose>=4" torch safetensors
-python convert_cellpose_sam.py cpsam_v2 cellpose_sam_v2.evanet
+python convert_cellpose_sam.py cpsam_v2 cellpose_sam_v2.safetensors
 ```
 
 Only the Cellpose-SAM family (`cpsam`/`cpsam_v2`) is supported - classic Cellpose (v3.x and earlier, the convolutional CPnet architecture) has a different architecture and isn't handled by this command or the conversion script.
+
+
+### Checking the model file
+
+Under **Model path** the step shows what the chosen file is. A Cellpose-SAM model gets a card - _"✓ Cellpose-SAM · runs in this step"_ - with the model's name, description, licence and source as far as the file says. A model of another kind (e.g. a SpotNet) is marked in amber with the step that runs it. A file that isn't an EVAnalyzer model (e.g. a Cellpose `.pt` - convert it once), a model this version doesn't run, or a file that can't be read is marked in red. The field's border and the ⚠ in the step's header show the problem too, and a run with the wrong file stops with a message naming the step to use.
 
 ## How it works
 

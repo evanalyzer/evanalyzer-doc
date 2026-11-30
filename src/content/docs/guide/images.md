@@ -10,7 +10,7 @@ Open a folder with **EVA › Select image folder…** (`Ctrl+Shift+O`) or the fo
 
 The panel's head shows **Images** with their number, the folder on a line of its own (its start, cut when too long, and its last folder whole), the button to select another folder and the refresh button. **Folders | Groups** (**List the images by**) switches between two ways of listing them.
 
-Each image is one line: its name, ✎ when it has hand-drawn objects, its [note and marker](#notes-markers-and-leaving-out), and its state as a dot - the legend above the list says what the dots mean:
+Each image is one line: its name, ✎ when it has hand-drawn objects, a grey brain when it is [used for training](#notes-markers-and-leaving-out) (with a ✓ for validation), its [note and marker](#notes-markers-and-leaving-out), and its state as a dot - the legend above the list says what the dots mean:
 
 - **analysed** (filled) - part of the analysis open in [Results](/guide/results/),
 - **preview** (an amber ring) - previewed in this session,
@@ -42,15 +42,18 @@ The plate view of the images is gone from the editor; the plate is in [Results �
 
 ### Notes, markers and leaving out
 
-Every image can carry a note, a colour marker and a mark to leave it out of the results:
+Every image can carry a note, a colour marker, a mark to leave it out of the results and a training role:
 
 - **Marker** - none or one of six colours (red, orange, yellow, green, blue, purple), to find the image again.
 - **Note** - free text, _"What to remember about this image…"_, e.g. _"bubble in the lower left"_.
 - **Leave out of the results** - the image is still analysed, but not counted in the results. Optionally with a reason: **Out of focus**, **Artefact**, **Empty**, **Staining** or **Other**.
+- **Use for training** - **No** (default), **Training** (every training learns from it) or **Validation** (networks check themselves on it, never learn from it; classifiers leave it out). The [classifier](/ai/training/) and [network](/ai/training-networks/) trainings use the images marked here.
 
-Set them in **Note & marker** of [Image info](#image-info), in the popover of a row's **⋯** (or of its note mark), or in the image chip's **Note** in the top bar. With the image shown, `1` … `6` set a marker, `0` removes it and `N` opens the note and marker. Every change is saved into the project at once; reading the folder again keeps them.
+Set them in **Note & marker** of [Image info](#image-info), in the popover of a row's **⋯** (or of its note mark), or in the image chip's **Note** in the top bar. With the image shown, `1` … `6` set a marker, `0` removes it and `N` opens the note and marker. A folder's or group's head row has a **⋯** too: its popover sets **Use for training** for all of its images at once (one undo step). Every change is saved into the project at once.
 
-The list shows the marks, and the search finds notes. Once an image has a marker, a **Marked:** row of the six colours appears under the search - and in the image chip's picker: turn colours on to list only the images with one of them, **Show all** to list all again.
+Reading the folder again keeps an unchanged image's whole entry - annotations, channel and display settings, note and marker. An image whose file changed (another size, channels, series or file size) gets a fresh entry and keeps only its note, marker and training role.
+
+The list shows the marks, and the search finds notes. Once an image has a marker, a training role or hand-drawn objects, a filter row appears under the search - and in the image chip's picker: the six colours, then **Training** (_"Only images used for training or validation"_) and **Annotated** (_"Only images with hand-drawn objects"_). Colours combine with OR - an image with any of the chosen colours is listed; **Training** and **Annotated** each narrow the list further. The ✕ (**Show all images**) lists all again.
 
 An analysis copies the notes, markers and left-out images into its results, where the [results' own copy](/guide/results/#leaving-images-out) can be changed without touching the project. Exports write them as the `marker` and `note` columns of the [rows per image](/guide/exports/#table-format-1).
 
@@ -73,11 +76,12 @@ To switch images without the panel, click the **image chip** in the top bar. **G
 | Part | Shows |
 | --- | --- |
 | **Image** | **Name**, **Series** (the series shown and how many the file has), **Size**, **C · Z · T** (channels, Z planes, time frames), **Pixel type**, **Levels** (pyramid levels), **Acquired**, **Data size**. |
-| **Note & marker** | The image's [note, marker and leave out](#notes-markers-and-leaving-out). |
+| **Note & marker** | The image's [note, marker, leave out and training role](#notes-markers-and-leaving-out). Starts folded. |
 | **Channels** | A tile per channel with its name and emission wavelength. The picked channel shows what the file says about its acquisition - **Fluorophore**, **Excitation**, **Exposure**, **Gain**, **Binning**, **Pinhole**, **Zoom**, **Detector**, **Light**, **Ex. filter**, **Em. filter**, **Dichroic** - and its **Emission** and colour, editable (see [Channel color](#channel-color)). |
 | **Calibration** | **Pixel size** **X · Y · Z** in nm and the frame **Interval** in seconds - editable, see below. |
 | **Objective** | **Model**, **Magnification**, **NA**, **Immersion**, **Correction**, **Working dist.**, **Refr. index**. |
-| **Microscope**, **Experiment** | What the file says about the instrument, the experiment and its owner. |
+| **Microscope** | The stand - **Model**, **Type**, **Serial no.** - and for electron microscopes **Mode** (TEM, STEM, Diffraction or SEM), **Voltage**, **Magnification**, **Camera length**, **Convergence**, **Spot size**, **Defocus**, **Electrons/count**, **Working dist.** and **Probe current**, as far as the file says. Folded, it shows stand · mode · voltage, e.g. _"JEOL ARM200F · STEM · 200 kV"_. |
+| **Experiment** | What the file says about the experiment and its owner. |
 | **Position**, **Description** | The stage position and the file's description. |
 
 A part the file says nothing about is left out. **Format metadata ↗** opens everything else the file holds as a list of keys and values, with **Search keys and values**.
@@ -241,6 +245,7 @@ Click **Annotate** in the top bar (or press `A`) to draw on the image. The annot
 | **Select** | `S` | Select an object. |
 | **Marker** | `K` | A [measurement marker](#position-and-pixel-value). |
 | **Ruler** <span class="evx-new">NEW</span> | `L` | Drag a line to see its length. |
+| **Spot** <span class="evx-new">NEW</span> | `X` | Click to mark a spot - a one-pixel object of the chosen class; right-click removes it. |
 | **Rectangle** | `R` | Drag a rectangular region. |
 | **Ellipse** | `E` | Drag an elliptical region. |
 | **Polygon** | `P` | Click the corners, double-click to close. |
@@ -248,9 +253,11 @@ Click **Annotate** in the top bar (or press `A`) to draw on the image. The annot
 | **Wand** <span class="evx-new">NEW</span> | `W` | Paint like the brush, but keep to edges. |
 | **Eraser** <span class="evx-new">NEW</span> | | Cut away from hand-drawn objects. |
 
-**Paint as** picks the class of what you draw - **+ New class…** creates one and picks it at once. The paint tools stay off until a class is picked. **Size** sets the width of the brush, the wand and the eraser in pixels.
+**Paint as** picks the class of what you draw - **+ New class…** creates one and picks it at once. The paint tools and the Spot tool stay off until a class is picked. **Size** sets the width of the brush, the wand and the eraser in pixels. The bar sits centred between the panels; when space is short it drops the **Paint as** and **Size** labels, and beside a wide panel it turns into a column with the class as a colour square.
 
 The brush paints into the selected hand-drawn object, or makes a new one of the chosen class.
+
+The **Spot** tool marks spot centres, e.g. to [train a SpotNet](/ai/training-networks/#2-mark-the-spots): each click places a one-pixel object of the class painted as - clicking the same pixel again in the same class keeps one spot. A right-click removes the hand-drawn spot under the cursor (the top one if several) and leaves other objects alone - removing those is the eraser's job. Every spot placed or removed is a step of its own for **Undo**.
 
 The **ruler** measures a distance on the image: drag a line, and its length shows beside its end - in pixels and, when the image has a [pixel size](#pixel-size), in nm, µm or mm (the pixel size of each axis is taken into account). Hold `Shift` to keep the line horizontal or vertical. The line isn't saved: the next drag, another tool or another image ends it. The ruler needs no class.
 

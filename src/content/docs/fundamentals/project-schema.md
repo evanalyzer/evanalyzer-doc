@@ -33,7 +33,7 @@ A project file's root object (`ProjectSettings`) has these top-level fields:
 | `resultsViews` | The project's [Results views](/guide/results/#views). |
 | `exports` | The project's [exports](/guide/exports/) - see [Exports](#exports). |
 
-In `images`, each image's `review` holds its [note, marker and leave out](/guide/images/#notes-markers-and-leaving-out) (`note`, `marker`, `leaveOut`), `skippedFolders` the folders an analysis leaves out and `collapsedFolders` the folders folded in the images list.
+In `images`, each image's `review` holds its [note, marker, leave out and training role](/guide/images/#notes-markers-and-leaving-out) (`note`, `marker`, `leaveOut`, `training`: `TRAINING` or `VALIDATION`), `skippedFolders` the folders an analysis leaves out and `collapsedFolders` the folders folded in the images list.
 
 ## Pipelines and Steps
 

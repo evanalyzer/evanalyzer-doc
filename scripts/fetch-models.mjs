@@ -5,11 +5,11 @@
 // renders as a card with a download button.
 //
 // Nothing is hand-authored per model: a model appears on the site once it is
-// public on Hugging Face and has a `.evanet` or `.safetensors` file. Per model:
+// public on Hugging Face and has a `.safetensors` file. Per model:
 //   title       - the README's first `# ` heading (without a trailing
 //                 "- safetensors"), else the repo name
 //   description - the README's first paragraph, as plain text
-//   file        - the model's `.evanet` / `.safetensors` file (Hugging Face's download link)
+//   file        - the model's `.safetensors` file (Hugging Face's download link)
 //   tags        - the model's Hugging Face tags, without the generic ones
 //   body        - the README without the sections only useful outside
 //                 EVAnalyzer (conversion details, Python usage), plus a link
@@ -28,8 +28,8 @@ import { fileURLToPath } from "node:url";
 
 const AUTHOR = "evanalyzer";
 const HF = "https://huggingface.co";
-// EVAnalyzer reads both: `.evanet` is a safetensors file with its own extension.
-const MODEL_EXTS = [".evanet", ".safetensors"];
+// EVAnalyzer's model files are safetensors with its metadata (`.evanet` is no longer read).
+const MODEL_EXTS = [".safetensors"];
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(__dirname, "../src/content/downloads/models");

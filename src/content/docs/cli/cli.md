@@ -35,7 +35,8 @@ The commands are grouped by what they work on:
 | [`export trust`](#export-trust) | The folders and scripts exports may run without asking |
 | [`jobs list`](#jobs-list-and-jobs-attach) | List the analyses on the `--remote` server: the running one and recently finished ones |
 | [`jobs attach`](#jobs-list-and-jobs-attach) | Follow an analysis on the `--remote` server again, e.g. after the connection dropped |
-| [`train-classifier`](#train-classifier) | Train a pixel or object classifier from a project's labeled objects |
+| [`train classifier`](#train-classifier) | Train a pixel or object classifier from the images marked for training |
+| [`train network`](#train-network) | Train a deep-learning network (SpotNet) from the images marked for training |
 
 Every command and group has a help: `-h` prints one line per option, `--help` adds the details:
 
@@ -71,7 +72,7 @@ Every command can also run on another machine - for example a GPU workstation th
   analyze --project /data/experiment-12/experiment.evaproj
 ```
 
-All paths (`--project`, `--images`, `--db`, `--out`, `--results`, `--output`, `--settings`) then refer to the server, and output files are written there. See [Remote Control](/remote/remote-control/) for setting up the server.
+All paths (`--project`, `--images`, `--db`, `--out`, `--results`, `--output`, `--settings`, `--image`, `--start-from`) then refer to the server, and output files are written there. See [Remote Control](/remote/remote-control/) for setting up the server.
 
 ### jobs list and jobs attach
 
@@ -510,23 +511,80 @@ The folders and scripts exports may run without asking - the same list as **EVA 
 
 With `--remote`, paths are absolute paths on the server, and the trust is kept in your user folder there.
 
-## train-classifier
+## train classifier
 
-Trains a pixel or object classifier from a project's labeled objects and saves it under `<project-dir>/models/` - the headless counterpart of the GUI's [training dialog](/ai/training/). Every object with an assigned class, across every image of the project, is used as training data.
+Trains a pixel or object classifier and saves it as `<project-dir>/models/<name>.evamodel` - the headless counterpart of the classifier tabs of the [training panel](/ai/training/). The training data are the images marked for training in the app's images list (image card › **Use for training** › **Training**), with their annotations; images marked **Validation** are left out - a classifier doesn't check itself. With no image marked, it stops with _"No training data - mark images for training in the images list (or train on only this image), with objects of a class on them."_
 
 ```sh
-./evanalyzer cli train-classifier --project experiment.evaproj --settings model.json
+./evanalyzer cli train classifier --project experiment.evaproj --settings model.json
 ```
 
-| Argument                     | Description                                                                                                                                       |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--project <path>`           | Project file to train from (required)                                                                                                             |
-| `--settings <path>`          | JSON file describing the model: metadata, backend hyperparameters (Random Forest / KNN / MLP), feature spec and class labels (required)          |
-| `--model-name <name>`        | Name of the saved model file. Defaults to the name in the `--settings` metadata                                                                   |
-| `--channel <n>`              | Image channel to read (pixel classifiers only, default `0`)                                                                                       |
-| `--z-stack-handling <mode>`  | How the analyses using the model handle Z-stacks, which decides the image each labeled object is trained on: `single-stack` (default) or `all-stacks` - its own plane of its time frame (objects drawn on a z-projection are left out); `max-intensity`, `min-intensity`, `avg-intensity`, `sum-intensity`, `take-the-middle` - that projection of its time frame. Applies to pixel and object classifiers |
+| Argument | Description |
+| --- | --- |
+| `--project <path>` | Project file to train from (required) |
+| `--settings <path>` | JSON file describing the model: metadata, backend hyperparameters (Random Forest / KNN / MLP), the features and the class labels (required) |
+| `--image <path>` | Train on this one image instead of the marked ones, as the project's image list has it (relative to its image folder) |
+| `--model-name <name>` | Name of the saved model file. Defaults to the name in the `--settings` metadata |
+| `--channel <n>` | Image channel to read (pixel classifiers only, default `0`) |
+| `--z-stack-handling <mode>` | How the analyses using the model handle Z-stacks, which decides the image each labeled object is trained on: `single-stack` (default) or `all-stacks` - its own plane of its time frame (objects drawn on a z-projection are left out); `max-intensity`, `min-intensity`, `avg-intensity`, `sum-intensity`, `take-the-middle` - that projection of its time frame |
 
-Every time frame with labeled objects is used; the `--t-stack` option is gone.
+When it is done it prints what was trained, e.g. _"50 tree(s), trained on 2340 sample(s)."_
+
+## train network
+
+Trains a deep-learning network - today a [SpotNet](/ai/spotnet/) - as the **Deep-Learning** tab of the training panel does (see [Training a Network](/ai/training-networks/)), and saves it as `<project-dir>/models/<name>.safetensors`. It learns from the images marked **Training** in the images list and checks itself on the ones marked **Validation** and on drawn validation areas.
+
+```sh
+./evanalyzer cli train network --project experiment.evaproj --settings spots.json --log epochs.csv
+```
+
+| Argument | Description |
+| --- | --- |
+| `--project <path>` | Project file to train from (required) |
+| `--settings <path>` | A deep-learning settings JSON - what the Deep-Learning tab sets (required, see below) |
+| `--image <path>` | Train on this one image instead of the marked ones (relative to the project's image folder) |
+| `--model-name <name>` | Name of the saved model file. Defaults to the name in the settings' `meta` |
+| `--epochs <n>` | Train this many epochs instead of the settings' |
+| `--device <gpu\|cpu>` | Train on this device instead of the settings'. `gpu`: the first GPU AI runs on - the CPU when there is none |
+| `--start-from <path>` | Fine-tune this model file (`.safetensors`) instead of the settings' start |
+| `--log <path>` | Also write every epoch's numbers into this CSV file: `epoch,train_loss,held_back_loss,annotated,found,matched` (empty where there is no value). Written by the local CLI, also with `--remote` |
+| `--z-stack-handling <mode>` | As for [`train classifier`](#train-classifier) (default `single-stack`) |
+
+It prints one line per epoch - the training loss and, when it checks itself, how many held-back spots the network found:
+
+```text
+Epoch 12/200  train 0.0213  held back 0.0355  found 1051 of 1228, 370 wrongly
+```
+
+and at the end the kept epoch (_"…; kept epoch 43: found 41 of 45 held-back object(s), 3 wrongly."_) and where the model was saved. **Ctrl+C** stops after the current epoch and keeps the best model so far; a second **Ctrl+C** cancels without a model.
+
+### The settings file
+
+Everything left out takes the Deep-Learning tab's default, so a file names only what differs. A SpotNet of the spots of class 6 in channel 0, with channel 3 as reference channel:
+
+```json
+{ "classes": { "objects": { "GLOBAL": 6 } }, "channels": [0, 3] }
+```
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `meta` | - | The model's `name` and description |
+| `model` | `"SPOT_NET"` | Which network |
+| `startFrom` | none | A model file to fine-tune |
+| `classes.objects` | - | The class of the spot annotations, e.g. `{"GLOBAL": 6}` |
+| `classes.area` | none | The class of the training areas; none: every image counts as fully marked |
+| `classes.validation` | none | The class of the validation areas |
+| `channels` | `[0]` | The spot channel, then the reference channel if there is one |
+| `training.epochs` | `200` | Most epochs |
+| `training.patchesPerEpoch` | `64` | Crops per epoch |
+| `training.batchSize` | `8` | Crops per batch |
+| `training.patchSize` | `128` | Crop side in px |
+| `training.learningRate` | `0.001` | Adam's learning rate |
+| `training.augmentation` | all on | `rotate`, `flip` (true/false), `brightnessLow` / `brightnessHigh` (`0.7` / `1.4`), `maxChannelShift` (`3` px) |
+| `training.validation` | `{"AUTO": {"fraction": 0.2}}` | `AUTO` with the share of images held back, `"AREAS"` or `"OFF"` |
+| `training.patience` | `20` | Stop after this many epochs without a better check; `null`: run every epoch |
+| `seed` | `1` | The same data, settings and seed give the same model |
+| `device` | `"GPU"` | `"GPU"` or `"CPU"` |
 
 ## Project File
 
@@ -621,5 +679,5 @@ The paths in `images.list` are relative to `images.root`. A project with an abso
 | `.evatemplate` | Project template file                           |
 | `.evamodule`  | [Module](/guide/modules/) library file           |
 | `.evamodel`   | Trained [AI classifier](/ai/training/)           |
-| `.evanet`, `.safetensors` | Neural network model weights (Cellpose-SAM, StarDist, U-Net) |
+| `.safetensors` | Neural network models (SpotNet, Cellpose-SAM, StarDist, U-Net) |
 | `.evadb`      | Results database (DuckDB format)                 |
