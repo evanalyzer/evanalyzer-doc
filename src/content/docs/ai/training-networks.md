@@ -53,6 +53,8 @@ How many spots? The panel warns below 100 (_"Few spots (40) – the network may 
 
 Open **EVA › AI training…** and choose **Deep-Learning**. The panel's sections:
 
+![The Deep-Learning tab of the training panel, scrolled to MODEL … DEVICE: SpotNet – finds spots, New model, Spot channel Spots, Reference channel Serum, Spot class spot (177 spots on 5 images), Area class training area (10 areas on 5 images), TRAINING 200 epochs · crops 128 px · 20 % held back, Device CPU, and the footer: Ready – 177 spots in 10 areas, the model name and Train. On the image, the two green training areas with their marked spots](../../../assets/screenshots/screenshot-ai-deep-learning.png)
+
 ### IMAGES
 
 **Images to train on**: **Marked for training** (the images marked in the images list) or **Only this image**. The section counts them (_"6 images learned from, 2 images checked on – marked in the images list."_), and **Show them in the list** narrows the images list to them. A training image without any spot is learned as having none - the panel warns about it, in case its spots are still missing.
@@ -102,7 +104,11 @@ While it trains, **PROGRESS** shows:
 - **Found in held-back areas** - _"41 of 45"_: how many marked spots the current model finds there (within 2 px);
 - **Wrongly found** - spots found where none is marked.
 
-Whenever an epoch beats the best so far, its spots are drawn as rings on the open image (images up to 4096 × 4096 px), so you can see the model improve. **Stop and keep best** ends the training after the current epoch and keeps the best model so far; **Cancel** throws the training away.
+Whenever an epoch beats the best so far, its spots are drawn as rings on the open image (images up to 4096 × 4096 px), so you can see the model improve.
+
+![Training at epoch 20 of 200: the PROGRESS section with the loss curves, Found in held-back areas 115 of 140, Wrongly found 7, and Stop and keep best. On the image, the best epoch's spots as rings - also outside the training areas, but not on the look-alikes on the serum aggregates at the bottom left](../../../assets/screenshots/screenshot-ai-deep-learning-training.png)
+
+**Stop and keep best** ends the training after the current epoch and keeps the best model so far; **Cancel** throws the training away.
 
 When it ends, the status line sums it up, e.g. _"Training complete. 63/200 epoch(s), final train loss 0.0412; kept epoch 43: found 41 of 45 held-back object(s), 3 wrongly. Model saved to …/models/spots.safetensors."_
 

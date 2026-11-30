@@ -39,7 +39,14 @@ python3 scripts/screenshots/take.py pipeline compare   # only these
    (48 planes, nuclei, cytoplasm rims and a fibre crossing the stack) for the
    orthogonal views and the 3D view. `make_rgb.py` writes an H&E-like RGB section to
    `/data/ev_rgb` with a Color Filter pipeline, for the colour-image
-   Image panel and the Color Filter range editor. The Measurements panel scene writes
+   Image panel and the Color Filter range editor. `make_spots.py` writes six
+   two-channel spot images to `/data/ev_spots` (Spots with touching pairs and
+   look-alikes on serum aggregates, Serum as the reference channel) and a
+   project annotated for training a SpotNet: classes "spot" and "training
+   area", images 1-5 marked Training with two training areas each and every
+   real spot inside marked, image 6 marked Validation. The `deep-learning`
+   scene sets up the Deep-Learning tab on it and trains for ~75 s on the CPU;
+   each run deletes the project's `models` folder first. The Measurements panel scene writes
    `ev_plate_measure.evaproj` beside the demo project: a copy with measure
    steps and an Exclude Image, so the demo project's own step counts stay.
 3. **Scenes.** Each scene restarts the app, clicks to one screen and saves
@@ -76,6 +83,7 @@ stay as they are.
 | `EVA_TRACKS` | `/data/ev_tracks` | Where the time-lapse for the tracking screenshots goes |
 | `EVA_ZSTACK` | `/data/ev_zstack` | Where the z-stack for the orthogonal and 3D views goes |
 | `EVA_NEURONS` | `/data/ev_neurons` | Where the neurons for the Trees, Profile and ruler screenshots go |
+| `EVA_SPOTS` | `/data/ev_spots` | Where the annotated spot images for the Deep-Learning tab screenshots go |
 | `EVA_SERIES_IMAGE` | - | A file with several image series (the app repo's `tests/Slide1_distal_zoom_40x.vsi`) for `screenshot-series.png`; without it that scene is skipped |
 | `EVA_DISPLAY` | `:99` | The virtual display |
 
@@ -106,6 +114,13 @@ Known quirks:
 - Track numbers differ from run to run (the images are tracked in
   parallel): the Tracks scene sorts by VCL and takes the first row rather
   than a track by its number.
+- The training is seeded, but the training shot is taken after a fixed
+  time, so the epoch it shows depends on the machine's speed (epoch ~20 on 4
+  cores).
+- Now and then `import` writes an empty PNG; `shot()` takes it again.
+- A command line that contains the app's path is taken for a stray
+  EVAnalyzer and closed - start `take.py` with `EVA_APP=…` in front, not
+  from a script whose own arguments name the binary.
 
 The app's log is in `.cache/screenshots/app.log`. A run first closes EVAnalyzer windows an aborted run left on the virtual display - a second window on top would take the clicks.
 

@@ -9,7 +9,7 @@ Open it with **EVA › AI training…**. It opens as a sheet on the right, so th
 
 The sheet - **Train classifier** _from your annotations_ - has three tabs: **Pixel classifier**, **Object classifier** and **Deep-Learning**. This page covers the two classifiers; **Deep-Learning** trains a neural network on the pixels themselves - see [Training a Network](/ai/training-networks/). A classifier's tab is built from foldable sections: **IMAGES**, **CLASSES TO LEARN**, **EXAMPLES FROM**, **FEATURES**, **MODEL** and **EXAMPLE OBJECTS**, with the model's name, **Load…** and **Train** in its footer.
 
-![The Train classifier sheet on the right: Pixel classifier, the classes to learn, examples from, the features with channel chips, presets and the feature × size table, and Load… and Train in the footer](../../../assets/screenshots/screenshot-ai-training.png)
+![The Train classifier sheet on the right: the Pixel classifier, Object classifier and Deep-Learning tabs, IMAGES with Marked for training (none marked yet), the classes to learn, examples from, the features with channel chips and presets, and Load… and Train in the footer](../../../assets/screenshots/screenshot-ai-training.png)
 
 ## Two Kinds of Classifier
 

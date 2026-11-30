@@ -46,6 +46,9 @@ RGB_PROJECT = RGB / "ev_rgb.evaproj"
 # The neurons for the Trees view and the Sholl profile (make_neurons.py).
 NEURONS = Path(os.environ.get("EVA_NEURONS", "/data/ev_neurons"))
 NEURONS_PROJECT = NEURONS / "ev_neurons.evaproj"
+# Spot images annotated for training a SpotNet (make_spots.py).
+SPOTS = Path(os.environ.get("EVA_SPOTS", "/data/ev_spots"))
+SPOTS_PROJECT = SPOTS / "ev_spots.evaproj"
 # A file with several image series, for the "Which series" question
 # (the app repo's tests/Slide1_distal_zoom_40x.vsi). Optional.
 SERIES_IMAGE = os.environ.get("EVA_SERIES_IMAGE", "")
@@ -209,7 +212,11 @@ def shot(name, wait=1.0):
     fit_window()
     _target.mkdir(parents=True, exist_ok=True)
     path = _target / f"{name}.png"
-    sh("import", "-window", "root", str(path))
+    for _ in range(3):             # now and then import writes an empty file
+        sh("import", "-window", "root", str(path))
+        if path.exists() and path.stat().st_size > 0:
+            break
+        sleep(1)
     print(f"  -> {path.relative_to(ROOT)}")
 
 
@@ -599,6 +606,44 @@ def sc_dialogs():
     shot("screenshot-save-as-template")
 
 
+# The Deep-Learning tab of the training panel (spot project, panel scrolled
+# to its end so INPUT ... DEVICE show).
+DL_TAB = (1345, 118)
+DL_REFERENCE = (1270, 375)       # Reference channel field; its menu: None, Spots, Serum
+DL_REFERENCE_SERUM = (1180, 461)
+DL_SPOT_CLASS = (1270, 487)      # (moves down once a reference channel is set)
+DL_SPOT_CLASS_SPOT = (1175, 547)
+DL_AREA_CLASS = (1270, 567)
+DL_AREA_CLASS_AREA = (1195, 679)
+DL_MODEL_NAME, DL_TRAIN = (1180, 833), (1401, 834)
+
+
+def sc_deep_learning():
+    """Set up and train a SpotNet on the spot project: the tab ready to
+    train, then training - progress, and the best epoch's spots as rings on
+    the image (not on the serum aggregates)."""
+    start_app("--project", str(SPOTS_PROJECT))
+    click(120, 209, wait=4)        # spots_01
+    click(*EVA)
+    click(80, 448, wait=2)         # AI training…
+    click(*DL_TAB, wait=1.5)
+    scroll(1200, 500, -10)
+    click(*DL_REFERENCE)
+    click(*DL_REFERENCE_SERUM)
+    click(*DL_SPOT_CLASS)
+    click(*DL_SPOT_CLASS_SPOT, wait=1.5)
+    click(*DL_AREA_CLASS)
+    click(*DL_AREA_CLASS_AREA, wait=1.5)
+    hover(700, 899)
+    shot("screenshot-ai-deep-learning")
+    click(*DL_MODEL_NAME)
+    type_text("spots")
+    click(*DL_TRAIN)
+    sleep(75)                      # ~30 epochs on 4 CPU cores
+    hover(700, 899)
+    shot("screenshot-ai-deep-learning-training")
+
+
 def sc_modules():
     pipeline_cy5(with_preview=False)
     hover(200, STEP_Y[1])
@@ -932,7 +977,7 @@ SCENES = {
     "add-step-trackers": sc_add_step_trackers, "step-menu": sc_step_menu,
     "eva-menu": sc_eva_menu, "colors": sc_colors, "palette": sc_palette, "tuning": sc_tuning,
     "compare": sc_compare, "switcher": sc_switcher, "classes": sc_classes, "annotate": sc_annotate,
-    "objects": sc_objects, "measurements": sc_measurements, "settings": sc_settings, "dialogs": sc_dialogs, "modules": sc_modules,
+    "objects": sc_objects, "measurements": sc_measurements, "settings": sc_settings, "dialogs": sc_dialogs, "deep-learning": sc_deep_learning, "modules": sc_modules,
     "results-list": sc_results_list, "results-plate": sc_results_plate, "results-charts": sc_results_charts,
     "results-split": sc_results_split, "results-on-image": sc_results_on_image,
     "results-views": sc_results_views, "results-delete": sc_results_delete,
@@ -974,6 +1019,9 @@ def prepare_data():
     analyze(NEURONS_PROJECT, "neurons")
     if not RGB_PROJECT.exists():
         subprocess.run([sys.executable, str(here / "make_rgb.py"), str(RGB)], check=True)
+    if not SPOTS_PROJECT.exists() or '"training"' not in SPOTS_PROJECT.read_text():
+        subprocess.run([sys.executable, str(here / "make_spots.py"), str(SPOTS)], check=True)
+    shutil.rmtree(SPOTS / "models", ignore_errors=True)
     if not ZSTACK_PROJECT.exists():
         subprocess.run([sys.executable, str(here / "make_zstack.py"), str(ZSTACK)], check=True)
 
