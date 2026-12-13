@@ -13,7 +13,7 @@ EVAnalyzer bridges the gap between tools like ImageJ, which excel at processing 
 
 ### Easy
 
-EVAnalyzer's focus is on as-simple-as-possible usage with a modern graphical user interface. We decided against a plugin mechanism to keep the application simple and harmonized, providing a well-selected and documented set of processing algorithms instead. Where those aren't enough, [modules](/guide/modules/) bundle several steps into one reusable step with its own parameters, and the [Script](/commands/image-processing/script/) command adds loops and conditions around the built-in commands.
+EVAnalyzer's focus is on as-simple-as-possible usage with a modern graphical user interface. We decided against a plugin mechanism to keep the application simple and harmonized, providing a well-selected and documented set of processing algorithms instead. Where those aren't enough, [modules](/guide/modules/) bundle several steps into one reusable step with its own parameters, and the [Script](/commands/image-processing/script/) command adds loops, conditions and calculated settings around the built-in commands, [in Python](/scripting/overview/).
 
 ### Portable
 

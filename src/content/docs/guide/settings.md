@@ -7,7 +7,7 @@ Open **EVA › Settings…** to change the settings of the open project and of E
 
 **Project settings are saved with the project; the settings under This computer on this computer.** **Apply** saves the changes, **Cancel** discards them, and **Reset to defaults** sets the shown section back to its defaults.
 
-![The settings sheet on the right: the search on top, Project › General open, Plate & grouping and Object merging folded, This computer › Viewport below](../../../assets/screenshots/screenshot-project-settings.png)
+![The settings sheet on the right: the search on top, Project › General open, Plate & grouping and Objects folded, This computer with Viewport and Trusted scripts below](../../../assets/screenshots/screenshot-project-settings.png)
 
 ## Project
 
@@ -21,7 +21,7 @@ Open **EVA › Settings…** to change the settings of the open project and of E
 
 ### Plate & grouping
 
-How images are grouped into wells and how the plate and the wells are laid out - **Grouping**, **Regex**, **Plate size**, **Well size** (**Rows** / **Columns**) and **Images in well**. These are the same settings as in the [Results' Plate view](/guide/results/#grouping-images-into-wells) and the [Images panel's Plate](/guide/images/#plate); see there for what they mean.
+How images are grouped - into the wells of a plate, or any groups by name - and how the plate and the wells are laid out: **Grouping**, **Regex**, **Plate size**, **Well size** (**Rows** / **Columns**) and **Images in well**. These are the same settings as in the [Results' Plate view](/guide/results/#grouping-images-into-wells) and, for the grouping, in the Images panel's [List settings](/guide/images/#grouping); see there for what they mean.
 
 ### Objects
 

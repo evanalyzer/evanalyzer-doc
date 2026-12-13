@@ -75,15 +75,16 @@ A dialog that doesn't open in a folder of its own starts in the last folder chos
 
 | Item | Key | What it does |
 | --- | --- | --- |
-| **Steps** (or **Images**), **Classes**, **Image**, **Objects**, **Measurements** | `Alt+1` … `Alt+5` | Show or hide that panel. |
+| **Steps** (or **Images**), **Classes**, **Image**, **Objects**, **Measurements** | | Show or hide that panel. |
 | **Hide all panels** / **Show the panels** | `Tab` | Only the image - again: the panels come back. `Tab` does this while no field or button has the keyboard. |
+| **Show step notes** | `Ctrl+Shift+N` | The [notes](/guide/pipelines/#step-notes) of all steps in the steps panel. |
 | **Step values on a second line** | | A step's values below its name instead of beside it. |
 | **Navigator** | | **Auto** (only zoomed in), **Always** or **Never**. |
 | **Colors** | | **Light**, **Dark** or **Dim** - see [Colors](#colors). |
 | **Size** | `Ctrl++` / `Ctrl+-`, `Ctrl+0` | Buttons and text at **100**, **125**, **150**, **175** or **200 %** - bigger for a high-resolution or a far-away screen. `Ctrl+0` goes back to 100 %. It applies at once, without a restart, and is kept in this computer's user settings instead of following the screen's own scale. Also in the command palette. |
 | **Blur behind panels** | | Panels, dialogs, popovers and menus blur what lies behind them. Off by default; not drawn with **Draw in software** ([Settings](/guide/settings/#viewport)) or on Windows. |
 
-![EVA › View: the panels with Alt+1…4, Hide all panels (Tab), Step values on a second line, Navigator, Colors and Size](../../../assets/screenshots/screenshot-eva-view.png)
+![EVA › View: the panels, Hide all panels (Tab), Step values on a second line, Navigator, Colors and Size](../../../assets/screenshots/screenshot-eva-view.png)
 
 ## Bottom bar and modes
 
@@ -93,7 +94,7 @@ When the window is drawn by a graphics card that turns out to be emulated on the
 
 | Mode | Left | Right |
 | --- | --- | --- |
-| **Images** | The [images](/guide/images/) - as a list or as a plate | Classes, objects, image controls |
+| **Images** | The [images](/guide/images/) - by folder or by group | Classes, objects, image controls |
 | **Pipelines** | The [steps](/guide/pipelines/) of the shown pipeline | Classes, objects, image controls |
 | **Results** | The [results](/guide/results/) fill the window - or share it with the image | |
 | **Exports** | The project's [exports](/guide/exports/): the tables, images and scripts written from the results | |

@@ -48,22 +48,26 @@ python3 scripts/screenshots/take.py pipeline compare   # only these
    scene sets up the Deep-Learning tab on it and trains for ~75 s on the CPU;
    each run deletes the project's `models` folder first. The Measurements panel scene writes
    `ev_plate_measure.evaproj` beside the demo project: a copy with measure
-   steps and an Exclude Image, so the demo project's own step counts stay.
+   steps and an Exclude Image, so the demo project's own step counts stay. The
+   script, sections and export-script scenes write copies of their own in the
+   same way (`ev_plate_script`, `ev_plate_sections`, `ev_plate_export`); the
+   scripts are those of the docs' *Your first script* - change both together.
 3. **Scenes.** Each scene restarts the app, clicks to one screen and saves
    one or more PNGs. The scenes are plain Python functions in `take.py`.
 
 ## The binary
 
 `take.py` uses `tools/evanalyzer-linux-x86_64/evanalyzer` (set `EVA_APP` for
-another one) - a release download, or a build of the app's `main` when the
-docs describe features not released yet. To build one (Linux, about 15 min
+another one) - a release download, or a build of the app's branch when the
+docs describe features not released yet (now: `sections`, the commit in
+`scripts/app-ref.mjs`). To build one (Linux, about 15 min
 on 22 cores, ~5 GB in `target/`):
 
 ```sh
 curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
 sudo apt-get install libxkbcommon-dev libxcursor-dev libwayland-dev libudev-dev \
     libfontconfig-dev mold cmake clang
-git clone https://github.com/evanalyzer/evanalyzer && cd evanalyzer
+git clone -b sections https://github.com/evanalyzer/evanalyzer && cd evanalyzer
 cargo build --target x86_64-unknown-linux-gnu --release
 cp target/x86_64-unknown-linux-gnu/release/evanalyzer <docs>/tools/evanalyzer-linux-x86_64/
 ```

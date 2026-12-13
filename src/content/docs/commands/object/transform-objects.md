@@ -27,8 +27,11 @@ The **Object Transform** command applies a geometric transform to every object c
 | **Expand**          | Grows the object outward by **Margin** (in the chosen **Unit**), following its actual contour uniformly. Unlike **Scale**, irregular shapes grow by a flat margin rather than proportionally. Neighbouring objects may grow into each other |
 | **Expand Without Overlap** | Grows the objects outward by at most **Margin** (in the chosen **Unit**) without growing into each other - see [Expand Without Overlap](#expand-without-overlap) |
 | **Shrink**          | Shrinks the object inward by **Margin**, following its actual contour. Objects that vanish after shrinking are removed                                   |
+| **Bounding Box** <span class="evx-new">NEW</span> | Replaces the object with its filled bounding box, grown by **Margin** on every side |
+| **Split** <span class="evx-new">NEW</span> | Cuts the object into equal parts side by side - see [Split](#split) |
+| **Span** <span class="evx-new">NEW</span> | Draws the area from the object to the nearest objects of another class on both sides - see [Span](#span) |
 
-`Snap area`, `Min circle`, `Draw circle`, `Expand`, `Expand Without Overlap` and `Shrink` express their size in a configurable **Unit**: **nm** (the default, uses the pixel size) or **px**.
+`Snap area`, `Min circle`, `Draw circle`, `Expand`, `Expand Without Overlap`, `Shrink`, `Bounding Box` and `Span` express their size in a configurable **Unit**: **nm** (the default, uses the pixel size) or **px**.
 
 ## Expand Without Overlap
 
@@ -43,9 +46,34 @@ Only the input objects block each other. Objects of other classes are ignored - 
 
 ![Two nuclei grown by the same margin: with Expand their grown shapes overlap, with Expand Without Overlap every pixel goes to the nearer nucleus and the two meet along a line halfway between them](../../../../assets/figures/cmd-transform-objects-expand.svg)
 
+## Split
+
+**Split** divides an object into strips of the same size, for example the lane area of a blot into its lanes. Each part is the object's pixels in one strip; a strip without any gives no part.
+
+| Setting | Description |
+| --- | --- |
+| **Direction** | **Columns** - parts side by side (default); **Rows** - one above the other |
+| **Shape** | **Box** - straight cuts across the bounding box (default); **Four Corners** - cuts that lean with the sides of a tilted four-cornered object, such as one made by [Span](#span) |
+| **Count** | **Manual** - always this many **Parts**; **Auto** - finds the number, between **Min Parts** and **Max Parts**, that fits the repeating pattern of a **Channel** best. Auto needs regular parts with visible gaps between them. |
+| **Placement** | **Even** - from the object's edge (default); **Fit To Channel** - shifts the cuts by up to half a part, so they lie in the dark gaps of a channel |
+
+To number the parts or link them to the area they came from, use [Relate Objects](/commands/object/relate-objects/).
+
+## Span
+
+**Span** replaces an object with the four-cornered area that reaches from it to the nearest object of **Reach Class** on either side - for example from a row of bands to the ladders left and right of it, also when the blot is tilted.
+
+| Setting | Description |
+| --- | --- |
+| **Direction** | **Columns** - reaches left and right (default); **Rows** - up and down |
+| **Reach Class** | The objects the area reaches to |
+| **Missing Side** | Where there is no such object on a side: **Own Edge** - the area ends at the object's own edge (default); **Remove** - the object gives no area |
+| **Gap** | Space left free in front of a reached object |
+| **Margin** | Added to both long sides of the area |
+
 ## Behaviour Notes
 
-- The transform keeps the object's bounding-box centre fixed - only the shape and/or size change. **Expand** and **Expand Without Overlap** grow along the outline instead, and the centre can move where a neighbour stops the growth.
+- The transform keeps the object's bounding-box centre fixed - only the shape and/or size change. **Split** and **Span** give areas of their own. **Expand** and **Expand Without Overlap** grow along the outline instead, and the centre can move where a neighbour stops the growth.
 - A transformed shape that would extend past the image border is clipped, and the resulting object is flagged as touching the edge (same as any other object at the image boundary).
 - Only objects carrying **Input class** are processed; objects without that class are left untouched.
 

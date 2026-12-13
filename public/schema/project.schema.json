@@ -23,6 +23,14 @@
         "$ref": "#/$defs/ExportSettings"
       }
     },
+    "grouping": {
+      "description": "How the images are grouped (wells, or groups by name) - for the\nimages list, the results and the exports.",
+      "$ref": "#/$defs/GroupingSettings",
+      "default": {
+        "mode": "AUTO",
+        "regex": ""
+      }
+    },
     "images": {
       "description": "The collection of images and their associated processing states.",
       "$ref": "#/$defs/ImageSettings"
@@ -642,7 +650,7 @@
           "minimum": 0
         },
         "maxFeret": {
-          "description": "Maximum feret diameter threshold in selected unit (px or nm)\n\nThe absolute longest distance across the object at any angle.\nUsed to measure elongation or the maximum length of a particle.\n\nIn image processing and particle size analysis, the Feret diameter (often called the caliper diameter) is a metric used to measure the size of an irregular object.\nIt mimics the action of a slide caliper, measuring the distance between two parallel tangential lines bounding the object at a specific angle.\nWhen analyzing objects or particles, applying Feret diameter thresholds allows you to filter out noise, classify objects by shape, or isolate specific structures based on their directional length rather than their total area.",
+          "description": "Maximum Feret diameter in the selected unit (px or nm)\n\nThe Feret diameter is the longest distance across the object at any\nangle, as a slide caliper measures it.",
           "type": "number",
           "format": "float",
           "default": 2147483648,
@@ -690,7 +698,7 @@
           "minimum": 0
         },
         "minFeret": {
-          "description": "Feret diameter threshold\n\nThe absolute shortest parallel distance across the object.\nThis represents the minimum sieve size a particle could pass through.\n\nIn image processing and particle size analysis, the Feret diameter (often called the caliper diameter) is a metric used to measure the size of an irregular object.\nIt mimics the action of a slide caliper, measuring the distance between two parallel tangential lines bounding the object at a specific angle.\nWhen analyzing objects or particles, applying Feret diameter thresholds allows you to filter out noise, classify objects by shape, or isolate specific structures based on their directional length rather than their total area.",
+          "description": "Minimum Feret diameter in the selected unit (px or nm)\n\nThe Feret diameter is the longest distance across the object at any\nangle, as a slide caliper measures it. Use it to filter out noise or\nto pick structures by their length rather than their area.",
           "type": "number",
           "format": "float",
           "default": 0,
@@ -742,7 +750,7 @@
         "sizeUnit": {
           "description": "Unit to use for object extraction",
           "$ref": "#/$defs/SizeUnits",
-          "default": "NANO_METER"
+          "default": "PIXELS"
         }
       }
     },
@@ -1067,9 +1075,9 @@
           "const": "IMAGES"
         },
         {
-          "description": "A row per well and class: `wells`.",
+          "description": "A row per group of images (`GroupingSettings`) and class: `groups`.",
           "type": "string",
-          "const": "WELLS"
+          "const": "GROUPS"
         },
         {
           "description": "A row per image folder and class: `folders`.",
@@ -1536,7 +1544,7 @@
           "description": "The table format the files are written in - pinned, so a newer app\nkeeps writing it until the user changes it.",
           "type": "integer",
           "format": "uint32",
-          "default": 1,
+          "default": 2,
           "minimum": 0
         }
       },
@@ -2168,23 +2176,40 @@
       ]
     },
     "GroupingMode": {
-      "description": "How images are grouped into wells.",
+      "description": "How images are grouped.",
       "oneOf": [
         {
-          "description": "The well-name pattern is detected from the image names (e.g.\n`A01_01.tif`, `Exp_B3_s2.tif`).",
+          "description": "The name pattern is detected from the image names (e.g.\n`A01_01.tif`, `Exp_B3_s2.tif`, else `sample_01.tif`).",
           "type": "string",
           "const": "AUTO"
         },
         {
-          "description": "`PlateSettings::grouping_regex` on the image name.",
+          "description": "`GroupingSettings::regex` on the image name.",
           "type": "string",
           "const": "CUSTOM"
         },
         {
-          "description": "One well per image folder - placed on the plate when the folder is\nnamed like a well (`B03/`).",
+          "description": "One group per image folder - placed on the plate when the folder is\nnamed like a well (`B03/`).",
           "type": "string",
           "const": "FOLDER"
         }
+      ]
+    },
+    "GroupingSettings": {
+      "description": "The project's grouping of its images.",
+      "type": "object",
+      "properties": {
+        "mode": {
+          "$ref": "#/$defs/GroupingMode"
+        },
+        "regex": {
+          "description": "The regex for `GroupingMode::Custom`, kept while another mode is\nselected. Its groups: 1 the group (`B03`, `sample`), 2 the plate row\n(`B`), 3 the plate column (`03`) - both empty for a group that isn't\na well - and 4 the image number in the group (`01`).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "mode",
+        "regex"
       ]
     },
     "GrowRegionsSettings": {
@@ -2713,6 +2738,17 @@
         "skippedFolders": {
           "description": "Folders (relative to `root`) whose images an analysis leaves out:\nthe images right in one, not those in its subfolders. They stay in\n`list` - viewable, previewable. Saved with the project so every run\nof it (app, CLI, server) analyses the same images.",
           "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "skippedFormats": {
+          "description": "File extensions (lower case, no dot) the folder scan leaves out, as\nthe user chose them. `None`: not chosen - plain images (PNG, JPEG …)\nare left out when the folder holds a microscopy format, else nothing.\nA new image folder starts at `None` again.",
+          "type": [
+            "array",
+            "null"
+          ],
           "items": {
             "type": "string"
           },
@@ -4388,46 +4424,145 @@
       ]
     },
     "MorphologicalCommandSettings": {
-      "description": "A filter that applies mathematical morphology to an image.\n\nMorphological operations use a structuring element (kernel) to probe\nand modify the shapes within an image.\n\nIts place in the pipeline decides what it works on: before a\nsegmentation on the image, after one (e.g. a Threshold) on the\nsegmentation mask - every class transformed as its own mask: classes grow\ninto background only (Dilate) and touching classes shrink away from each\nother equally (Erode), whatever their class numbers.\n\nPixels outside the image are ignored: nothing darkens or shrinks from\nthe image border. Close (and Black top-hat) therefore also fills a gap\nbetween an object and the border that is narrower than half the kernel.",
+      "description": "A filter that applies mathematical morphology to an image.\n\nMorphological operations use a structuring element (kernel) to probe\nand modify the shapes within an image: a disk, ellipse, square,\nrectangle, diamond, octagon, star, cross or a line (horizontal,\nvertical, diagonal), sized by a radius or by a width and height. E.g. a\nClose with a horizontal line joins the bands of a row into one region,\nan Open with a vertical one keeps only tall structures.\n\nIts place in the pipeline decides what it works on: before a\nsegmentation on the image, after one (e.g. a Threshold) on the\nsegmentation mask - every class transformed as its own mask: classes grow\ninto background only (Dilate) and touching classes shrink away from each\nother equally (Erode), whatever their class numbers.\n\nPixels outside the image are ignored: nothing darkens or shrinks from\nthe image border. Close (and Black top-hat) therefore also fills a gap\nbetween an object and the border that is narrower than half the kernel.",
       "type": "object",
       "properties": {
         "kernelShape": {
-          "description": "The geometric profile of the structuring element.",
-          "$ref": "#/$defs/MorphologyMorphologicalTransformationKernelShapesSettings",
-          "default": "BOX"
-        },
-        "kernelSize": {
-          "description": "The diameter of the structuring element in pixels.\nMust be an odd number (e.g., 3, 5, 7), so the kernel has a centre\npixel and is symmetric - an even size would shift objects.",
-          "type": "integer",
-          "format": "uint",
-          "default": 3,
-          "maximum": 101,
-          "minimum": 3
+          "description": "The shape of the structuring element.",
+          "$ref": "#/$defs/MorphologyMorphologicalTransformationKernelShapesSettings"
         },
         "op": {
           "description": "The transformation type (e.g., Dilate, Erode).",
-          "$ref": "#/$defs/MorphologyMorphologicalTransformationMorphOpsSettings",
-          "default": "DILATE"
+          "$ref": "#/$defs/MorphologyMorphologicalTransformationMorphOpsSettings"
+        },
+        "size": {
+          "description": "The size of the structuring element: a radius, or a width and height.",
+          "$ref": "#/$defs/MorphologyMorphologicalTransformationKernelSizingSettings"
         }
-      }
+      },
+      "required": [
+        "op",
+        "kernelShape",
+        "size"
+      ]
     },
     "MorphologyMorphologicalTransformationKernelShapesSettings": {
-      "description": "The geometric structure of the kernel (structuring element).",
+      "description": "The shape of the kernel (structuring element).\n\nDisk and Ellipse are one shape (a disk of `radius`, an ellipse of a\nwidth and height), so are Square and Rectangle. Diamond, Octagon, Star\nand the lines have a radius only: in Kernel size mode their width and\nheight must be the same (the diameter, `2 · radius + 1`; a line's\nlength).",
       "oneOf": [
         {
-          "description": "A square/rectangular kernel. Dilates in all directions equally (8-connectivity).",
+          "description": "Every pixel within the radius of the centre, `dx² + dy² <= r²` (the\ndisk of scikit-image and CellProfiler: radius 1 is a plus of 5\npixels, radius 2 a diamond of 13). With a width and height: the\nellipse. Keeps the round shape of objects.",
           "type": "string",
-          "const": "BOX"
+          "const": "DISK"
         },
         {
-          "description": "A rounded kernel. Best for preserving the natural, circular shape of objects.",
+          "description": "The ellipse of the width and height, `(dx/rx)² + (dy/ry)² <= 1`;\nwith a radius: the disk.",
           "type": "string",
           "const": "ELLIPSE"
         },
         {
-          "description": "A cross-shaped kernel. Only considers horizontal and vertical neighbors (4-connectivity).",
+          "description": "The full square of `2 · radius + 1` pixels (8-connectivity); with a\nwidth and height: the rectangle.",
+          "type": "string",
+          "const": "SQUARE"
+        },
+        {
+          "description": "The full rectangle of the width and height; with a radius: the square.",
+          "type": "string",
+          "const": "RECTANGLE"
+        },
+        {
+          "description": "Every pixel at most the radius away in steps along rows and columns,\n`|dx| + |dy| <= r` (4-connectivity grown by the radius).",
+          "type": "string",
+          "const": "DIAMOND"
+        },
+        {
+          "description": "The square with its corners cut at 45°: inside both the square of the\nradius and the square turned by 45° (`|dx| + |dy| <= round(r · √2)`).\nCloser to a disk than the square, cheaper than a large disk.",
+          "type": "string",
+          "const": "OCTAGON"
+        },
+        {
+          "description": "The square and the square turned by 45° together: eight points,\nreaching `round(r · √2)` up, down and to the sides.",
+          "type": "string",
+          "const": "STAR"
+        },
+        {
+          "description": "The centre row and column only (4-connectivity); with a width and\nheight arms of different lengths.",
           "type": "string",
           "const": "CROSS"
+        },
+        {
+          "description": "A horizontal line of `2 · radius + 1` pixels (0°): joins or keeps\nstructures that run from left to right.",
+          "type": "string",
+          "const": "LINE_HORIZONTAL"
+        },
+        {
+          "description": "A vertical line (90°): joins or keeps structures that run from top\nto bottom.",
+          "type": "string",
+          "const": "LINE_VERTICAL"
+        },
+        {
+          "description": "A diagonal line from the lower left to the upper right (45°).",
+          "type": "string",
+          "const": "LINE_DIAGONAL45"
+        },
+        {
+          "description": "A diagonal line from the upper left to the lower right (135°).",
+          "type": "string",
+          "const": "LINE_DIAGONAL135"
+        }
+      ]
+    },
+    "MorphologyMorphologicalTransformationKernelSizingSettings": {
+      "description": "How the size of the kernel is given.",
+      "oneOf": [
+        {
+          "description": "One radius for every direction: the kernel reaches `radius` pixels\nfrom its centre pixel, `2 · radius + 1` across.\n\nAt most an analysis tile (4096 px) across: a kernel never sees\nfurther. Lines, squares, rectangles and crosses take the same time\nat any size; a disk, ellipse, diamond, octagon or star takes a pass\nover the image per row of the kernel, so a large one is slow.",
+          "type": "object",
+          "properties": {
+            "radius": {
+              "description": "How far the kernel reaches from its centre pixel, in pixels.\n0 is the centre pixel alone.",
+              "type": "integer",
+              "format": "uint",
+              "maximum": 2048,
+              "minimum": 0
+            },
+            "type": {
+              "type": "string",
+              "const": "RADIUS"
+            }
+          },
+          "required": [
+            "type",
+            "radius"
+          ]
+        },
+        {
+          "description": "A width and height of their own (Ellipse, Rectangle, Cross; the\nother shapes need both the same). A Rectangle of 1 x 61 is a\nvertical line, one of 61 x 1 a horizontal one.",
+          "type": "object",
+          "properties": {
+            "height": {
+              "description": "The height in pixels, an odd number like the width.",
+              "type": "integer",
+              "format": "uint",
+              "maximum": 4097,
+              "minimum": 1
+            },
+            "type": {
+              "type": "string",
+              "const": "KERNEL_SIZE"
+            },
+            "width": {
+              "description": "The width in pixels. Must be an odd number (1, 3, 5, ...), so\nthe kernel has a centre pixel - an even size would shift objects.",
+              "type": "integer",
+              "format": "uint",
+              "maximum": 4097,
+              "minimum": 1
+            }
+          },
+          "required": [
+            "type",
+            "width",
+            "height"
+          ]
         }
       ]
     },
@@ -5146,6 +5281,144 @@
         }
       ]
     },
+    "ObjectTransformObjectsSpanMissingSideSettings": {
+      "description": "What [`TransformFunction::Span`] does on a side without an object to reach.",
+      "oneOf": [
+        {
+          "description": "The area ends at the object's own outermost pixel on that side.",
+          "type": "string",
+          "const": "OWN_EDGE"
+        },
+        {
+          "description": "The object gives no area (in place: it is removed).",
+          "type": "string",
+          "const": "REMOVE"
+        }
+      ]
+    },
+    "ObjectTransformObjectsSplitCountSettings": {
+      "description": "How many parts [`TransformFunction::Split`] cuts an object into.",
+      "oneOf": [
+        {
+          "description": "Always this many parts.",
+          "type": "object",
+          "properties": {
+            "parts": {
+              "type": "integer",
+              "format": "uint",
+              "maximum": 1000,
+              "minimum": 1
+            },
+            "type": {
+              "type": "string",
+              "const": "MANUAL"
+            }
+          },
+          "required": [
+            "type",
+            "parts"
+          ]
+        },
+        {
+          "description": "The number of parts that fits the object's repeating pattern in `channel` best:\nthe channel's mean per column (per row for Rows) inside the object is a profile,\nand of `min_parts`..=`max_parts` the count whose part width repeats in it most\nclearly wins (see [`auto_split_count`]). For regular strips with visible gaps\nbetween them; with empty or touching parts (e.g. many blots) use Manual.",
+          "type": "object",
+          "properties": {
+            "channel": {
+              "description": "The channel whose pattern is looked at",
+              "$ref": "#/$defs/ImageChannelIdx"
+            },
+            "maxParts": {
+              "type": "integer",
+              "format": "uint",
+              "maximum": 1000,
+              "minimum": 2
+            },
+            "minParts": {
+              "type": "integer",
+              "format": "uint",
+              "maximum": 1000,
+              "minimum": 2
+            },
+            "type": {
+              "type": "string",
+              "const": "AUTO"
+            }
+          },
+          "required": [
+            "type",
+            "channel",
+            "minParts",
+            "maxParts"
+          ]
+        }
+      ]
+    },
+    "ObjectTransformObjectsSplitDirectionSettings": {
+      "description": "How [`TransformFunction::Split`] cuts an object.",
+      "oneOf": [
+        {
+          "description": "Strips side by side, cut along x (e.g. vertical lanes).",
+          "type": "string",
+          "const": "COLUMNS"
+        },
+        {
+          "description": "Strips one above the other, cut along y.",
+          "type": "string",
+          "const": "ROWS"
+        }
+      ]
+    },
+    "ObjectTransformObjectsSplitPlacementSettings": {
+      "description": "Where [`TransformFunction::Split`] puts its cuts.",
+      "oneOf": [
+        {
+          "description": "The parts side by side from the object's edge: the box divided evenly.",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "EVEN"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "The parts keep their width, the whole row of them is shifted by up to\nhalf a part to where `channel`'s bright content sits in the middle of\nthe parts and the dark gaps at the cuts (see [`fit_split_shift`]) -\ne.g. lanes that don't start right at the area's edge. A part shifted\nover the object's edge is cut there; the strip left over at the other\nedge belongs to no part. A flat channel keeps the even cuts.",
+          "type": "object",
+          "properties": {
+            "channel": {
+              "description": "The channel whose pattern the parts are fitted to",
+              "$ref": "#/$defs/ImageChannelIdx"
+            },
+            "type": {
+              "type": "string",
+              "const": "FIT_TO_CHANNEL"
+            }
+          },
+          "required": [
+            "type",
+            "channel"
+          ]
+        }
+      ]
+    },
+    "ObjectTransformObjectsSplitShapeSettings": {
+      "description": "What [`TransformFunction::Split`] divides.",
+      "oneOf": [
+        {
+          "description": "The object's bounding box: the cuts are straight lines across it (along y for\nColumns).",
+          "type": "string",
+          "const": "BOX"
+        },
+        {
+          "description": "The object's four corners - e.g. an area from Span on a tilted blot: the first and\nlast edge along the direction (top and bottom for Columns) are divided into equal\nshares, and each cut joins the points the same share along both, so the cuts lean\nfrom the one side's lean to the other's. The corners are the object's outermost\npixels towards its four corners; an object that isn't close to four-cornered (its\narea more than 10 % off theirs) is divided as a Box instead. Placement and Auto\ncount read the channel along the same leaning strips.",
+          "type": "string",
+          "const": "FOUR_CORNERS"
+        }
+      ]
+    },
     "ObjectTransformObjectsTransformFunctionSettings": {
       "description": "Each variant carries only the parameters it actually uses, so there's no shared field whose\nmeaning shifts depending on which function is selected (e.g. a \"factor\" that's a unitless\nmultiplier for `Scale` but a length in `size_unit` for `SnapArea`).",
       "oneOf": [
@@ -5343,6 +5616,114 @@
           },
           "required": [
             "type",
+            "margin",
+            "unit"
+          ]
+        },
+        {
+          "description": "Replaces the object with its filled bounding box, grown by `margin` on every side\n(clipped to the image) - e.g. a rectangular area around a band or a lane.",
+          "type": "object",
+          "properties": {
+            "margin": {
+              "description": "Margin added on every side of the bounding box",
+              "type": "number",
+              "format": "float",
+              "maximum": 65535,
+              "minimum": 0
+            },
+            "type": {
+              "type": "string",
+              "const": "BOUNDING_BOX"
+            },
+            "unit": {
+              "description": "Unit `margin` is expressed in",
+              "$ref": "#/$defs/SizeUnits"
+            }
+          },
+          "required": [
+            "type",
+            "margin",
+            "unit"
+          ]
+        },
+        {
+          "description": "Cuts the object into equal parts side by side - e.g. a blot's lane area into its\nlanes: its bounding box (or its four corners, see `shape`) is divided into `count`\nstrips of the same size (the pixels that don't divide evenly go to the later strips),\nand each part is the object's pixels in one strip. A strip without pixels of the\nobject gives no part.\n\nWrites no measurements: a part's place comes from its centroid (and from\nRelate Objects to the area it was cut from).",
+          "type": "object",
+          "properties": {
+            "count": {
+              "description": "How many parts: a fixed number, or found in the image",
+              "$ref": "#/$defs/ObjectTransformObjectsSplitCountSettings"
+            },
+            "direction": {
+              "description": "Columns: strips side by side (cut along x); Rows: strips one above the other",
+              "$ref": "#/$defs/ObjectTransformObjectsSplitDirectionSettings"
+            },
+            "placement": {
+              "description": "Where the cuts go: evenly from the object's edge, or shifted to fit a channel's pattern",
+              "$ref": "#/$defs/ObjectTransformObjectsSplitPlacementSettings"
+            },
+            "shape": {
+              "description": "Box: straight cuts across the bounding box; Four corners: cuts that lean with the object's sides",
+              "$ref": "#/$defs/ObjectTransformObjectsSplitShapeSettings"
+            },
+            "type": {
+              "type": "string",
+              "const": "SPLIT"
+            }
+          },
+          "required": [
+            "type",
+            "direction",
+            "shape",
+            "count",
+            "placement"
+          ]
+        },
+        {
+          "description": "Replaces the object with the four-cornered area from it to the nearest object of\n`reach_class` on either side - e.g. a blot's band row into the area from ladder to\nladder, following the blot when it is tilted:\n\n- The two short edges are the facing sides of the nearest `reach_class` object on\neach side (one beside the object, within its extent across): a straight line\nfitted to that side over the reached object's whole length, so a leaning ladder\ngives a leaning edge, placed `gap` in front of its pixels.\n- The two long edges are parallel lines square to the reached objects' mean lean\nthat hold all of the object's pixels, grown by `margin`. A band row's own outline\n(smears, weak lanes) says little about a tilt, the reached objects do. With no\nobject reached, they are the thinnest such strip (within 45°) instead.\n\nA side without such an object takes the object's own outermost pixel there (at the\nother side's lean, else square to the long edges), or removes the object - see\n`missing_side`. An untilted object without objects to reach gives its bounding box\ngrown by `margin` across.",
+          "type": "object",
+          "properties": {
+            "direction": {
+              "description": "Columns: reaches left and right; Rows: reaches up and down",
+              "$ref": "#/$defs/ObjectTransformObjectsSplitDirectionSettings"
+            },
+            "gap": {
+              "description": "Space left free in front of a reached object",
+              "type": "number",
+              "format": "float",
+              "maximum": 65535,
+              "minimum": 0
+            },
+            "margin": {
+              "description": "Added to both long edges (above and below for Columns)",
+              "type": "number",
+              "format": "float",
+              "maximum": 65535,
+              "minimum": 0
+            },
+            "missingSide": {
+              "description": "A side without an object to reach: the object's own edge, or no area at all",
+              "$ref": "#/$defs/ObjectTransformObjectsSpanMissingSideSettings"
+            },
+            "reachClass": {
+              "description": "The objects the area reaches to (e.g. the ladders)",
+              "$ref": "#/$defs/ObjectClass"
+            },
+            "type": {
+              "type": "string",
+              "const": "SPAN"
+            },
+            "unit": {
+              "description": "Unit `gap` and `margin` are expressed in",
+              "$ref": "#/$defs/SizeUnits"
+            }
+          },
+          "required": [
+            "type",
+            "direction",
+            "reachClass",
+            "missingSide",
+            "gap",
             "margin",
             "unit"
           ]
@@ -6402,6 +6783,31 @@
       "format": "uint32",
       "minimum": 0
     },
+    "PipelineSection": {
+      "description": "A titled run of a pipeline's steps (see `PipelineSettings::sections`).\nIts steps follow each other in the pipeline; a step is in one section\nat most.",
+      "type": "object",
+      "properties": {
+        "note": {
+          "description": "What a reader should know about them; empty for none.",
+          "type": "string"
+        },
+        "steps": {
+          "description": "Its steps, by id.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StepId"
+          }
+        },
+        "title": {
+          "description": "What the steps make, e.g. \"Ladder image\".",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "steps"
+      ]
+    },
     "PipelineSettings": {
       "type": "object",
       "properties": {
@@ -6427,6 +6833,13 @@
         "name": {
           "description": "Display name of the pipeline",
           "type": "string"
+        },
+        "sections": {
+          "description": "Titled runs of the steps, for reading the pipeline: \"Ladder image\"\nover steps 5-10. A run doesn't see them. Not written when empty.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PipelineSection"
+          }
         },
         "steps": {
           "description": "The steps which are execute in the given order when the pipeline runs",
@@ -6455,6 +6868,10 @@
         "id": {
           "$ref": "#/$defs/StepId",
           "default": 0
+        },
+        "note": {
+          "description": "Why the step is there, for readers (\"Tuned on the faint blots of\nimage 2\"). A run doesn't see it. Not written when empty.",
+          "type": "string"
         }
       },
       "oneOf": [
@@ -6597,13 +7014,6 @@
     "PlateSettings": {
       "type": "object",
       "properties": {
-        "groupingMode": {
-          "$ref": "#/$defs/GroupingMode"
-        },
-        "groupingRegex": {
-          "description": "The regex for `GroupingMode::Custom`, kept while another mode is\nselected. Its groups: 1 the well (`B03`), 2 the plate row (`B`), 3\nthe plate column (`03`), 4 the image number in the well (`01`).",
-          "type": "string"
-        },
         "plateSize": {
           "$ref": "#/$defs/PlateSize"
         },
@@ -6621,8 +7031,6 @@
         }
       },
       "required": [
-        "groupingMode",
-        "groupingRegex",
         "plateSize",
         "wellLayout",
         "wellImageOrder"
@@ -6663,9 +7071,13 @@
           "type": "string",
           "enum": [
             "CLASS",
-            "IMAGE",
-            "WELL"
+            "IMAGE"
           ]
+        },
+        {
+          "description": "The images of a group.",
+          "type": "string",
+          "const": "GROUP"
         },
         {
           "description": "All objects one line.",
@@ -6915,55 +7327,62 @@
       }
     },
     "ScriptExport": {
-      "description": "A script run after the entries before it, on their files:\n`<interpreter> <file> --input <output folder> --output <output folder>/<output>`,\nin the project folder.",
+      "description": "A script run after the entries before it, on their files: called as\n`<script> --input <output folder> --output <output folder>/<output>`.\nAn internal one runs in the app (sandboxed: reads only below\n`--input`, writes only below `--output`); a file one with its\ninterpreter, in the project folder.",
       "type": "object",
       "properties": {
-        "file": {
-          "description": "Relative to the project folder, inside `scripts/`.",
+        "code": {
+          "description": "The Python code of an `INTERNAL` script. Another runner ignores it: it\nis kept for switching back.",
           "type": "string"
         },
-        "language": {
-          "description": "Which interpreter - where it is installed is a setting of the\ncomputer (or server), never of the project.",
-          "$ref": "#/$defs/ScriptLanguage"
+        "file": {
+          "description": "A `PYTHON` or `R` script's file, relative to the project folder,\ninside `scripts/`. `INTERNAL` ignores it: it is kept for switching\nback.",
+          "type": "string"
         },
         "output": {
-          "description": "The subfolder of the export's output folder the script writes into;\n`\"\"`: the file name without its extension.",
+          "description": "The subfolder of the export's output folder the script writes into;\n`\"\"`: the file name without its extension (`script`, `script_2`, …\nfor internal ones).",
           "type": "string",
           "default": ""
+        },
+        "runner": {
+          "description": "Where it runs - for a file, where the interpreter is installed is a\nsetting of the computer (or server), never of the project.",
+          "$ref": "#/$defs/ScriptRunner"
         }
       },
       "required": [
-        "language",
-        "file"
+        "runner"
       ]
     },
-    "ScriptLanguage": {
-      "description": "See [`ScriptExport::language`].",
-      "type": "string",
-      "enum": [
-        "R",
-        "PYTHON"
+    "ScriptRunner": {
+      "description": "See [`ScriptExport::runner`].",
+      "oneOf": [
+        {
+          "description": "Python code stored in the project, run by the app itself.",
+          "type": "string",
+          "const": "INTERNAL"
+        },
+        {
+          "description": "A Python file, run by the installed Python.",
+          "type": "string",
+          "const": "PYTHON"
+        },
+        {
+          "description": "An R file, run by the installed `Rscript`.",
+          "type": "string",
+          "const": "R"
+        }
       ]
     },
     "ScriptSettings": {
-      "description": "Runs a user-written [Rhai](https://rhai.rs) script as a pipeline step.\n\nThe script sees the current tile as read-only constants:\n`image_width`, `image_height`, `tile_x`, `tile_y` and `image_bits`.\n`print(...)` writes to the log. `run(command, #{ params })` runs a\npipeline command on the current image, with the parameter names of the\nstep settings.\n\n# Examples\n\n```rhai\nprint(`Hello world from a ${image_width}x${image_height} tile`);\nrun(\"gaussian_blur\", #{ kernel_size: 5 });\n```",
+      "description": "Builds a part of the pipeline with a Python script.\n\nThe script runs once, before any image is opened, and its commands\n(`eva.gaussian_blur(kernel_size=5)`) take the step's place in the\npipeline - with the loops, conditions and calculations of Python around\nthem, and the step's own settings (`size = eva.param(5)`). They run as\nfast as the same steps. An image stands for what a command makes of it;\nits pixels and what is measured on it aren't known to the script.\n\n# Examples\n\n```python\nimport evanalyzer as eva\n\nsize = eva.param(3)\nimg = eva.gaussian_blur(kernel_size=size)\nbackground = eva.gaussian_blur(kernel_size=size * 5)\nimg - background\n```",
       "type": "object",
       "properties": {
-        "classes": {
-          "description": "Object classes the script creates or uses. Commands the script runs\nmay only use these classes, so the pipeline knows them without\nrunning the script.",
-          "type": "array",
-          "default": [],
-          "items": {
-            "$ref": "#/$defs/ObjectClass"
-          }
-        },
         "source": {
           "description": "Script source code",
           "type": "string",
-          "default": "print(`Hello world from a ${image_width}x${image_height} tile`);\n"
+          "default": "import evanalyzer as eva\n\nsize = eva.param(3)\neva.gaussian_blur(kernel_size=size)\n"
         },
         "values": {
-          "description": "The values set for the script's `param`s, by name - only those that\ndiffer from the default the script gives. The script declares its\nparams (`param max_rounds = 10;`); a value for a name it doesn't\ndeclare is ignored.",
+          "description": "The values set for the script's params, by name - only those that\ndiffer from the default the script gives. The script declares its\nparams (`max_rounds = eva.param(10)`); a value for a name it doesn't\ndeclare is ignored.",
           "type": "object",
           "additionalProperties": {
             "$ref": "#/$defs/ParamValue"
@@ -7905,13 +8324,21 @@
     },
     "TableSplit": {
       "description": "See [`DataExport::split`].",
-      "type": "string",
-      "enum": [
-        "NONE",
-        "IMAGE",
-        "WELL",
-        "FOLDER",
-        "CLASS"
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "NONE",
+            "IMAGE",
+            "FOLDER",
+            "CLASS"
+          ]
+        },
+        {
+          "description": "A file per group of images.",
+          "type": "string",
+          "const": "GROUP"
+        }
       ]
     },
     "ThresholdEntrySettings": {
@@ -7988,7 +8415,7 @@
       ]
     },
     "TileMergeSettings": {
-      "description": "Project-level setting to reassemble objects that a tiled analysis run\nsplit across an internal tile boundary (e.g. a whole organ/tissue region\non a whole-slide image) back into one correct object after every tile\nfinishes - see `docs/tile_merge_plan.md`.\n\n`enabled: true` (the default) - a user has no reason to know or care\nabout tiles, they just expect their objects to be detected correctly,\nwhich for a tiled run means split fragments merged back together. Every\nclass merges by default too (see `classes_to_not_merge`), so this is a\nworking, correct-by-default setup with nothing to configure. Set\n`enabled: false` to fully restore the old per-tile-only export path (a\ncomplete no-op, zero behavior change) - e.g. for a pipeline that only\never runs single-tile, where the extra buffering/matching pass is pure\noverhead.",
+      "description": "Project-level setting to reassemble objects that a tiled analysis run\nsplit across an internal tile boundary (e.g. a whole organ/tissue region\non a whole-slide image) back into one correct object after every tile\nfinishes.\n\n`enabled: true` (the default) - a user has no reason to know or care\nabout tiles, they just expect their objects to be detected correctly,\nwhich for a tiled run means split fragments merged back together. Every\nclass merges by default too (see `classes_to_not_merge`), so this is a\nworking, correct-by-default setup with nothing to configure. Set\n`enabled: false` to fully restore the old per-tile-only export path (a\ncomplete no-op, zero behavior change) - e.g. for a pipeline that only\never runs single-tile, where the extra buffering/matching pass is pure\noverhead.",
       "type": "object",
       "properties": {
         "classesToNotMerge": {
@@ -8033,9 +8460,9 @@
           "const": "CLASS"
         },
         {
-          "description": "The images of a well - see [`DataExport::group_regex`].",
+          "description": "The images of a group - see [`DataExport::group_regex`].",
           "type": "string",
-          "const": "WELL"
+          "const": "GROUP"
         },
         {
           "description": "The images of a folder.",
@@ -8621,29 +9048,35 @@
         "centerFilterClasses": {
           "description": "Additional label filters applied to center objects before tessellation.\n\nOnly center objects that carry all listed classes pass the filter.\nLeave empty to include all objects of `centers`.",
           "type": "array",
+          "default": [],
           "items": {
             "$ref": "#/$defs/ObjectClass"
           }
         },
         "centers": {
           "description": "Object class whose instances act as Voronoi seed points.",
-          "$ref": "#/$defs/ObjectClass"
+          "$ref": "#/$defs/ObjectClass",
+          "default": "UNSET"
         },
         "excludeAreasAtTheEdges": {
           "description": "Discard Voronoi regions that touch the image border.",
-          "type": "boolean"
+          "type": "boolean",
+          "default": false
         },
         "excludeAreasWithNoCenter": {
           "description": "Discard Voronoi regions whose originating center object was filtered out or missing.",
-          "type": "boolean"
+          "type": "boolean",
+          "default": false
         },
         "mask": {
           "description": "Object class used to spatially constrain the Voronoi areas.\n\nEach computed Voronoi region is intersected with the union of all mask objects,\ndiscarding pixels that fall outside the mask. Set to `Unset` to expand\nto the full image boundary instead.",
-          "$ref": "#/$defs/ObjectClass"
+          "$ref": "#/$defs/ObjectClass",
+          "default": "UNSET"
         },
         "maskFilterClasses": {
           "description": "Additional label filters applied to mask objects.\n\nOnly mask objects that carry all listed classes pass the filter.\nLeave empty to include all objects of `mask`.",
           "type": "array",
+          "default": [],
           "items": {
             "$ref": "#/$defs/ObjectClass"
           }
@@ -8651,28 +9084,20 @@
         "maxRadius": {
           "description": "Maximum expansion radius for a Voronoi region.\n\nPixels farther than this distance from the nearest seed center are excluded\nfrom the region. Use `0` or a negative value to disable the limit.",
           "type": "number",
-          "format": "float"
+          "format": "float",
+          "default": 0
         },
         "outputClass": {
           "description": "Object class assigned to the resulting Voronoi region ROIs.",
-          "$ref": "#/$defs/ObjectClass"
+          "$ref": "#/$defs/ObjectClass",
+          "default": "UNSET"
         },
         "unit": {
           "description": "Unit in which `max_radius` is expressed (e.g. pixels, nm, µm).",
-          "$ref": "#/$defs/SizeUnits"
+          "$ref": "#/$defs/SizeUnits",
+          "default": "PIXELS"
         }
-      },
-      "required": [
-        "centers",
-        "centerFilterClasses",
-        "mask",
-        "maskFilterClasses",
-        "outputClass",
-        "unit",
-        "maxRadius",
-        "excludeAreasAtTheEdges",
-        "excludeAreasWithNoCenter"
-      ]
+      }
     },
     "WatershedSettings": {
       "description": "A morphological segmentation algorithm that splits touching objects using distance topography.\n\n[Preprocessing] -> [Segment/Threshold] -> [Fill Holes] -> [Connected Components] -> [Watershed] -> [Extract Objects]\n\nThis is a faithful port of ImageJ's `Process > Binary > Watershed`\n(`MaximumFinder` applied to the Euclidean distance map). Touching objects that\n`ConnectedComponents` merged into a single blob are split at their \"necks\":\nthe distance map's local maxima are the seeds, maxima protruding less than\n`maximum_finder_tolerance` above the ridge connecting them to a higher maximum\nare merged, and a constrained flood draws 1-pixel watershed lines between the\nsurviving basins. The split blob is then re-labeled into separate instances.",

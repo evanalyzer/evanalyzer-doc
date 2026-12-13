@@ -239,20 +239,28 @@ REFRESH_PREVIEW = (1139, 20)     # in the preview group left of "Auto preview"
 COMPARE = (1110, 20)            # only with a breakpoint image, left of the preview group
 RUN = (1343, 20)
 MODE_IMAGES, MODE_PIPELINES, MODE_RESULTS = (34, 885), (104, 885), (175, 885)
-IMAGE_ROW = (200, 360)           # 6th image of the list: A03_02
+IMAGE_ROW = (200, 367)           # 7th image of the list: A04_01
+FIRST_IMAGE = (200, 187)
+REFRESH_LIST = (375, 103)        # at the end of the folder line
+LIST_GROUPS, LIST_SETTINGS = (318, 72), (372, 72)
 PICK_CY5 = (92, 142)             # the Pipelines area's 2nd row: CY5 spots
-STEPS_HEAD = (140, 72)           # the switcher head's pipeline: opens the pipeline list
-PIPELINES_EXPAND = (352, 72)     # ⌄ at the switcher head's end: the Pipelines area again
-PIPELINE_MENU_X = 348            # a hovered pipeline row's ⋯ (Pipelines area), after its eye
-STEP_Y = {1: 123, 2: 165, 3: 207, 4: 249, 5: 291, 6: 333, 7: 375, 8: 417}
-STEP_GUTTER_X, STEP_EXPAND_X, STEP_EYE_X, STEP_MENU_X = 34, 305, 327, 349   # hover buttons: ⤢, eye, ⋯ last
+PIPELINES_TITLE = (62, 72)       # the Pipelines area's title: folds it
+NEW_PIPELINE = (352, 72)         # + at the end of that line
+PIPELINE_MENU_X = 311            # a hovered pipeline row's ⋯ (Pipelines area), before its eye
+STEP_Y = {n: 255 + 42 * (n - 1) for n in range(1, 13)}   # below the Pipelines area with its four rows
+STEP_GUTTER_X, STEP_EXPAND_X, STEP_MENU_X, STEP_EYE_X = 40, 305, 327, 349   # hover buttons: note, ⤢, ⋯, eye last
 ADD_STEP = (68, 838)             # "+ Add step" at the steps panel's foot
 IMAGE_CENTER = (745, 450)
 OVERLAY_KNOB = (503, 838)
 EVA_VIEW = (70, 387)
-VIEW_COLORS = {"light": (423, 625), "dark": (482, 625), "dim": (539, 625)}
+VIEW_COLORS = {"light": (425, 652), "dark": (490, 652), "dim": (554, 652)}
 # The views sit in the top bar after the analysis' name ("dilution_series ▾").
-RESULTS_VIEW = {"list": (348, 20), "plate": (394, 20), "charts": (449, 20)}
+RESULTS_VIEW = {"list": (460, 20), "plate": (506, 20), "charts": (561, 20)}
+NEW_VIEW = (662, 20)             # + after the views
+ROWS_IMAGES = (584, 72)          # "A row per" Images
+CHART = {"boxplot": (577, 72), "scatter": (672, 72), "over time": (737, 72), "profile": (800, 72)}
+# The views follow the analysis' name - with a shorter one ("tracking", "neurons") they shift.
+SHORT_LIST, SHORT_CHARTS, SHORT_TRACKS, SHORT_NEW_VIEW = (420, 20), (522, 20), (581, 20), (624, 20)
 RESULTS_FULL, RESULTS_SPLIT = (1161, 20), (1260, 20)
 EXPORT = (1383, 20)
 CARD_BUTTON = (1277, 151)        # "Open well ›" / "Open image ›" on the right-hand card
@@ -336,8 +344,8 @@ def sc_series():
     project["pipelines"], project["meta"]["name"] = [], "Slide"
     (folder / "slide.evaproj").write_text(json.dumps(project, indent=2))
     start_app("--project", str(folder / "slide.evaproj"))
-    click(372, 72, wait=3)         # refresh the image list
-    click(200, 140, wait=5)        # the slide: asks which series
+    click(*REFRESH_LIST, wait=3)   # read the folder
+    click(*FIRST_IMAGE, wait=5)        # the slide: asks which series
     away()
     shot("screenshot-series")
 
@@ -347,22 +355,48 @@ def sc_images():
     open_image()
     away()
     shot("screenshot-images-list")
-    click(238, 72, wait=1.5)       # Plate
-    click(237, 243, wait=1.5)      # well C4
+    click(*LIST_GROUPS, wait=1.5)
     away()
     shot("screenshot-images-plate")
+    click(*LIST_SETTINGS, wait=1.5)
+    away()
+    shot("screenshot-images-grouping")
+
+
+def sc_image_note():
+    open_project()
+    open_image()
+    hover(*IMAGE_ROW)
+    click(370, 367, wait=1.5)      # the row's ⋯
+    click(520, 440)
+    type_text("bubble in the lower left")
+    click(422, 502, wait=1.5)      # Leave out of the results
+    click(534, 400, wait=1.5)      # green
+    away()
+    shot("screenshot-images-note-marker")
+
+
+def sc_image_marker():
+    """The Marker tool's values on a spot."""
+    open_project()
+    open_image()
+    click(*ANNOTATE, wait=1.5)
+    key("k")
+    scroll(*IMAGE_CENTER, 8)
+    click(679, 477, wait=1.5)      # a spot
+    shot("screenshot-image-measure-points")
 
 
 def sc_image_ortho():
     start_app("--project", str(ZSTACK_PROJECT))
-    click(200, 140, wait=5)        # the z-stack
+    click(*FIRST_IMAGE, wait=5)        # the z-stack
     for _ in range(23):            # Z › up to plane 24 of 48
-        click(809, 838, wait=0.15)
+        click(773, 838, wait=0.15)
     sleep(2)
-    click(932, 838, wait=3)        # Orthogonal views
+    click(828, 838, wait=3)        # Orthogonal views
     hover(1300, 880)
     shot("screenshot-image-ortho")
-    click(1001, 838, wait=25)      # 3D view (the bar is wider with the orthogonal views); it
+    click(800, 838, wait=25)       # 3D view; it
     drag_steps((700, 450), (16, -24))   # turns only once the volume is loaded - in software
     drag_steps((700, 450), (16, -24))   # rendering that takes a while
     hover(1300, 880)
@@ -371,13 +405,13 @@ def sc_image_ortho():
 
 def sc_image_rgb():
     start_app("--project", str(RGB_PROJECT))
-    click(372, 72, wait=3)         # read the folder
-    click(200, 140, wait=5)        # the H&E section
+    click(*REFRESH_LIST, wait=3)   # read the folder
+    click(*FIRST_IMAGE, wait=5)        # the H&E section
     away()
     shot("screenshot-image-rgb")
     click(*MODE_PIPELINES, wait=1.5)
     click(92, 112, wait=1)         # the Pipelines area's only row: Nuclei
-    click(89, STEP_Y[1], wait=1.5) # Color Filter opens on the line: its colour range editor
+    click(80, 165, wait=1.5)       # Color Filter opens on the line: its colour range editor
     away()
     shot("screenshot-color-filter-editor")
 
@@ -385,10 +419,10 @@ def sc_image_rgb():
 def sc_file_dialog():
     open_project()
     key("ctrl+o", wait=2)          # EVA › Open…
-    click(565, 120, wait=1.5)      # "data" in the path
-    click(328, 585, wait=1.5)      # Add this folder: a place of its own
-    click(300, 143, wait=1.5)      # back to the place Project
-    hover(320, 279)                # the new place shows its ×
+    click(566, 196, wait=1.5)      # "data" in the path
+    click(328, 662, wait=1.5)      # Add this folder: a place of its own
+    click(300, 220, wait=1.5)      # back to the place Project
+    hover(320, 368)                # the new place shows its ×
     shot("screenshot-file-dialog", 0.5)
     key("Escape")
 
@@ -405,15 +439,16 @@ def sc_go_to_image():
 def sc_image_panel():
     open_project()
     open_image()
-    click(1220, 376)               # CY5 in the Image panel
-    click(1265, 662)               # Values ›
+    click(1212, 145, wait=1.5)     # CY5 in the Image section
+    click(1400, 235, wait=1.5)     # the histogram's ⌄: larger, with its values
     away()
     shot("screenshot-image-panel")
-    click(340, 524, wait=1)        # All metadata ›
+    click(60, 845, wait=1.5)       # Image info
+    click(80, 702, wait=1.5)       # Note & marker
     away()
     shot("screenshot-image-meta")
-    click(362, 429, wait=1)        # Less ‹
-    click(31, 744, wait=1)         # CY7's color swatch
+    click(80, 533, wait=1)         # fold it again
+    click(48, 760, wait=1.5)       # CY7 in Channels: its color and emission
     away()
     shot("screenshot-image-channel-color")
 
@@ -454,7 +489,7 @@ def sc_add_step_trackers():
     click(*ADD_STEP, wait=1.5)
     click(855, 181)                # Object chip off
     click(952, 181, wait=1.5)      # Measure chip off: Dataset's four trackers are left
-    click(600, 310, wait=1)        # Track LAP
+    click(600, 346, wait=1)        # Track LAP
     hover(700, 600, wait=1.5)
     shot("screenshot-add-step-trackers")
 
@@ -488,7 +523,7 @@ def sc_colors():
 
 def sc_palette():
     pipeline_cy5(with_preview=False)
-    click(142, 838)                # "Ctrl K" at the steps panel's foot
+    click(135, 838, wait=1.5)      # "Ctrl K" at the steps panel's foot
     type_text("min")
     away()
     shot("screenshot-command-palette")
@@ -498,8 +533,8 @@ def sc_palette():
 def sc_tuning():
     pipeline_cy5()
     hover(200, STEP_Y[8])
-    click(STEP_MENU_X, STEP_Y[8])
-    click(213, 595, wait=1.5)      # ⋯ › Pin settings to Tuning: all settings of ClassifyObjects
+    click(STEP_MENU_X, STEP_Y[8], wait=1.5)
+    click(183, 622, wait=1.5)      # ⋯ › Pin settings to Tuning: all settings of ClassifyObjects
     away()
     shot("screenshot-tuning")
 
@@ -508,25 +543,24 @@ def sc_compare():
     pipeline_cy5()
     click(STEP_GUTTER_X, STEP_Y[4])          # breakpoint: stop
     preview()
-    click(*COMPARE, wait=5)
+    click(*COMPARE, wait=8)
     away()
     shot("screenshot-compare")
 
 
 def sc_switcher():
     pipeline_cy5(with_preview=False)
-    click(*STEPS_HEAD)
+    click(*PIPELINES_TITLE, wait=1.2)        # fold the Pipelines area to the pipeline shown
     away()
     shot("screenshot-pipeline-switcher")
-    key("Escape")
-    click(*PIPELINES_EXPAND, wait=1.2)
-    click(322, 72, wait=1.5)       # + : New pipeline
+    click(*PIPELINES_TITLE, wait=1.2)
+    click(*NEW_PIPELINE, wait=1.5)
     away()
     shot("screenshot-add-pipeline-dialog")
     key("Escape", wait=1)          # Cancel - a pipeline is only made on Add
     hover(150, PICK_CY5[1])
     hover(PIPELINE_MENU_X, PICK_CY5[1])
-    click(PIPELINE_MENU_X, PICK_CY5[1])   # CY5's ⋯
+    click(PIPELINE_MENU_X, PICK_CY5[1], wait=1.2)   # CY5's ⋯
     click(214, 227, wait=2)        # Focus on this pipeline (2nd item)
     away()
     shot("screenshot-pipeline-focus")
@@ -534,16 +568,16 @@ def sc_switcher():
 
 def sc_classes():
     pipeline_cy5(with_preview=False)
-    click(1410, 72)                # Classes ⋯
+    click(1410, 325, wait=1.2)     # Classes ⋯
     shot("screenshot-classification")
     key("Escape")
-    hover(1250, 174)
-    hover(1408, 174)               # the ⋯ takes a click only once the pointer rests on it
-    click(1408, 174)               # cy5@spot's ⋯
-    click(1296, 228, wait=1.5)     # Edit name, color, …
+    hover(1250, 424)
+    hover(1386, 424)               # the ⋯ takes a click only once the pointer rests on it
+    click(1386, 424, wait=1.2)     # cy5@spot's ⋯
+    click(1298, 481, wait=1.5)     # Edit name, color, …
     away()
     shot("screenshot-class-settings")
-    click(860, 413, wait=1)        # Results: Intermediate - not applied, Cancel follows
+    click(826, 580, wait=1)        # Results: Intermediate - not applied, Cancel follows
     away()
     shot("screenshot-class-results")
     key("Escape")
@@ -552,9 +586,9 @@ def sc_classes():
 def sc_annotate():
     pipeline_cy5()
     click(*ANNOTATE)
-    click(875, 74)                 # Paint as
-    click(916, 247)                # 05 tetraspeck@bead
-    click(676, 74)                 # Brush (the bar re-lays out once a class is picked)
+    click(965, 73, wait=1.2)       # Paint as
+    click(985, 247, wait=1.2)      # 05 tetraspeck@bead
+    click(731, 73)                 # Brush (the bar re-lays out once a class is picked)
     path = [(600, 420), (620, 430), (650, 445), (680, 455), (710, 470), (740, 480), (770, 500),
             (790, 520), (800, 545), (795, 570), (775, 590), (745, 600), (715, 598), (690, 585),
             (670, 565), (655, 540), (640, 515), (625, 490), (612, 465), (604, 440)]
@@ -567,12 +601,14 @@ def sc_objects():
     open_project()
     open_image()
     preview()
-    click(1250, 812, wait=1.5)     # 2nd object of the list
+    click(1250, 640, wait=1.5)     # 2nd object of the list
+    click(1178, 726, wait=1.5)     # Details ›
     away()
     shot("screenshot-roi-list")
-    click(1410, 677)               # Objects ⋯
+    key("Escape")
+    click(1410, 554, wait=1.2)     # Objects ⋯
     shot("screenshot-objects-menu")
-    click(1240, 715, wait=1.5)     # Show as a table
+    click(1240, 710, wait=1.5)     # Show as a table
     click(915, 557)
     type_text("area > 40", wait=1.5)
     away()
@@ -586,8 +622,8 @@ def sc_settings():
     click(93, 322, wait=1.5)       # Project settings…
     hover(700, 899)
     shot("screenshot-project-settings")
-    click(1070, 147)               # fold General
-    click(1070, 238, wait=1)       # open Object merging
+    click(1230, 72)
+    type_text("merge", wait=1.5)   # searched: Merge objects across tiles
     hover(700, 899)
     shot("screenshot-project-settings-cross-tile-merging")
 
@@ -606,39 +642,27 @@ def sc_dialogs():
     shot("screenshot-save-as-template")
 
 
-# The Deep-Learning tab of the training panel (spot project, panel scrolled
-# to its end so INPUT ... DEVICE show).
-DL_TAB = (1345, 118)
-DL_REFERENCE = (1270, 375)       # Reference channel field; its menu: None, Spots, Serum
-DL_REFERENCE_SERUM = (1180, 461)
-DL_SPOT_CLASS = (1270, 487)      # (moves down once a reference channel is set)
-DL_SPOT_CLASS_SPOT = (1175, 547)
-DL_AREA_CLASS = (1270, 567)
-DL_AREA_CLASS_AREA = (1195, 679)
-DL_MODEL_NAME, DL_TRAIN = (1180, 833), (1401, 834)
-
-
 def sc_deep_learning():
     """Set up and train a SpotNet on the spot project: the tab ready to
     train, then training - progress, and the best epoch's spots as rings on
     the image (not on the serum aggregates)."""
     start_app("--project", str(SPOTS_PROJECT))
-    click(120, 209, wait=4)        # spots_01
+    click(200, 211, wait=4)        # spots_01 (the list has a marker row: its images start lower)
     click(*EVA)
     click(80, 448, wait=2)         # AI training…
-    click(*DL_TAB, wait=1.5)
-    scroll(1200, 500, -10)
-    click(*DL_REFERENCE)
-    click(*DL_REFERENCE_SERUM)
-    click(*DL_SPOT_CLASS)
-    click(*DL_SPOT_CLASS_SPOT, wait=1.5)
-    click(*DL_AREA_CLASS)
-    click(*DL_AREA_CLASS_AREA, wait=1.5)
+    click(1368, 118, wait=2)       # Deep-Learning
+    click(1070, 630, wait=1.5)     # LEARN FROM: Class (spots)
+    click(1028, 690, wait=1.5)     # spot
+    click(1254, 392, wait=1.5)     # IMAGES: Train in
+    click(1166, 505, wait=1.5)     # training area
+    click(994, 669, wait=1.5)      # With a reference channel
+    click(1270, 588, wait=1.5)     # Reference
+    click(1270, 648, wait=1.5)     # Serum
     hover(700, 899)
     shot("screenshot-ai-deep-learning")
-    click(*DL_MODEL_NAME)
+    click(1180, 828)               # Save as
     type_text("spots")
-    click(*DL_TRAIN)
+    click(1376, 828)               # Train
     sleep(75)                      # ~30 epochs on 4 CPU cores
     hover(700, 899)
     shot("screenshot-ai-deep-learning-training")
@@ -647,19 +671,19 @@ def sc_deep_learning():
 def sc_modules():
     pipeline_cy5(with_preview=False)
     hover(200, STEP_Y[1])
-    click(STEP_MENU_X, STEP_Y[1])
-    click(194, 366, wait=1.5)      # Create module
-    click(520, 159)
+    click(STEP_MENU_X, STEP_Y[1], wait=1.2)
+    click(183, 555, wait=2)        # Create module
+    click(670, 158)                # Name
     type_text("Spot detection")
-    click(680, 227)                # To
-    click(577, 443, wait=1.5)      # #8 ClassifyObjects
+    click(670, 226, wait=1.5)      # To
+    click(640, 444, wait=1.5)      # #8 ClassifyObjects
     hover(700, 899)
     shot("screenshot-create-module")
-    click(782, 377, wait=3)        # Create module
+    click(790, 376, wait=3)        # Create module
     hover(200, STEP_Y[1])
-    click(STEP_MENU_X, STEP_Y[1])
-    click(198, 236, wait=2)        # Edit this module
-    click(324, 162, wait=1.5)      # Settings
+    click(STEP_MENU_X, STEP_Y[1], wait=1.5)
+    click(170, 396, wait=2)        # Edit this module
+    click(324, 294, wait=2)        # Settings
     click(985, 72, wait=1.5)       # Parameters
     hover(700, 899)
     shot("screenshot-module-settings")
@@ -683,9 +707,10 @@ def sc_measurements():
     click(*MODE_PIPELINES, wait=1.5)
     click(*PICK_CY5, wait=1)
     preview()
-    click(1175, 192, wait=1)       # fold Image,
-    click(1180, 72, wait=1)        # Classes
-    click(1175, 549, wait=1.5)     # and Objects: room for the Measurements panel
+    click(1175, 838, wait=1.5)     # open Measurements,
+    click(1175, 72, wait=1)        # fold Image,
+    click(1175, 114, wait=1)       # Classes
+    click(1175, 156, wait=1.5)     # and Objects: room for it
     away()
     shot("screenshot-measurements-panel")
 
@@ -695,24 +720,28 @@ def sc_results_list():
     click(600, 227, wait=1)
     away()
     shot("screenshot-results-list")
-    click(150, 711)                # A row per
-    click(58, 646, wait=3)         # Images
-    click(38, 363, wait=1.5)       # untick Background (no objects: NaN rows)
-    click(150, 763)                # Aggregate
-    click(43, 762)                 # + Sum
-    key("Escape")
-    scroll(150, 410, -3)           # the class list down to tetraspeck@bead
-    click(38, 443, wait=2)         # untick it
+    click(*ROWS_IMAGES, wait=3)
+    click(312, 74, wait=1.5)       # Values & classes
+    click(40, 288, wait=2)         # + Sum
     away()
     shot("screenshot-results-table-view-group-by-image")
-    click(266, 794, wait=3)        # Transpose
+    click(1416, 72, wait=1.5)      # ⋯ of the table
+    click(1214, 108, wait=3)       # Classes as columns
     away()
     shot("screenshot-results-side-by-side")
+    stop_app()
+    results("list")
+    click(768, 72, wait=4)         # A row per: Coloc pairs
+    click(350, 210, wait=4)        # START FROM Coloc
+    click(312, 74, wait=1.5)       # Classes
+    click(40, 171, wait=4)         # without cy7@spot: it overlaps with nothing
+    away()
+    shot("screenshot-results-coloc-details-view")
 
 
 def sc_results_plate():
     results("plate")
-    click(787, 545, wait=2)        # well C4
+    click(750, 490, wait=2)        # well C4
     away()
     shot("screenshot-results-matrix-plate-view")
     click(*CARD_BUTTON, wait=0)    # Open well ›
@@ -729,9 +758,7 @@ def sc_results_plate():
     sleep(3)
     hover(*CARD_BUTTON, wait=1.2)
     hover(900, 760, wait=1)
-    click(150, 552)                # Square size
-    click(52, 671, wait=3)         # 128 px
-    click(894, 410, wait=1.5)
+    click(760, 480, wait=1.5)      # the tile in the middle
     hover(900, 600, wait=0.2)
     away()
     shot("screenshot-results-heatmap")
@@ -740,12 +767,18 @@ def sc_results_plate():
 def sc_results_charts():
     results("charts")
     shot("screenshot-results-histogram")
-    click(222, 113, wait=4)        # Boxplot
+    click(*CHART["boxplot"], wait=4)
     away()
     shot("screenshot-results-boxplot")
-    click(83, 173, wait=4)         # Scatter
-    click(150, 323)                # Y
-    click(66, 470, wait=4)         # Circularity
+    click(314, 74, wait=1.5)       # Look
+    click(1376, 72, wait=2)        # Save chart…
+    away()
+    shot("screenshot-results-boxplot-save")
+    key("Escape")
+    click(82, 74, wait=1)          # Value
+    click(*CHART["scatter"], wait=4)
+    click(315, 124, wait=1.5)      # Y axis
+    click(40, 290, wait=4)         # Perimeter [px]
     away()
     shot("screenshot-results-scatter")
 
@@ -758,7 +791,7 @@ def sc_results_split():
     shot("screenshot-results-split-list")
     click(*RESULTS_VIEW["plate"], wait=5)
     click(*RESULTS_SPLIT, wait=5)  # every view keeps its own Full / Split
-    click(475, 375, wait=4)        # well C5
+    click(440, 490, wait=4)        # a well in the middle
     away()
     shot("screenshot-results-split-plate")
     click(*RESULTS_FULL, wait=2)   # "split" is saved with the view: leave it off
@@ -766,22 +799,22 @@ def sc_results_split():
 
 def sc_results_on_image():
     results("list")
-    click(600, 227, wait=1)        # a row: its "Show on image ↗" appears at the end
-    click(1368, 229, wait=5)       # Show on image ↗
+    click(600, 580, wait=1)        # a row whose object sits mid-image: "Show on image ↗" at its end
+    click(1399, 580, wait=5)       # Show on image ↗
     away()
     shot("screenshot-results-on-image")
 
 
 def sc_results_views():
     results("plate")
-    click(551, 20, wait=1.5)       # + : NEW VIEW
-    click(620, 253, wait=3)        # A copy of the view shown (below List … Trees)
-    sh("xdotool", "mousemove", "579", "20", "click", "--repeat", "2", "--delay", "80", "1")
+    click(*NEW_VIEW, wait=1.5)     # + : NEW VIEW
+    click(760, 253, wait=3)        # A copy of the view shown (below List … Trees)
+    sh("xdotool", "mousemove", "692", "20", "click", "--repeat", "2", "--delay", "80", "1")
     sleep(1)                       # double-click: rename it
     key("ctrl+a")
     type_text("Wells by count")
     key("Return", wait=1.5)
-    click(706, 20, wait=1.5)       # + again, now after the renamed view
+    click(815, 20, wait=1.5)       # + again, now after the renamed view
     hover(820, 300)
     shot("screenshot-results-views")
 
@@ -799,26 +832,26 @@ def sc_results_delete():
 
 def sc_results_tracks():
     start_app("--project", str(TRACKS_PROJECT))
-    click(372, 72, wait=3)         # read the folder: the viewer needs the image list
-    click(200, 140, wait=4)
+    click(*REFRESH_LIST, wait=3)   # read the folder: the viewer needs the image list
+    click(*FIRST_IMAGE, wait=4)
     click(*MODE_RESULTS, wait=2)
     click(595, 148, wait=5)        # the analysis "tracking"
     # The views follow the analysis' name, "tracking" is shorter: they shift.
-    click(470, 20, wait=4)         # Tracks
+    click(*SHORT_TRACKS, wait=4)
     # The track numbers differ from run to run: sort by speed, take the fastest.
-    click(625, 125, wait=2)        # the head of VCL
-    click(150, 156, wait=4)        # the first row - a fast, straight mover
+    click(1012, 112, wait=2)       # the head of VCL
+    click(600, 143, wait=4)        # the first row - a fast, straight mover
     away()
     shot("screenshot-results-tracks")
     click(1119, 828, wait=8)       # Show in image
-    click(1307, 127, wait=1.5)     # Trail: Whole track
-    click(1121, 828, wait=4)       # the last time point
+    click(1314, 128, wait=1.5)     # Trail: Whole track
     away()
     shot("screenshot-results-tracks-split")
     click(*RESULTS_FULL, wait=2)
-    click(410, 20, wait=4)         # Charts
-    click(213, 173, wait=5)        # Over time
-    click(266, 446, wait=4)        # Individual tracks, faint
+    click(*SHORT_CHARTS, wait=4)
+    click(*CHART["over time"], wait=5)
+    click(314, 74, wait=1.5)       # Look
+    click(381, 223, wait=4)        # Individual tracks, faint
     away()
     shot("screenshot-results-over-time")
 
@@ -832,19 +865,20 @@ def neuron_results():
 
 def sc_image_ruler():
     start_app("--project", str(NEURONS_PROJECT))
-    click(200, 140, wait=6)        # A01_01: four neurons
+    click(*FIRST_IMAGE, wait=6)        # A01_01: four neurons
     click(*ANNOTATE)
     click(566, 74)                 # Ruler (L)
-    drag([(552, 267), (440, 222)])  # from the soma of the top-left neuron to a tip
+    drag([(520, 267), (408, 222)])  # from the soma of the top-left neuron to a tip
     hover(760, 790)
     shot("screenshot-image-ruler")
 
 
 def sc_results_trees():
     neuron_results()
-    click(513, 20, wait=2)         # + New view
-    click(553, 216, wait=5)        # Trees
-    click(80, 158, wait=4)         # the second neuron of the list
+    click(*SHORT_NEW_VIEW, wait=2) # + New view
+    click(700, 216, wait=5)        # Trees
+    hover(60, 240)
+    click(60, 240, wait=4)         # the second neuron of the list
     hover(1300, 880)
     shot("screenshot-results-trees")
 
@@ -857,20 +891,20 @@ def sc_results_profile():
     click(173, 223, wait=2)        # map2@skeleton
     click(400, 600, wait=1.5)      # close the list
     click(100, 167, wait=5)        # a skeleton of A01_01
-    click(410, 20, wait=5)         # Charts (the layout goes back to Full)
-    click(150, 180, wait=4)        # Profile (2nd row of tiles): sholl_01 - the class's band, the selected curve
+    click(*SHORT_CHARTS, wait=5)  # (the layout goes back to Full)
+    click(*CHART["profile"], wait=4)   # sholl_01 - the class's band, the selected curve
     hover(1300, 880)
     shot("screenshot-results-profile")
 
 
 def sc_results_paths():
     start_app("--project", str(TRACKS_PROJECT))
-    click(372, 72, wait=3)         # read the folder: the viewer needs the image list
-    click(200, 140, wait=4)
+    click(*REFRESH_LIST, wait=3)   # read the folder: the viewer needs the image list
+    click(*FIRST_IMAGE, wait=4)
     click(*MODE_RESULTS, wait=2)
     click(595, 148, wait=5)        # the analysis "tracking"
-    click(513, 20, wait=2)         # + New view
-    click(553, 188, wait=6)        # Paths
+    click(*SHORT_NEW_VIEW, wait=2) # + New view
+    click(700, 188, wait=6)        # Paths
     hover(1300, 880)
     shot("screenshot-results-paths")
 
@@ -887,7 +921,7 @@ def sc_run():
     away()                         # else the eye under the pointer shows its "Hide" tip
     shot("screenshot-analysis-running", 0)
     wait_for_run_button()
-    shot("screenshot-analysis-finished", 0.3)
+    shot("screenshot-analysis-finished", 2)
 
 
 def pixel_luma(x, y):
@@ -905,7 +939,7 @@ def wait_for_run_button(timeout=120):
     (while it runs, the bar shows the light progress pill there)."""
     end = time.time() + timeout
     while time.time() < end:
-        if pixel_luma(RUN[0] - 25, RUN[1]) < 80:
+        if pixel_luma(RUN[0] - 35, RUN[1]) < 80:
             return
         sleep(0.3)
     print("  (the analysis didn't finish in time)")
@@ -971,13 +1005,173 @@ def sc_exports_this_view():
     shot("screenshot-exports-this-view")
 
 
+# The two scripts of the docs' "Your first script" (scripting/first-script.md).
+SCRIPT_PARAMS = """\
+# Finds bright spots.
+import evanalyzer as eva
+
+blur = eva.param(5, name="Blur size")
+method = eva.param_choice(
+    "otsu", ["otsu", "li", "triangle"], name="Method")
+min_size = eva.param(5, name="Smallest object")
+
+eva.gaussian_blur(kernel_size=blur)
+eva.threshold(thresholds=[
+    {"method": method, "segmentation_class": 1},
+])
+eva.connected_components(min_size=min_size)
+eva.extract_objects(class_mapping=[
+    {"segmentation_class": 1, "object_class": 1},
+])
+"""
+SCRIPT_LOOP = """\
+# Sorts bright areas into classes, one per threshold.
+import evanalyzer as eva
+
+channel = eva.param_channel(0, name="Channel")
+first = eva.param(400, name="First threshold")
+distance = eva.param(400, name="Distance")
+count = eva.param(3, name="Number of thresholds")
+
+for i in range(count):
+    number = i + 1
+    eva.load_channel(channel=channel)
+    eva.threshold(thresholds=[{
+        "method": "manual",
+        "min_threshold": first + i * distance,
+        "segmentation_class": number,
+    }])
+    eva.connected_components(min_size=5)
+    eva.extract_objects(class_mapping=[{
+        "segmentation_class": number,
+        "object_class": number,
+    }])
+
+print(f"{count} thresholds, the last one at {first + (count - 1) * distance}")
+"""
+SCRIPT_STEP = (120, 165)         # the only step of the only pipeline
+
+
+def script_project(source):
+    """A copy of the demo project with one pipeline of one Script step, the
+    image open and only its channel (CY7) shown."""
+    project = json.loads(PROJECT.read_text())
+    project["pipelines"] = [{
+        "id": 1, "name": "Spots", "description": "", "imageSource": {"channel": 0}, "enabled": True,
+        "steps": [{"id": 1, "enabled": True, "command": {"type": "SCRIPT", "source": source}}]}]
+    for image in project["images"]["list"].values():
+        for number, channel in image["series"]["0"]["channels"].items():
+            channel["visible"] = number == "0"
+    path = DATA / "ev_plate_script.evaproj"
+    path.write_text(json.dumps(project, indent=2))
+    start_app("--project", str(path))
+    open_image()
+    click(*MODE_PIPELINES, wait=1.5)
+    click(92, 112, wait=1)         # the pipeline Spots
+    click(*SCRIPT_STEP, wait=1.5)  # its Script step opens on the line
+
+
+def sc_script():
+    """The Script step's card with three settings, and its code editor."""
+    script_project(SCRIPT_PARAMS)
+    preview()
+    away()
+    shot("screenshot-script-params")
+    click(334, 370, wait=2)        # Edit
+    away()
+    shot("screenshot-script-editor")
+
+
+def sc_script_debugger():
+    """Paused in the second round of a loop, with the variables open."""
+    script_project(SCRIPT_LOOP)
+    click(334, 395, wait=2)        # Edit
+    click(60, 279, wait=1)         # line 12, eva.threshold: a stop
+    click(411, 835, wait=7)        # Preview: pauses in the first round
+    click(35, 803, wait=6)         # Continue: the second one
+    click(225, 803, wait=1.5)      # Variables
+    click(*COMPARE, wait=6)        # the line's image beside the original
+    away()
+    shot("screenshot-script-debugger")
+
+
+def sc_breakpoint():
+    """Paused at a stop on Threshold, its mask compared with the original."""
+    pipeline_cy5()
+    key("o")                       # objects off: they'd cover the mask
+    click(STEP_GUTTER_X, STEP_Y[4])
+    preview()
+    click(300, 808, wait=1.5)      # Breakpoint image
+    click(274, 858, wait=1.5)      # Segmentation
+    click(*COMPARE, wait=8)
+    away()
+    shot("screenshot-breakpoint")
+
+
+def sc_sections():
+    """A copy of the project whose CY5 pipeline has sections and notes."""
+    project = json.loads(PROJECT.read_text())
+    pipeline = project["pipelines"][1]
+    ids = [s["id"] for s in pipeline["steps"]]
+    pipeline["steps"][3]["note"] = "250 keeps the faint EVs of the dilution series."
+    pipeline["sections"] = [
+        {"title": "Even out the image", "note": "Removes the background, then smooths twice.", "steps": ids[:3]},
+        {"title": "Find the spots", "note": "", "steps": ids[3:6]},
+        {"title": "Make objects", "note": "", "steps": ids[6:]}]
+    path = DATA / "ev_plate_sections.evaproj"
+    path.write_text(json.dumps(project, indent=2))
+    start_app("--project", str(path))
+    open_image()
+    click(*MODE_PIPELINES, wait=1.5)
+    click(*PICK_CY5, wait=1)
+    preview()
+    click(58, 638, wait=1.5)       # fold the last section
+    away()
+    shot("screenshot-sections")
+
+
+def sc_export_script():
+    """An export whose script runs in the app, after a test run."""
+    code = """\
+import argparse
+from pathlib import Path
+
+import pandas as pd
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--input", required=True)
+parser.add_argument("--output", required=True)
+args = parser.parse_args()
+
+objects = pd.read_csv(Path(args.input) / "objects.csv")
+summary = objects.groupby("image")["area_px"].agg(["count", "mean"])
+summary.to_csv(Path(args.output) / "summary.csv")
+print(summary)
+"""
+    project = json.loads(PROJECT.read_text())
+    project["exports"] = [{"id": 1, "name": "Spot summary", "entries": [
+        {"kind": "DATA", "outputs": ["OBJECTS"]},
+        {"kind": "SCRIPT", "runner": "INTERNAL", "code": code}]}]
+    path = DATA / "ev_plate_export.evaproj"
+    path.write_text(json.dumps(project, indent=2))
+    start_app("--project", str(path))
+    key("ctrl+4", wait=2)
+    click(150, 114, wait=1.5)      # the export
+    click(500, 250, wait=1.5)      # its script
+    click(1262, 361, wait=2)       # Edit
+    key("ctrl+Return", wait=6)     # Test run
+    away()
+    shot("screenshot-export-script")
+
+
 SCENES = {
-    "images": sc_images, "image-panel": sc_image_panel, "image-ortho": sc_image_ortho, "image-rgb": sc_image_rgb, "go-to-image": sc_go_to_image, "file-dialog": sc_file_dialog, "workspace": sc_workspace, "pipeline": sc_pipeline,
+    "images": sc_images, "image-panel": sc_image_panel, "image-note": sc_image_note, "image-marker": sc_image_marker, "image-ortho": sc_image_ortho, "image-rgb": sc_image_rgb, "go-to-image": sc_go_to_image, "file-dialog": sc_file_dialog, "workspace": sc_workspace, "pipeline": sc_pipeline,
     "pick-pipeline": sc_pick_pipeline, "add-step": sc_add_step,
     "add-step-trackers": sc_add_step_trackers, "step-menu": sc_step_menu,
     "eva-menu": sc_eva_menu, "colors": sc_colors, "palette": sc_palette, "tuning": sc_tuning,
     "compare": sc_compare, "switcher": sc_switcher, "classes": sc_classes, "annotate": sc_annotate,
-    "objects": sc_objects, "measurements": sc_measurements, "settings": sc_settings, "dialogs": sc_dialogs, "deep-learning": sc_deep_learning, "modules": sc_modules,
+    "objects": sc_objects, "script": sc_script, "script-debugger": sc_script_debugger,
+    "breakpoint": sc_breakpoint, "sections": sc_sections, "measurements": sc_measurements, "settings": sc_settings, "dialogs": sc_dialogs, "deep-learning": sc_deep_learning, "modules": sc_modules,
     "results-list": sc_results_list, "results-plate": sc_results_plate, "results-charts": sc_results_charts,
     "results-split": sc_results_split, "results-on-image": sc_results_on_image,
     "results-views": sc_results_views, "results-delete": sc_results_delete,
@@ -986,7 +1180,7 @@ SCENES = {
     "image-ruler": sc_image_ruler,
     "run": sc_run,                 # writes a second analysis: after the results scenes
     "exports": sc_exports,         # Run ▾ lists both analyses: after "run"
-    "exports-this-view": sc_exports_this_view, "about-system": sc_about_system,
+    "exports-this-view": sc_exports_this_view, "export-script": sc_export_script, "about-system": sc_about_system,
     "series": sc_series,
     "start-page": sc_start_page,
 }

@@ -7,7 +7,7 @@ set -e
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 CACHE="$ROOT/.cache/screenshots"
 
-sudo apt-get install -y xvfb xdotool imagemagick python3-numpy python3-tifffile \
+sudo apt-get install -y xvfb xdotool imagemagick python3-numpy python3-tifffile python3-pil python3-scipy \
   libxkbcommon-x11-0 libxcursor1 libxrandr2 libxi6 libgl1 libegl1 libfontconfig1
 
 # The demo data goes to /data/ev_plate (a short path that reads well in the

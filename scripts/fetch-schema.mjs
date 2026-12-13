@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Fetches the project/pipeline JSON schema from a pinned release tag of the
+// Fetches the project/pipeline JSON schema from a pinned commit of the
 // main EVAnalyzer app repo, so it's served on this docs site at a stable URL
 // and stays in sync with released versions - without floating on `main`.
 //
@@ -8,19 +8,16 @@
 // failing the build, so a GitHub outage never breaks a docs deploy. It only
 // hard-fails if there's no fallback copy at all (first-time setup).
 //
-// Bump REF deliberately (not "main") when the app repo ships a schema change
+// Bump APP_REF in app-ref.mjs deliberately (not "main") when the app repo ships a schema change
 // that should show up in the docs.
 
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { APP_REF, APP_REPO } from "./app-ref.mjs";
 
-const REPO = "evanalyzer/evanalyzer";
-// A commit of main (AI models on burn, SpotNet and deep-learning training):
-// pinned, so it doesn't float. Use a release tag once one has them.
-const REF = "bae039e977c3fabef87ebde2ccc8e16f474c50e4";
-const SCHEMA_PATH_IN_REPO = "docs/project.schema.json";
-const SOURCE_URL = `https://raw.githubusercontent.com/${REPO}/${REF}/${SCHEMA_PATH_IN_REPO}`;
+const SCHEMA_PATH_IN_REPO = "docs/reference/project.schema.json";
+const SOURCE_URL = `https://raw.githubusercontent.com/${APP_REPO}/${APP_REF}/${SCHEMA_PATH_IN_REPO}`;
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT_PATH = path.join(__dirname, "../public/schema/project.schema.json");
@@ -33,15 +30,15 @@ try {
 
   mkdirSync(path.dirname(OUT_PATH), { recursive: true });
   writeFileSync(OUT_PATH, JSON.stringify(parsed, null, 2) + "\n");
-  console.log(`[fetch-schema] Updated public/schema/project.schema.json from ${REPO}@${REF}`);
+  console.log(`[fetch-schema] Updated public/schema/project.schema.json from ${APP_REPO}@${APP_REF}`);
 } catch (err) {
   if (existsSync(OUT_PATH)) {
     console.warn(
-      `[fetch-schema] Could not refresh schema from ${REPO}@${REF} (${err.message}) - keeping the committed copy.`,
+      `[fetch-schema] Could not refresh schema from ${APP_REPO}@${APP_REF} (${err.message}) - keeping the committed copy.`,
     );
   } else {
     console.error(
-      `[fetch-schema] Could not fetch schema from ${REPO}@${REF} (${err.message}) and no committed fallback exists at ${OUT_PATH}.`,
+      `[fetch-schema] Could not fetch schema from ${APP_REPO}@${APP_REF} (${err.message}) and no committed fallback exists at ${OUT_PATH}.`,
     );
     process.exit(1);
   }

@@ -142,7 +142,7 @@ Runs a project's enabled [pipelines](/guide/pipelines/) over its images and writ
 | `--images <dir>`   | Scan this directory and use it as the project's image root before running. If omitted, the project's already-saved image list is used as-is |
 | `--threads <n>`    | Number of images to process in parallel. If omitted, EVAnalyzer picks the highest thread count that fits within available RAM and CPU cores. Never more than [`--max-threads`](#global-options) |
 | `--job-name <name>` | Name of the run: its results folder and `.evadb` file. Default: a random two-word name |
-| `--set <SETTING=VALUE>` | Change a step's setting for this run only (repeatable) - see [Changing settings with --set](#changing-settings-with---set) |
+| `--set <SETTING=VALUE>` | Change a step's setting for this run only (repeatable) - see [Changing settings with --set](#changing-settings-with-set) |
 | `--export <id or name>` | Run this [export](/guide/exports/) afterwards instead of those set to run after analysis (repeatable) |
 | `--no-exports` | Run no export afterwards |
 | `--allow-scripts` | Let the exports run their R / Python scripts without asking - see [Scripts](#scripts) |
@@ -265,7 +265,7 @@ Checks a project as a run would - a pre-flight step before starting a long headl
 | Argument | Description |
 | --- | --- |
 | `--project <path>` | Project file to check (required) - or a project template (`.evatemplate`), a module (`.evamodule`) or a folder of them, see below |
-| `--set <SETTING=VALUE>` | Check the project with a step's setting changed (repeatable), as [`analyze --set`](#changing-settings-with---set) would run it. The project file stays as it is |
+| `--set <SETTING=VALUE>` | Check the project with a step's setting changed (repeatable), as [`analyze --set`](#changing-settings-with-set) would run it. The project file stays as it is |
 | `--image <path>` | Templates and modules: an image to run a preview of each on |
 
 ```
@@ -367,7 +367,7 @@ Run this first when scripting `results export` - column ids are the values to pa
 
 ## results export
 
-Exports a results database to CSV, XLSX, or Parquet. `csv` and `xlsx` run on the same code as the app's [exports](/guide/exports/), so they write the same values in the same [table format 1](/guide/exports/#table-format-1): column names like `area_um2`, `intensity_mean_gray_ch1` or `coloc_with_nucleus`, lengths in µm unless `--length-unit nm`, and in XLSX an **About** sheet with each column's label and unit. Chart pictures aren't written by the CLI - use **Save chart…** in the GUI's [Charts](/guide/results/#charts).
+Exports a results database to CSV, XLSX, or Parquet. `csv` and `xlsx` run on the same code as the app's [exports](/guide/exports/), so they write the same values in the same [table format 2](/guide/exports/#table-format-2): column names like `area_um2`, `intensity_mean_gray_ch1` or `coloc_with_nucleus`, lengths in µm unless `--length-unit nm`, and in XLSX an **About** sheet with each column's label and unit. Chart pictures aren't written by the CLI - use **Save chart…** in the GUI's [Charts](/guide/results/#charts).
 
 To write a project's exports - several tables, heatmaps, drawn images, scripts - use [`export run`](#export) instead.
 
@@ -396,7 +396,7 @@ Notes about the export (a setting the table can't take, say) are printed as `Not
 
 ### Tracks
 
-`--tracks` writes the [tracks table](/guide/results/#tracks): a row per track with when it was seen, how far, fast and straight it moved, and the `--agg` statistics (default `avg`) of every numeric column over its time points. It can't be combined with `--group-by`; `--group-regex` sets the pattern of its well column.
+`--tracks` writes the [tracks table](/guide/results/#tracks): a row per track with when it was seen, how far, fast and straight it moved, and the `--agg` statistics (default `avg`) of every numeric column over its time points. It can't be combined with `--group-by`; `--group-regex` sets the pattern of its group column.
 
 | Argument | Description |
 | --- | --- |
@@ -415,7 +415,7 @@ Notes about the export (a setting the table can't take, say) are printed as `Not
 
 ### Exporting as a view
 
-`--view <name>` exports the results the way a [view](/guide/results/#views) of the project shows them - as **Export…** in the GUI does ([Export this view](/guide/exports/#export-this-view)). A List view gives its columns, classes, images, its [children and linked-object columns](/guide/results/#parents-and-children), its rows (a row per object, image, well, folder or [coloc pair](/guide/results/#coloc-pairs), with its values) and **Classes as columns**. A Tracks or Paths view gives its tracks, a chart the table behind it, a Trees view its measurements. `--project` names the `.evaproj` file the view belongs to; both are needed together. The name is matched ignoring case.
+`--view <name>` exports the results the way a [view](/guide/results/#views) of the project shows them - as **Export…** in the GUI does ([Export this view](/guide/exports/#export-this-view)). A List view gives its columns, classes, images, its [children and linked-object columns](/guide/results/#parents-and-children), its rows (a row per object, image, group, folder or [coloc pair](/guide/results/#coloc-pairs), with its values) and **Classes as columns**. A Tracks or Paths view gives its tracks, a chart the table behind it, a Trees view its measurements. `--project` names the `.evaproj` file the view belongs to; both are needed together. The name is matched ignoring case.
 
 ```sh
 ./evanalyzer cli results export xlsx --db results.evadb --out qc.xlsx \
@@ -496,7 +496,7 @@ It prints the export, the results and the folder, the progress, then each entry 
 
 ### Scripts
 
-On the command line there is nobody to ask: an export runs a script only from a trusted folder, a script allowed as it is, or with `--allow-scripts`. `--no-scripts` leaves scripts out; the tables and images are written either way. The interpreters are `Rscript` and `python3` (`python` on Windows) from the `PATH`, or those set in `settings.json` (`scriptInterpreters`). With `--remote`, scripts run on the server only if it allows them: `allow_scripts` in its `[workers]` settings (or `worker --allow-scripts`, with `--rscript` / `--python` for the interpreters) - off by default.
+On the command line there is nobody to ask: an export runs a script file only from a trusted folder, a script allowed as it is, or with `--allow-scripts`. Scripts that [run in the app](/guide/exports/#scripts-that-run-in-the-app) always run. `--no-scripts` leaves all scripts out; the tables and images are written either way. The interpreters are `Rscript` and `python3` (`python` on Windows) from the `PATH`, or those set in `settings.json` (`scriptInterpreters`). With `--remote`, script files run on the server only if it allows them: `allow_scripts` in its `[workers]` settings (or `worker --allow-scripts`, with `--rscript` / `--python` for the interpreters) - off by default.
 
 ### export trust
 
@@ -510,6 +510,25 @@ The folders and scripts exports may run without asking - the same list as **EVA 
 | `export trust revoke <folder or script>` | Takes the trust back (`--all`: every folder and script) |
 
 With `--remote`, paths are absolute paths on the server, and the trust is kept in your user folder there.
+
+## script check
+
+`script check` finds the problems of a [Python script](/scripting/overview/) without running it:
+
+```sh
+# The script of a Script step
+./evanalyzer cli script check my_script.py --pipeline
+
+# The script of an export
+./evanalyzer cli script check summary.py
+```
+
+It prints each problem with its line and column, or _"No problems"_. With a problem the command fails, so it can be used in scripts and CI.
+
+| Argument | Description |
+| --- | --- |
+| `<file>` | The Python file (required) |
+| `--pipeline` | Check it as the script of a [Script](/commands/image-processing/script/) step. Without it: as a script that an [export](/guide/exports/#scripts-that-run-in-the-app) runs in the app |
 
 ## train classifier
 
@@ -563,24 +582,25 @@ and at the end the kept epoch (_"…; kept epoch 43: found 41 of 45 held-back ob
 Everything left out takes the Deep-Learning tab's default, so a file names only what differs. A SpotNet of the spots of class 6 in channel 0, with channel 3 as reference channel:
 
 ```json
-{ "classes": { "objects": { "GLOBAL": 6 } }, "channels": [0, 3] }
+{ "sets": [ { "objects": { "GLOBAL": 6 }, "channels": [0, 3] } ] }
 ```
+
+With several sets, one model learns from all of them. A file of the older form with one `classes.objects` and `channels` still works.
 
 | Key | Default | Description |
 | --- | --- | --- |
 | `meta` | - | The model's `name` and description |
 | `model` | `"SPOT_NET"` | Which network |
 | `startFrom` | none | A model file to fine-tune |
-| `classes.objects` | - | The class of the spot annotations, e.g. `{"GLOBAL": 6}` |
+| `sets` | - | One entry per class of marked spots: `objects`, the class, e.g. `{"GLOBAL": 6}`, and `channels`, the spot channel and then the reference channel if there is one (`[0]`). Every set needs the same number of channels |
 | `classes.area` | none | The class of the training areas; none: every image counts as fully marked |
 | `classes.validation` | none | The class of the validation areas |
-| `channels` | `[0]` | The spot channel, then the reference channel if there is one |
 | `training.epochs` | `200` | Most epochs |
 | `training.patchesPerEpoch` | `64` | Crops per epoch |
 | `training.batchSize` | `8` | Crops per batch |
 | `training.patchSize` | `128` | Crop side in px |
 | `training.learningRate` | `0.001` | Adam's learning rate |
-| `training.augmentation` | all on | `rotate`, `flip` (true/false), `brightnessLow` / `brightnessHigh` (`0.7` / `1.4`), `maxChannelShift` (`3` px) |
+| `training.augmentation` | all on | `rotate`, `flip` (true/false), `brightnessLow` / `brightnessHigh` (`0.7` / `1.4`), `maxChannelShift` (`3` px); off unless set: `zoom`, `contrast`, `noise` |
 | `training.validation` | `{"AUTO": {"fraction": 0.2}}` | `AUTO` with the share of images held back, `"AREAS"` or `"OFF"` |
 | `training.patience` | `20` | Stop after this many epochs without a better check; `null`: run every epoch |
 | `seed` | `1` | The same data, settings and seed give the same model |
@@ -604,7 +624,7 @@ The step number here is its position in the pipeline. Up to 20 problems are list
 
 ## Automated Parameter Variation
 
-A common use case is running the same pipeline with multiple parameter sets. [`--set`](#changing-settings-with---set) changes a setting for one run without touching the project file, so a shell loop is enough:
+A common use case is running the same pipeline with multiple parameter sets. [`--set`](#changing-settings-with-set) changes a setting for one run without touching the project file, so a shell loop is enough:
 
 ```sh
 for size in 3 5 7 9; do
@@ -644,6 +664,7 @@ The project file is a JSON document following the EVAnalyzer schema. Key top-lev
 {
   "metadata": { "name": "My experiment", ... },
   "classification": { "classes": [...] },
+  "grouping": { "mode": "AUTO" },
   "plate": { ... },
   "images": { "root": "/path/to/images", "list": { ... } },
   "pipelines": [

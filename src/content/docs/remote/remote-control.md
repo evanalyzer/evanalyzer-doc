@@ -317,7 +317,7 @@ The server starts each worker with the user's home as working directory and an e
 - `max_connections` - logged-in client connections, all users together (one GUI or CLI is one connection). Further logins are refused with "try again later".
 - `max_pending_logins` (default 32) - connections that aren't logged in yet. Each has 10 s to log in and may send at most 64 KiB until then; further connections are refused, so connections that never log in can't use up the server.
 
-`[workers] max_job_minutes` cancels an analysis that runs longer (default: no limit). A [script](/commands/image-processing/script/) stops as soon as its analysis is cancelled - by this limit or by the user.
+`[workers] max_job_minutes` cancels an analysis that runs longer (default: no limit).
 
 After 5 wrong passwords (or unknown sessions) from one address, its next tries are refused without checking the password: after 1 s, then 2, 4, … up to 5 minutes. A successful login or 15 quiet minutes start over. IPv6 addresses count per /64 network.
 

@@ -34,7 +34,7 @@ Modules and their steps carry the module color - pink - and are marked with **�
 
 A module step shows the module's **parameters** - each with the same control (dropdown, number field, class picker, …) as the setting it controls, and a **?** with its help text. Every use of a module has its own parameter values.
 
-Its **⋯** menu has the usual step actions (**Settings**, **Disable**, **Breakpoint**, **Duplicate**, **Move up / down**, **Remove step**) and:
+Its **⋯** menu has the usual step actions (**Settings**, **Add note**, **Disable**, **Stop here**, **Duplicate**, **Move up / down**, **Delete step**) and:
 
 | Action               | What it does                                                                                                                   |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------ |

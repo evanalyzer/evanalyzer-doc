@@ -166,7 +166,7 @@ Steps that fit anywhere in a pipeline - see [Utility commands](#utility-commands
 
 | Command                                                | Purpose                                                       |
 | ------------------------------------------------------ | ------------------------------------------------------------- |
-| [Script](/commands/image-processing/script/)           | Run your own Rhai script, using the other commands            |
+| [Script](/commands/image-processing/script/)           | Write a part of the pipeline in Python ([Scripting](/scripting/overview/))|
 | [Save Image](/commands/object/save-image/)             | Write a control image of this point of the pipeline to disk   |
 | [Image Cache](/commands/image-processing/image-cache/) | Store or retrieve an image from cache slots                   |
 

@@ -140,7 +140,7 @@ Rows where a checkmark hides a gap like this carry a footnote.
 
 \*CellProfiler parallelizes across images within a single run, but real throughput on large images in practice means manually tiling images and orchestrating multiple CellProfiler instances yourself.
 
-\*\*[Script](/commands/image-processing/script/) steps are written in [Rhai](https://rhai.rs), a small embedded language - not Python, so no access to the Python package ecosystem.
+\*\*[Script](/commands/image-processing/script/) steps are written in a [subset of Python](/scripting/limits/) that EVAnalyzer runs itself, so they have no access to the Python package ecosystem. Scripts in an [export](/guide/exports/#script) can also run in an installed Python or R.
 
 ---
 

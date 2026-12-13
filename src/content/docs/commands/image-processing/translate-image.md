@@ -50,7 +50,7 @@ The rows are interpolated first, then the columns. A whole-pixel shift copies th
   "interpolation": "CUBIC", "padding": "REPLICATE", "padValue": 0.0 }
 ```
 
-A [script](/commands/image-processing/script/) runs it as `run("translate_image", image, #{ dy: 0.5, dx: -1.2 })`.
+A [script](/commands/image-processing/script/) runs it as `eva.translate_image(dy=0.5, dx=-1.25)`.
 
 ## References
 

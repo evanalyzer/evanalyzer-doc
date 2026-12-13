@@ -90,6 +90,7 @@ The panel has three parts:
 
 - **Columns** - **Find a column - area, mean, coloc…** searches all of them. **START FROM** sets a starting set of columns: **Basic** (image, class, area, circularity), **Shape** (area and every shape value), **Intensity** (the mean of every channel) or **Coloc** (overlap with each class). Below, the columns in foldable sections - **GENERAL**, **GEOMETRY**, **SHAPE**, the measurements, … -, each titled with how many are ticked (_"SHAPE · 1 of 12"_). While you search, every section is open.
   - **Intensity** is a grid: a row per channel (**Ch 0**, **Ch 1**, …), a column per value - **Mean**, **Sum**, **Min**, **Max**, **SD**, **Med**, **Q1**, **Q3**, **MAD**. Click a cell for one value; a click on a channel or a value ticks its whole row or column.
+  - **Centroid X** and **Centroid Y** <span class="evx-new">NEW</span>, each in px and nm - where the object lies in the image, from its top left corner.
   - **Measurements** <span class="evx-new">NEW</span> - the values of the pipeline's [measurement steps](/guide/pipelines/#measurement-steps), named _step ID · measurement_ (e.g. **coloc_01 · Pearson**). A measurement of the whole image shows the image's value in every row of that image. A measurement that points to another object - the nearest neighbour, the parent - has a second column **… · object**; click its cell to see that object.
   - The coloc columns ([Coloc columns](#coloc-columns)), and the **CHILDREN** and **LINKED OBJECTS** lists of [Parents and children](#parents-and-children).
 - **Images** - **All**, **Included** or **Left out** (the images [left out](#leaving-images-out)), and the **IMAGES** check list with a search.
@@ -99,7 +100,7 @@ Above the table, the view bar has **A row per**, **N rows** and the page; use th
 
 Click a row to select it; it stays highlighted. **Show on image ↗** - or a double-click - opens the object on its image: the image opens in the editor with the object marked, and a bar over it, **RESULTS · Row 12 of 200 ‹ › Back to results**, steps to the previous or next row's object or takes you back.
 
-![After Show on image ↗: the image with the object marked and the bar "RESULTS · Row 3 of 500 ‹ › Back to results ✕" at the top](../../../assets/screenshots/screenshot-results-on-image.png)
+![After Show on image ↗: the image with the object marked and the bar "RESULTS · Row 15 of 500 ‹ › Back to results ✕" at the top](../../../assets/screenshots/screenshot-results-on-image.png)
 
 ### Grouping and Aggregating Rows
 
@@ -107,11 +108,11 @@ Click a row to select it; it stays highlighted. **Show on image ↗** - or a dou
 
 - **Objects** - one row per object. There is no **Count** column then (it would be 1 in every row).
 - **Images** - one row per image and class.
-- **Wells** - one row per well and class. The wells come from the image names, by the project's plate grouping (see [Grouping images into wells](#grouping-images-into-wells)); they are listed in plate order. Images the pattern doesn't fit are in the row **No group**.
+- **Groups** - one row per group of images and class: the wells of a plate, or groups by name. They come from the image names, by the project's [grouping](#grouping-images-into-wells); wells are listed in plate order. Images the pattern doesn't fit are in the row **No group**.
 - **Folders** - one row per image folder and class. Images directly in the image folder are in the folder `(root)`.
 - **Coloc pairs** - when the analysis has colocalization partners, see [Coloc pairs](#coloc-pairs).
 
-With rows that group objects, the panel's **Values & classes** part has **OF THE OBJECTS IN EACH ROW** - _"Each column summed up over the objects of a row - a column per value."_: one or more of **Average**, **Minimum**, **Maximum**, **Std Dev**, **Sum**, **Median** and **Skewness**. Every numeric column is shown once per value picked (for example the area with **mean** and with **sum** below its name), so you can compare, say, average object size against total covered area per image. **Count** per well or folder is summed from the counts of its images.
+With rows that group objects, the panel's **Values & classes** part has **OF THE OBJECTS IN EACH ROW** - _"Each column summed up over the objects of a row - a column per value."_: one or more of **Average**, **Minimum**, **Maximum**, **Std Dev**, **Sum**, **Median** and **Skewness**. Every numeric column is shown once per value picked (for example the area with **mean** and with **sum** below its name), so you can compare, say, average object size against total covered area per image. **Count** per group or folder is summed from the counts of its images.
 
 Classes without objects in a row are left out; **Show classes without objects** gives them a row of zeros.
 
@@ -123,7 +124,7 @@ Classes without objects in a row are left out; **Show classes without objects** 
 
 **⋯ › Classes as columns** places the classes next to each other instead of below each other - handy when you want to compare classes per image, or paste the table into a spreadsheet that expects one column block per class.
 
-- With **A row per: Images** (or **Wells**, **Folders**), the table has **one row per image**, and for every class one block of columns (one column per measurement and value).
+- With **A row per: Images** (or **Groups**, **Folders**), the table has **one row per image**, and for every class one block of columns (one column per measurement and value).
 - With **A row per: Objects**, the n-th object of each class in an image shares row n, with one block of columns per class. A class with fewer objects in that image leaves its block empty in the extra rows. The image name is the first column, the class is given by the block.
 
 The **CLASSES** list decides which classes become column blocks.
@@ -158,11 +159,7 @@ The coloc settings are one setting for the List, the [Plate view](#plate-view) a
 
 **A row per: Coloc pairs** gives every object one row per partner it overlaps with: the object's own columns, then one set of measurement columns per partner class. A row built from a partner of one class shows a dash in the columns of every other partner class - those partners get rows of their own. Rows of the same object share a shading.
 
-<div class="evx-shot-todo">
-<strong>Coloc pairs</strong>
-<span>A row per: Coloc pairs - each object once per partner, partner columns per class, dashes in the other classes' columns.</span>
-<code>src/assets/screenshots/screenshot-results-coloc-details-view.png</code>
-</div>
+![A row per: Coloc pairs - each object once per partner, with the partner's columns per class and dashes in the other classes' columns](../../../assets/screenshots/screenshot-results-coloc-details-view.png)
 
 ### Parents and children
 
@@ -200,16 +197,12 @@ The charts:
 
 - **Histogram** bins the value and shows the object count per bin. Under **Look**: the number of **Bins**, **Counts on a log scale**, **Grid lines** and **Whole range**.
 - **Scatter** plots two values (**X** and **Y**). Large datasets are downsampled for drawing - **Points drawn** sets how many (**500**, **2 000**, **10 000** or **All**; _"2000 of 41227 objects plotted"_). **X on a log scale**, **Y on a log scale**, **Grid lines**. Click a point to see its object on its image.
-- **Boxplot** and **Bar** <span class="evx-new">NEW</span> draw a box (quartile box, median line, whiskers, outlier dots) or a bar (the mean with an error bar) per group. Under **Groups**: **A BOX PER** / **A BAR PER** **Class**, **Image**, **Well**, **Plate row** or **Plate column**; **A VALUE PER** **Object** or **Image - a dot each** (_"Each image one value: its objects' count, or the mean of the value over them - images compared, not objects."_); **BOXES SHOWN** / **BARS SHOWN** ticks which groups are drawn. A class without objects in an image counts as 0 there. Under **Look**: for bars the **ERROR BAR** **± SD**, **± SEM** or **95 % CI (Student's t)**; for boxes **Log scale**, **Mean (diamond)** and the **WHISKERS** **To 1.5 × IQR - the values beyond as dots** or **Min - max**; for both **Grid lines**, **A dot per image**, **n under each box** / **bar**, **% of control (the first box)** / **bar** and the **COLOURS** **A colour per group**, **One colour** or **Control dark, the others grey**. Below the chart, **NUMBERS** lists each box's n, median, quartiles, mean, SD and SEM; **Copy table** copies them. Click a box or bar for its numbers, its colour, **Reset its colour** and **Its objects in the List ›**.
-- **Over time** <span class="evx-new">NEW</span> follows a value through the frames of a time-lapse. Under **Groups**, a line per **Class**, **Image**, **Well** or **Track** ([tracked objects](/commands/dataset/track-lap/)). Under **Look**: each line's spread as a band - **Summary** **Mean ± SD** or **Median + IQR** -, **Grid lines**, **Relative to the first time point** (the change instead of the value), **Individual tracks, faint** (every track behind the lines). For results with divisions or fusions, **History** picks **Own track** (default: each track its own line) or **With parents'** (a line per cell from its first ancestor: a daughter's line starts with its mother's track) - with lines per **Track** or individual tracks. **Export data…** above the chart writes the lines' values per time point - it opens [Export this view](/guide/exports/#export-this-view).
+- **Boxplot** and **Bar** <span class="evx-new">NEW</span> draw a box (quartile box, median line, whiskers, outlier dots) or a bar (the mean with an error bar) per group. Under **Groups**: **A BOX PER** / **A BAR PER** **Class**, **Image**, **Group**, **Plate row** or **Plate column**; **A VALUE PER** **Object** or **Image - a dot each** (_"Each image one value: its objects' count, or the mean of the value over them - images compared, not objects."_); **BOXES SHOWN** / **BARS SHOWN** ticks which groups are drawn. A class without objects in an image counts as 0 there. Under **Look**: for bars the **ERROR BAR** **± SD**, **± SEM** or **95 % CI (Student's t)**; for boxes **Log scale**, **Mean (diamond)** and the **WHISKERS** **To 1.5 × IQR - the values beyond as dots** or **Min - max**; for both **Grid lines**, **A dot per image**, **n under each box** / **bar**, **% of control (the first box)** / **bar** and the **COLOURS** **A colour per group**, **One colour** or **Control dark, the others grey**. Below the chart, **NUMBERS** lists each box's n, median, quartiles, mean, SD and SEM; **Copy table** copies them. Click a box or bar for its numbers, its colour, **Reset its colour** and **Its objects in the List ›**.
+- **Over time** <span class="evx-new">NEW</span> follows a value through the frames of a time-lapse. Under **Groups**, a line per **Class**, **Image**, **Group** or **Track** ([tracked objects](/commands/dataset/track-lap/)). Under **Look**: each line's spread as a band - **Summary** **Mean ± SD** or **Median + IQR** -, **Grid lines**, **Relative to the first time point** (the change instead of the value), **Individual tracks, faint** (every track behind the lines). For results with divisions or fusions, **History** picks **Own track** (default: each track its own line) or **With parents'** (a line per cell from its first ancestor: a daughter's line starts with its mother's track) - with lines per **Track** or individual tracks. **Export data…** above the chart writes the lines' values per time point - it opens [Export this view](/guide/exports/#export-this-view).
 
 **Save chart…** in the view bar saves the chart: **Format** **PNG**, **SVG** or **CSV data** (the plotted numbers: a row per image, box, bin, point or position). For a picture, **Width** × **Height** or **Size** **One column**, **Two columns** or **As on screen**, for PNG the **Resolution** **150 dpi**, **300 dpi** or **600 dpi**, and **Transparent ground**. _"Exactly the chart on screen - the same look, light colours. Text is about 8 pt."_ **Save…** asks where.
 
-<div class="evx-shot-todo">
-<strong>Boxplot with its numbers and Save chart</strong>
-<span>Results › Charts view, Chart: Boxplot, a box per Class, the panel on Look (Mean (diamond), n under each box); the NUMBERS table under the chart; Save chart… open with Format PNG, Size One column, Resolution 300 dpi.</span>
-<code>src/assets/screenshots/screenshot-results-boxplot-save.png</code>
-</div>
+![Charts › Boxplot: a box per class, the panel on Look, the NUMBERS table under the chart, and Save the chart open with PNG and 300 dpi](../../../assets/screenshots/screenshot-results-boxplot-save.png)
 
 ![The Over time chart: the mean area of gfp@vesicle per time point with its standard deviation as a band, every track faint behind it](../../../assets/screenshots/screenshot-results-over-time.png)
 
@@ -224,7 +217,7 @@ The charts:
 <span class="evx-new">NEW</span> A **profile** is a measurement with several values per object, each at a position - for example the number of intersections per radius of [Measure Object Sholl](/commands/measure/measure-object-sholl/). The value pickers of the List, Plate and the other charts leave profiles out; the **Profile** chart draws them.
 
 - **Value** › **PROFILE** picks the profile measurement, when there is more than one.
-- **Groups**: a line per **Class**, **Image**, **Well** or **Plate**; each line's spread is drawn as a band - **Look** › **Summary** **Mean ± SD** or **Median + IQR**. An object without a value at a position its line has counts as 0 there (it doesn't reach that radius) - for the median and quartiles too.
+- **Groups**: a line per **Class**, **Image**, **Group** or **Plate**; each line's spread is drawn as a band - **Look** › **Summary** **Mean ± SD** or **Median + IQR**. An object without a value at a position its line has counts as 0 there (it doesn't reach that radius) - for the median and quartiles too.
 - **Look** › **The selected object's curve** - select an object in the [List](#list-view) or in the [split view](#split-with-the-image) to draw its own profile on top. **Mark its highest value** marks where it peaks, and the cards below the chart show **SELECTED · MAX** (the highest value and its position), **REACHES** (its last position) and **MEAN UP TO THERE**.
 - **Export data…** above the chart writes the profile - it opens [Export this view](/guide/exports/#export-this-view).
 
@@ -250,23 +243,23 @@ Click a tile to select it: the card on the right shows its value - for a well, i
 
 ### Grouping images into wells
 
-**Group by** decides how images are assigned to wells:
+**Group by** decides how images are assigned to wells, or to groups with any other name:
 
 | Mode             | How the well is found                                                                                                                                  |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Auto**         | The well is detected from the image name, e.g. `A01_01.tif` or `Exp_B3_s2.tif`.                                                                        |
+| **Auto**         | Detected from the image name: a well, e.g. `A01_01.tif` or `Exp_B3_s2.tif`, else the name before the image number (`control_01.tif`). |
 | **Custom regex** | Your own regular expression on the image name. Group 1 is the well (`B03`), group 2 the plate row (`B`), group 3 the plate column (`03`), group 4 the image number inside the well (`01`) - e.g. `^(([A-H])([0-9]+))_([0-9]+)`. |
 | **Folder**       | One well per image folder, placed on the plate when the folder is named like a well (`B03/image_01.tif`).                                               |
 
 **Regex in use** shows the regex - for **Auto** and **Folder** read-only, so you can see what was detected.
 
-Grouping, plate size and well layout are **project settings**: they are stored in the project file, are the same values as in **EVA › [Settings…](/guide/settings/) › Plate & grouping** and the [Images panel's groups](/guide/images/#folders-or-groups), and are used by the plate and well [exports](/guide/exports/). Changing them in one place changes them everywhere.
+Grouping, plate size and well layout are **project settings**: they are stored in the project file, are the same values as in **EVA › [Settings…](/guide/settings/) › Plate & grouping** and the [Images panel's groups](/guide/images/#folders-or-groups), and are used by every [export](/guide/exports/). Changing them in one place changes them everywhere. Groups that aren't wells have no place on the plate; compare them in the List and the Charts.
 
 ### Plate
 
 Each tile is one well, colored by the aggregated metric across everything grouped into it. Wells are placed by decoding their group label into a row/column coordinate (e.g. `A14`). Pick a **Plate size** - **Auto** (the smallest standard layout that fits your data) or a fixed layout from 1 to 3456 wells (e.g. **96 Well (8 x 12)**, **384 Well (16 x 24)**).
 
-![A 96-well plate heatmap, one well selected - its card on the right with the value and the well's images](../../../assets/screenshots/screenshot-results-matrix-plate-view.png)
+![A plate heatmap with a cell per well, one well selected - its card on the right with the value and the well's images](../../../assets/screenshots/screenshot-results-matrix-plate-view.png)
 
 ### Well
 
@@ -277,7 +270,7 @@ Drill into a well to see its individual images (fields) laid out as their own gr
 
 **Rearranging images by drag and drop.** If the images were not acquired in the order the grid shows them (e.g. a meander scan), drag an image tile onto another position - the two images swap places. The new order is stored in the project's plate settings and applies to every well of the plate. If the layout was **Auto**, the grid shown becomes a fixed grid of the same size first. The same order can also be edited number by number under **Images in well** in [Settings](/guide/settings/).
 
-![Inside a well: the images as a grid, the breadcrumb "Plate › Well C3" in the top bar, one image left out (crossed out)](../../../assets/screenshots/screenshot-matrix-well-view.png)
+![Inside a well: its images side by side, the breadcrumb "Plate › Well C03" above them, and the card of the image picked with its value, Open image, its note and marker and Leave out of the results](../../../assets/screenshots/screenshot-matrix-well-view.png)
 
 ### Leaving images out
 
@@ -381,7 +374,7 @@ To follow a property of the tracks over time, use the [Over time](#charts) chart
 
 Click a dot to select its track: its path is highlighted, and the caption names it with its values (_"#12 · A01_01 · LIN 0.91 · turning +2.3° · MSD α 1.84"_).
 
-The panel's parts: **Class** (**TRACKS OF**) and **Image** (**TRACKS IN**); **Filters** with **At least** _N_ **time points** (10 in a new view), **From the first time point** and **Not touching the edge** (on in a new view) - as in [Tracks](#tracks); **Look** with **Colour by** **Track**, **Well** or **Class**, and **MOTION MAP, Y AXIS** **Turning** or **MSD α**. The view doesn't sort tracks into motion types or apply thresholds - it shows the values to judge by.
+The panel's parts: **Class** (**TRACKS OF**) and **Image** (**TRACKS IN**); **Filters** with **At least** _N_ **time points** (10 in a new view), **From the first time point** and **Not touching the edge** (on in a new view) - as in [Tracks](#tracks); **Look** with **Colour by** **Track**, **Group** or **Class**, and **MOTION MAP, Y AXIS** **Turning** or **MSD α**. The view doesn't sort tracks into motion types or apply thresholds - it shows the values to judge by.
 
 ![Results › Paths: every track drawn from its start on the left, the motion map (LIN against turning) beside it - the straight movers bunched at LIN 1 on the right -, the panel with Class, Image, Filters and Look on the left](../../../assets/screenshots/screenshot-results-paths.png)
 
@@ -415,7 +408,7 @@ The width of the results, whether the split is on, and **Follow selection** are 
 
 ![The list on the left, one row selected; the image on the right with the object ringed and its card](../../../assets/screenshots/screenshot-results-split-list.png)
 
-![The plate heatmap on the left, a well selected; its images as a filmstrip under the image, Color by: Value](../../../assets/screenshots/screenshot-results-split-plate.png)
+![The plate heatmap on the left, a well selected; its images as a filmstrip under the image](../../../assets/screenshots/screenshot-results-split-plate.png)
 
 ## Exporting Results
 
@@ -425,6 +418,6 @@ Results are written to files by [exports](/guide/exports/):
 - A view's menu (right-click its tab) has **Save as export…**: the view as a new project export, opened in the **Exports** tab.
 - The **Exports** tab (`Ctrl+4`) holds the project's exports: several tables, heatmaps, images with objects drawn and R or Python scripts, written by hand on any analysis or after every analysis. See [Exports](/guide/exports/).
 
-The files are written in [table format 1](/guide/exports/#table-format-1): column names such as `area_um2` or `intensity_mean_gray_ch1`, lengths in µm (or nm), and in XLSX an **About** sheet with each column's label and unit.
+The files are written in [table format 2](/guide/exports/#table-format-2): column names such as `area_um2` or `intensity_mean_gray_ch1`, lengths in µm (or nm), and in XLSX an **About** sheet with each column's label and unit.
 
 A chart's picture is saved with **Save chart…** in the [Charts](#charts) view. The raw objects table as Parquet is written by [`cli results export parquet`](/cli/cli/#results-export-parquet).

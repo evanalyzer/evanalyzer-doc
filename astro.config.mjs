@@ -118,6 +118,22 @@ export default defineConfig({
           ],
         },
         {
+          label: "Scripting",
+          collapsed: true,
+          items: [
+            { label: "Overview", slug: "scripting/overview" },
+            { label: "Your First Script", slug: "scripting/first-script" },
+            { label: "Language", slug: "scripting/language" },
+            { label: "Limits", slug: "scripting/limits" },
+            { label: "Script Editor", slug: "scripting/editor" },
+            { label: "Breakpoints & Debugging", slug: "scripting/debugging" },
+            {
+              label: "Command Reference",
+              slug: "scripting/command-reference",
+            },
+          ],
+        },
+        {
           label: "Fundamentals",
           collapsed: true,
           items: [

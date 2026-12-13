@@ -44,8 +44,12 @@ All shape-based criteria accept the field's maximum representable value as "no l
 
 Shape criteria that depend on physical size (**Min Size / Max Size**, Feret) use a single **Size unit** shared by both:
 
-- **Pixels (px)** - absolute pixel count
-- **Nanometres (nm)** - converted using the pixel size from image metadata
+- **Pixels (px)** - absolute pixel count (default)
+- **Nanometres (nm)** - converted using the pixel size of the image. An image without a pixel size then stops with an error - enter the size under **Calibration** in [Image info](/guide/images/#image-info), or use px.
+
+:::note[Feret limits in older projects]
+**Min Feret / Max Feret** used to be compared in pixels, whatever the unit. They now follow the **Size unit**: check these limits in projects that use **nm**.
+:::
 
 ## Intensity Criteria
 

@@ -31,7 +31,7 @@ Every brush stroke and every drawn shape is an undo step of its own.
 
 | Shortcut          | Action                                             |
 | ----------------- | -------------------------------------------------- |
-| `F5`              | Refresh the preview                                |
+| `F5`              | Refresh the preview - with a [breakpoint](/guide/pipelines/#breakpoints) set: start or continue it |
 | `Shift+F5`        | Preview the whole image                            |
 | `F`               | Focus on the selected pipeline (again: show all)   |
 | `Alt`+click       | Focus on a pipeline (again: show all)              |
@@ -39,8 +39,12 @@ Every brush stroke and every drawn shape is an undo step of its own.
 | Double-click      | Edit a pipeline's name and image source            |
 | `Enter`           | The selected step's settings                       |
 | `Ctrl+/`          | Disable / enable the selected step                 |
-| `F9`              | Breakpoint on the selected step                    |
+| `N`               | [Note](/guide/pipelines/#step-notes) of the selected step |
+| `Ctrl+Shift+N`    | Show / hide the notes of all steps                 |
+| `F9`              | Stop at the selected step, or remove its [breakpoint](/guide/pipelines/#breakpoints) |
 | `Ctrl+D`          | Duplicate the selected step                        |
+| `Ctrl+G`          | Group steps into a [section](/guide/pipelines/#sections), from the selected one |
+| `Ctrl+Shift+G`    | Create a [module](/guide/modules/) of steps, from the selected one |
 | `Alt+↑` / `Alt+↓` | Move the selected step                             |
 | `Delete`          | Remove the selected step (no object selected)      |
 
@@ -48,9 +52,18 @@ Every brush stroke and every drawn shape is an undo step of its own.
 
 `F` and `Alt`+click are the quick way into [Focus Mode](/guide/pipelines/#focus-mode): they show only the channel and classes of one pipeline. Plain `F` is used because `Ctrl+F` is the image search.
 
-`F9` steps through the [breakpoint](/guide/pipelines/#breakpoints) states: stop, snapshot, off.
+While the preview is **paused** at a [breakpoint](/guide/pipelines/#breakpoints):
 
-In the [pipeline list](/guide/pipelines/#pipeline-switcher) of the switcher head, `↑` / `↓` move, `Enter` shows the pipeline, `Space` leaves it out of the run or takes it back in, `Alt+↑` / `Alt+↓` move it in the order and `Escape` closes.
+| Shortcut | Action |
+| --- | --- |
+| `F5` | Continue to the next stop |
+| `F10` | Step over |
+| `F11` | Step into a module or script |
+| `Shift+F11` | Step out |
+| `Ctrl+Shift+F5` | Restart |
+| `Shift+F5` | Stop the preview |
+
+The [script editor](/scripting/editor/#keys) has keys of its own.
 
 **Number fields** also take `↑` / `↓`, `Ctrl` + mouse wheel and their **-** / **+**; dragging sideways over the number doesn't change it.
 
@@ -78,11 +91,20 @@ While [comparing](/guide/pipelines/#compare-with-the-original) a breakpoint imag
 
 | Shortcut | Action |
 | -------- | ------ |
-| `1` … `6` | Mark the open image (red, orange, yellow, green, blue, purple) |
-| `0`      | Remove the marker |
-| `N`      | Note and marker of the open image |
+| `Alt+1` … `Alt+6` | Mark the open image (red, orange, yellow, green, blue, purple) |
+| `Alt+0`      | Remove the marker |
+| `N`      | Note and marker of the open image (in Pipelines: with no step selected) |
 
 In Images and Pipelines, with an image open. See [Notes, markers and leaving out](/guide/images/#notes-markers-and-leaving-out). Not in Results: there the notes are the results' own.
+
+## Channels
+
+| Shortcut | Action |
+| -------- | ------ |
+| `0` … `9` | Show only the channel with that number; again: show all |
+| `[` / `]` | Show only the previous / next channel |
+
+The numbers are those of the [Image panel](/guide/images/#image-panel). These keys work wherever the image is shown.
 
 ## Z stack and time series
 
@@ -102,11 +124,10 @@ In Images and Pipelines, with an image open. See [Notes, markers and leaving out
 | `Ctrl+4` | Exports                                             |
 | `Ctrl+F` | Jump to the image search field                      |
 | `Tab`    | Hide / show all panels (nothing focused)            |
-| `Alt+1`…`5` | Show / hide Steps, Classes, Image, Objects, Measurements |
 | `Ctrl++` / `Ctrl+-` | Bigger / smaller buttons and text ([interface size](/guide/workspace/#view)) |
 | `Ctrl+0` | Buttons and text at 100 % |
 
-`Ctrl+1`..`4` switch the [modes](/guide/workspace/#bottom-bar-and-modes) in the bottom bar, `Alt+1`..`5` the [panels](/guide/workspace/#view) (also in **EVA › View**). `Tab` hides all panels only while no field or button has the keyboard focus - there it still moves the focus. `Ctrl+F` switches to Images first if it isn't already active, then focuses its search field.
+`Ctrl+1`..`4` switch the [modes](/guide/workspace/#bottom-bar-and-modes) in the bottom bar. Single [panels](/guide/workspace/#view) are shown and hidden in **EVA › View** or the command palette. `Tab` hides all panels only while no field or button has the keyboard focus - there it still moves the focus. `Ctrl+F` switches to Images first if it isn't already active, then focuses its search field.
 
 In the [command palette](/guide/workspace/#command-palette), `↑` / `↓` choose, `Enter` runs and `Escape` closes.
 

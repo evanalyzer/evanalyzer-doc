@@ -153,7 +153,7 @@ The panel's **⋯** menu, for all objects of the image:
 | **Re-measure annotations** | Measures the hand-drawn objects again on the image file - every channel, full resolution. |
 | **Delete annotations…** | Removes objects drawn by hand - on this image or all images, of the chosen classes - after a confirmation. Objects found by pipelines are not affected. |
 
-![The Objects panel's ⋯ menu: Show as a table, Copy all to annotations, Export as GeoJSON, Import from GeoJSON, Re-measure annotations, Delete annotations](../../../assets/screenshots/screenshot-objects-menu.png)
+![The Objects panel's ⋯ menu: which objects to show, Show as a table, Copy all to annotations, Re-measure annotations, Export and Import as GeoJSON, Delete annotations](../../../assets/screenshots/screenshot-objects-menu.png)
 
 Drawn and imported annotations are measured on the image file itself (every channel, full resolution), in the background - so their intensities are right at any zoom, also for whole slide images and through a [server](/remote/remote-control/).
 

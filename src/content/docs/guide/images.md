@@ -8,7 +8,7 @@ Open a folder with **EVA › Select image folder…** (`Ctrl+Shift+O`) or the fo
 
 ## Images panel
 
-The panel's head shows **Images** with their number, the folder on a line of its own (its start, cut when too long, and its last folder whole), the button to select another folder and the refresh button. **Folders | Groups** (**List the images by**) switches between two ways of listing them.
+The panel's head shows **Images** with their number, the folder on a line of its own, and **List settings** ([below](#list-settings)). Click the folder to select another one; the button at its end reads it again. **Folders | Groups** (**List the images by**) switches between two ways of listing them.
 
 Each image is one line: its name, ✎ when it has hand-drawn objects, a grey brain when it is [used for training](#notes-markers-and-leaving-out) (with a ✓ for validation), its [note and marker](#notes-markers-and-leaving-out), and its state as a dot - the legend above the list says what the dots mean:
 
@@ -23,7 +23,7 @@ Size and channels are in [Image info](#image-info). Type into **Search files and
 ### Folders or groups
 
 - **Folders** - images in more than one folder get a head per folder with its path, its number of images and how many are analysed (_"✓ 12"_, _"✓ all"_). The head of the folder in view stays pinned at the top of the list while its images scroll by.
-- **Groups** - the wells the project's grouping finds in the image names (**EVA › Settings… › Plate & grouping**, the same as in [Results › Plate](/guide/results/#grouping-images-into-wells)), in plate order, then **No group**. With **Auto** grouping, each folder gets the well-name pattern that fits its images. A group with images from several folders stays one group; its head says so (_"2 folders"_).
+- **Groups** - the groups the project's [grouping](#grouping) finds in the image names - the wells of a plate in plate order, or any groups by name - then **No group**. With **Auto** grouping, each folder gets the name pattern that fits its images. A group with images from several folders stays one group; its head says so (_"2 folders"_).
 
 Click a head to fold it. The buttons above the list fold or unfold every head (**Fold all folders** / **Fold all groups**, **Unfold all**) and tick or untick them all. Folded folders are kept in the project (an unsaved change, no undo step).
 
@@ -34,11 +34,31 @@ The box on each head decides what **Run** analyses:
 
 The tab that is open decides which ticks count: in **Groups** only the group ticks, in **Folders** only the saved folder boxes. The **Run analysis** dialog says how many images it analyses (_"1 pipeline · 120 of 480 images"_).
 
-The plate view of the images is gone from the editor; the plate is in [Results › Plate](/guide/results/#plate-view).
+### List settings
+
+**List settings** <span class="evx-new">NEW</span> in the panel's head decides which files are listed and how they are grouped. Both are saved in the project.
+
+**Filter** lists the file formats found in the folder with their number of files. Only ticked formats are added. A folder that holds a file named `.evaignore` is never scanned; EVAnalyzer puts one into its own results and exports, so the images it wrote don't end up in the list.
+
+<a id="grouping"></a>
+
+**Grouping** says how an image's group is found:
+
+| Mode | The group |
+| --- | --- |
+| **Auto** | Detected from the file name: a well (`A01_01.tif`, `Exp_B3_s2.tif`), else the name before the image number (`control_01.tif`). |
+| **Custom regex** | Your own regular expression on the file name. Group 1 is the group, 4 the image number. |
+| **Folder** | One group per image folder. |
+
+![List settings › Grouping: Auto, Custom regex or Folder, patterns to start from, and the preview of the groups found](../../../assets/screenshots/screenshot-images-grouping.png)
+
+For a regex of your own, **START FROM** offers patterns with the number of images each one groups. The regex is checked while you type, and **PREVIEW** shows the groups it gives. **All grouping settings…** opens the [plate settings](/guide/settings/#plate--grouping). For images without a group, **Set grouping…** in the **⋯** of **No group** opens the same settings.
+
+The whole project uses this one grouping: the images list, the [results](/guide/results/#grouping-images-into-wells) and the [exports](/guide/exports/).
 
 ![Images panel: images list](../../../assets/screenshots/screenshot-images-list.png)
 
-![Images panel, Groups: images grouped into wells](../../../assets/screenshots/screenshot-images-plate.png)
+![Images panel, Groups: images by group](../../../assets/screenshots/screenshot-images-plate.png)
 
 ### Notes, markers and leaving out
 
@@ -49,7 +69,7 @@ Every image can carry a note, a colour marker, a mark to leave it out of the res
 - **Leave out of the results** - the image is still analysed, but not counted in the results. Optionally with a reason: **Out of focus**, **Artefact**, **Empty**, **Staining** or **Other**.
 - **Use for training** - **No** (default), **Training** (every training learns from it) or **Validation** (networks check themselves on it, never learn from it; classifiers leave it out). The [classifier](/ai/training/) and [network](/ai/training-networks/) trainings use the images marked here.
 
-Set them in **Note & marker** of [Image info](#image-info), in the popover of a row's **⋯** (or of its note mark), or in the image chip's **Note** in the top bar. With the image shown, `1` … `6` set a marker, `0` removes it and `N` opens the note and marker. A folder's or group's head row has a **⋯** too: its popover sets **Use for training** for all of its images at once (one undo step). Every change is saved into the project at once.
+Set them in **Note & marker** of [Image info](#image-info), in the popover of a row's **⋯** (or of its note mark), or in the image chip's **Note** in the top bar. With the image shown, `Alt+1` … `Alt+6` set a marker, `Alt+0` removes it and `N` opens the note and marker. A folder's or group's head row has a **⋯** too: its popover sets **Use for training** for all of its images at once (one undo step). Every change is saved into the project at once.
 
 Reading the folder again keeps an unchanged image's whole entry - annotations, channel and display settings, note and marker. An image whose file changed (another size, channels, series or file size) gets a fresh entry and keeps only its note, marker and training role.
 
@@ -57,11 +77,7 @@ The list shows the marks, and the search finds notes. Once an image has a marker
 
 An analysis copies the notes, markers and left-out images into its results, where the [results' own copy](/guide/results/#leaving-images-out) can be changed without touching the project. Exports write them as the `marker` and `note` columns of the [rows per image](/guide/exports/#table-format-1).
 
-<div class="evx-shot-todo">
-<strong>Note and marker of an image</strong>
-<span>Images list, a row's ⋯ clicked: the popover with the image's name, the marker row (no marker, six colours, green picked), the note "bubble in the lower left", Leave out of the results on with the reason Artefact. Under the search the Marked: row with green turned on.</span>
-<code>src/assets/screenshots/screenshot-images-note-marker.png</code>
-</div>
+![A row's ⋯ clicked: the popover with the image's name, the markers with green picked, a note, Leave out of the results on with the reasons to pick from, and Use for training](../../../assets/screenshots/screenshot-images-note-marker.png)
 
 ### Go to image
 
@@ -117,7 +133,7 @@ Colour (RGB) images keep their fixed red, green and blue channel colors - see [C
 
 ## Image panel
 
-The **Image** section at the top of the right-hand panel (`Alt+3` shows and hides it) holds the controls of the viewer.
+The **Image** section at the top of the right-hand panel holds the controls of the viewer.
 
 ### Channels
 
@@ -150,7 +166,7 @@ A colour (RGB) image - a brightfield or H&E slide, a camera picture - shows **RG
 
 An analysis reads a colour image as **one** channel, channel 0 - not as three. In a step's channel picker it is listed as **Image** (_RGB · brightness_); channels 1 and up show _not in this image_, and the checks before a run report a step that reads one of them. Steps that measure intensity use the pixel's brightness. To analyse one colour or another gray value, start the pipeline with [Color to Grayscale](/commands/image-processing/color-to-grayscale/); to keep only pixels of a certain colour, use [Color Filter](/commands/image-processing/color-filter/). [AI training](/ai/training/) lists a colour image as one channel, **Image (RGB)**, and learns from all three colours.
 
-![An H&E section open: the Image panel shows RGB · 3 channels with Red, Green and Blue, Colours linked on, and HISTOGRAM · RGB with the three curves](../../../assets/screenshots/screenshot-image-rgb.png)
+![An H&E section open: the Image section shows the channels Red, Green and Blue, Colours linked on, and the histogram with the three curves](../../../assets/screenshots/screenshot-image-rgb.png)
 
 ### The image bar
 
@@ -229,11 +245,7 @@ As you move the mouse over the image, the [image bar](#the-image-bar) shows the 
 
 To keep a measurement, use the **Marker** tool (`K`) in [annotate mode](#annotating-the-image) and click the position: a marker with the values of all channels stays on the image. Right-click it to remove it.
 
-<div class="evx-shot-todo">
-<strong>Marker and pixel values</strong>
-<span>A marker on the image with the values of all channels, the image bar showing the position and the value of each channel.</span>
-<code>src/assets/screenshots/screenshot-image-measure-points.png</code>
-</div>
+![A marker on a spot with the values of all four channels; the image bar shows the position and values under the pointer](../../../assets/screenshots/screenshot-image-measure-points.png)
 
 ## Annotating the image
 

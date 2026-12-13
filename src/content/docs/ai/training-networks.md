@@ -12,7 +12,7 @@ How a network differs from the [classifiers](/ai/training/) in the same panel:
 | **Learns from** | Features you choose (filters, shape, intensity) | The pixels themselves - it learns its own features |
 | **Examples needed** | A few painted patches or objects per class | 100 or more marked spots, in fully marked areas |
 | **Trains in** | Seconds | Minutes (GPU) to tens of minutes (CPU) |
-| **Checks itself** | MLP only, on a share of the examples | Every epoch, on held-back areas or images |
+| **Checks itself** | Once at the end, on a share of the examples | Every epoch, on held-back areas or images |
 | **Saved as** | `.evamodel` | `.safetensors` |
 
 ## Before you start
@@ -31,7 +31,7 @@ Choose which images the network learns from in the images list: open an image's 
 
 A folder's or group's **⋯** sets it for all of its images at once. Marked images show a grey brain icon in the list (with a ✓ for validation), and the **Training** chip under **Show:** narrows the list to them. The marks are kept when the folder is rescanned. The classifier tabs use the same marks, but leave out the validation images.
 
-To try something quickly, **Images to train on › Only this image** in the panel trains on the image you look at, whatever is marked.
+To try something quickly, **IMAGES › Only this image** in the panel trains on the image you look at, whatever is marked.
 
 ## 2. Mark the spots
 
@@ -53,72 +53,83 @@ How many spots? The panel warns below 100 (_"Few spots (40) – the network may 
 
 Open **EVA › AI training…** and choose **Deep-Learning**. The panel's sections:
 
-![The Deep-Learning tab of the training panel, scrolled to MODEL … DEVICE: SpotNet – finds spots, New model, Spot channel Spots, Reference channel Serum, Spot class spot (177 spots on 5 images), Area class training area (10 areas on 5 images), TRAINING 200 epochs · crops 128 px · 20 % held back, Device CPU, and the footer: Ready – 177 spots in 10 areas, the model name and Train. On the image, the two green training areas with their marked spots](../../../assets/screenshots/screenshot-ai-deep-learning.png)
+![The Deep-Learning tab of the training panel with its sections MODEL, IMAGES, LEARN FROM, FEATURES and SETTINGS, and Train in the footer; on the image, the training areas with their marked spots](../../../assets/screenshots/screenshot-ai-deep-learning.png)
+
+### MODEL
+
+**Network**: **SpotNet – finds spots**. **Start from**: **New**, or **Fine-tune a file** to continue training a model you trained before (see [Improving a model](#improving-a-model)).
 
 ### IMAGES
 
-**Images to train on**: **Marked for training** (the images marked in the images list) or **Only this image**. The section counts them (_"6 images learned from, 2 images checked on – marked in the images list."_), and **Show them in the list** narrows the images list to them. A training image without any spot is learned as having none - the panel warns about it, in case its spots are still missing.
+**Marked for training** (the images marked in the images list) or **Only this image**. **Show in the list** narrows the images list to them. A training image without any spot is learned as having none - the panel warns about it, in case its spots are still missing.
 
-### MODEL and START FROM
+- **Train in** - the class of your training areas. Without one, every image counts as fully marked.
+- **Check in** - the class of your validation areas, if you drew some.
 
-**Model**: **SpotNet – finds spots**. **Start from**: **New model**, or **Fine-tune a model file** to continue training a model you trained before (see [Improving a model](#improving-a-model)).
+### LEARN FROM
 
-### INPUT
+Each row is a **set**: a class of marked spots and the channel they are on.
 
-- **Spot channel** - the channel with the spots.
-- **Reference channel** - optional: a channel showing only the structures spots must not be found on (e.g. serum). SpotNet sees both channels and compares them; channels a few pixels apart are fine. It must be another channel than the spot channel. The pipeline step needs the same reference channel later.
+| Column | Meaning |
+| --- | --- |
+| **Class (spots)** | The class of your spot annotations |
+| **Spot channel** | The channel with the spots |
+| **Reference** | Optional: a channel showing only structures where no spots must be found (e.g. serum). The network sees both channels and compares them; a few pixels of shift are fine. The pipeline step needs the same reference channel later. |
+| **Marked** | How many spots are marked |
 
-### WHAT IT LEARNS and TRAINING AREA
+**+ Add set** <span class="evx-new">NEW</span> adds another class and channel. All sets train **one** model together, for example spots on CY5, CY7 and FITC: the network learns what a spot looks like on every channel, and one model finds them all. With a reference channel, every set needs one.
 
-- **Spot class** - the class of your spot annotations. The section counts them: _"184 spots on 6 images – mark more with the Spot tool (X)."_
-- **Area class** - the class of your training areas, or **None**. It counts the areas and the spots left outside: _"9 areas on 6 images. 12 spots lie outside an area and left out."_
+### FEATURES
 
-### TRAINING
+The network learns its own features. What you choose is how the crops it trains on are varied, so it learns that a spot rotated or dimmer is still a spot:
 
-The head sums up the settings (_"200 epochs · crops 128 px · …"_). The defaults suit most spot images.
+- **Off** - every crop as it is.
+- **Recommended** (default) - rotated, mirrored, and brighter or dimmer.
+- **Custom** - each variation with its own strength: **Rotate**, **Mirror**, **Brightness**, **Contrast**, **Zoom** and **Noise** <span class="evx-new">NEW</span>.
+
+Leave it on unless orientation or brightness really mean something in your images.
+
+### SETTINGS
+
+The defaults suit most spot images.
 
 | Setting | Default | Description |
 | --- | --- | --- |
-| **Epochs** | 200 | The most epochs the training runs (1–10 000). Each epoch trains on 64 crops in batches of 8. |
-| **Crop size** | 128 px | The side of the square crops cut around random pixels of the training areas (32–1024 px). Images smaller than that give crops of the whole image. |
-| **Checked on** | Automatic | Where the training checks itself after every epoch: **Automatic** - the validation areas and validation images when there are any, otherwise a share of the training images; **Validation areas** - only those; **Not checked** - every epoch runs and the last model is kept. |
-| **Validation class** | - | The class of the validation areas (with **Automatic** or **Validation areas**). |
-| **Held back** | 20 % | With **Automatic** and no validation areas: the share of the training images held back for the check (5–50 %), from 5 images on. With fewer images nothing is held back and the panel suggests drawing validation areas. Held-back images are left out whole, so nothing of them leaks into the training. |
-| **Stop after** | 20 epochs | Stops when the check hasn't improved for this many epochs - counted once the model finds anything. 0: every epoch runs. The best epoch is kept either way. |
-| **Vary the crops (rotate, mirror, brightness)** | On | Every crop rotated by a multiple of 90°, mirrored, and each channel made brighter or dimmer (× 0.7–1.4) at random. Leave it on unless orientation or brightness really mean something in your images. |
-| **Channel offset** | 3 px | With a reference channel: how far it is shifted against the spot channel at random (0–10 px), so the model tolerates channels out of register. |
-| **Seed** | 1 | The random numbers of the training. The same images, annotations, settings and seed give the same model; another seed gives a slightly different one. |
-
-### DEVICE
-
-**GPU** (default) or **CPU**. On a GPU the panel names it - _"about 3× as fast as the CPU, which stays free for you"_. Without a discrete GPU it trains on the CPU on every core. The first training on a GPU takes a few seconds more while the GPU code is prepared. See [Where AI models run](/ai/overview/#where-ai-models-run).
+| **Epochs** | 200 | The most epochs the training runs. Each epoch trains on 64 crops in batches of 8. |
+| **Crop size** | 128 px | The side of the square crops cut out of the training areas. Larger crops see more context and need more memory. |
+| **Checked on** | Automatic | Where the training checks itself after every epoch: **Automatic** - the validation areas and images when there are any, otherwise a share of the training images; **Validation areas** - only those; **Not checked** - every epoch runs and the last one is kept. |
+| **Held back** | 20 % | With **Automatic** and no validation areas: the share of the training images held back for the check, from 5 images on. With fewer images nothing is held back - draw validation areas instead. Images are held back whole, so nothing of them leaks into the training. |
+| **Stop after** | 20 epochs | Stops when the check hasn't improved for this many epochs. 0: every epoch runs. The best epoch is kept either way. |
+| **Reference shift** | 3 px | With a reference channel: how far it may lie off the spot channel. |
+| **Seed** | 1 | The same images, annotations, settings and seed give the same model. |
+| **Train on** | GPU | **GPU** or **CPU**. A GPU is about 3× as fast, and the computer stays free. Without one, the training uses every CPU core. See [Where AI models run](/ai/overview/#where-ai-models-run). |
 
 ## 4. Train
 
-Name the model in the footer and click **Train**. The footer says whether everything is in place - _"Ready – 150 spots in 4 areas."_ - or what is missing (_"Choose the spot class to learn."_, _"No spots to learn from yet."_, _"Spots, training areas and validation areas need different classes."_).
+Name the model under **Save as** and click **Train**. The footer says whether everything is in place - _"Ready – 150 spots in 4 areas."_ - or what is missing.
 
 While it trains, **PROGRESS** shows:
 
-- **Epoch** _n_ of _total_;
+- the epoch, as _"epoch 20 / 200"_;
 - two loss curves - **Training** and **Held back** - lower is better. Training falling while held back rises means the network starts to memorize the training spots;
-- **Found in held-back areas** - _"41 of 45"_: how many marked spots the current model finds there (within 2 px);
-- **Wrongly found** - spots found where none is marked.
+- **Found in held-back areas**: how many of the marked spots the current model finds there (within 2 px);
+- **Wrongly found**: spots found where none is marked. With several sets, both are shown per set.
 
-Whenever an epoch beats the best so far, its spots are drawn as rings on the open image (images up to 4096 × 4096 px), so you can see the model improve.
+![A training under way: the PROGRESS section with the loss curves, Found in held-back areas and Wrongly found, and Stop and keep best](../../../assets/screenshots/screenshot-ai-deep-learning-training.png)
 
-![Training at epoch 20 of 200: the PROGRESS section with the loss curves, Found in held-back areas 115 of 140, Wrongly found 7, and Stop and keep best. On the image, the best epoch's spots as rings - also outside the training areas, but not on the look-alikes on the serum aggregates at the bottom left](../../../assets/screenshots/screenshot-ai-deep-learning-training.png)
+You can close the sheet: the **Training** pill in the top bar shows the progress on every tab <span class="evx-new">NEW</span>.
 
 **Stop and keep best** ends the training after the current epoch and keeps the best model so far; **Cancel** throws the training away.
 
-When it ends, the status line sums it up, e.g. _"Training complete. 63/200 epoch(s), final train loss 0.0412; kept epoch 43: found 41 of 45 held-back object(s), 3 wrongly. Model saved to …/models/spots.safetensors."_
+When it ends, the result shows the **F1** score on the held-back spots - 1 is perfect: every spot found and none wrongly - with the spots found and wrongly found. If nothing could be checked, it says why, and the last epoch is kept.
 
-If nothing could be checked, it says why instead - _"not checked: 3 image(s) - draw a validation area to check it."_ with too few images to hold one back, or _"not checked: the 1 held-back image(s) have no annotated object …"_ when the held-back regions contain no marked spot. "Find nothing" would score best there, so the training doesn't check on them and keeps the last epoch.
+If the GPU runs out of memory, the panel offers to train again with smaller crops or on the CPU.
 
 The training also runs on an EVAnalyzer server when the project is opened [remotely](/remote/remote-control/); **Stop and keep best** isn't available there yet.
 
 ## 5. Use the model
 
-- **Add to pipeline** adds a pipeline _"AI · <model name>"_ on the spot channel: [AI SpotNet Spot Detection](/commands/ai-segmentation/spotnet/) with the model, the spot class and the reference channel, then [Extract Objects](/commands/object/extract-objects/). With auto preview on, the preview shows its spots. **Undo** removes it again.
+- **Add to pipeline** adds a pipeline _"AI · <model name>"_ on the spot channel (of the first set): [AI SpotNet Spot Detection](/commands/ai-segmentation/spotnet/) with the model, the spot class and the reference channel, then [Extract Objects](/commands/object/extract-objects/). With auto preview on, the preview shows its spots. **Undo** removes it again.
 - If a pipeline already uses the model file, it picks up the new model; the preview shows it with auto preview on.
 
 ## Improving a model
@@ -127,7 +138,7 @@ When the model misses spots or finds wrong ones:
 
 1. Run it on new images and look where it fails.
 2. Draw training areas there and mark every spot - especially the missed ones and the look-alikes it took for spots.
-3. Train again with **Start from › Fine-tune a model file** and the old model. It keeps its network layout, normalization and target width, and starts from what it already learned, so it needs fewer epochs than a new one.
+3. Train again with **Start from › Fine-tune a file** and the old model. It keeps its network layout, normalization and target width, and starts from what it already learned, so it needs fewer epochs than a new one.
 
 More marked spots help more than other settings. If held back keeps getting worse while training improves, the model is memorizing: add more images rather than more epochs.
 

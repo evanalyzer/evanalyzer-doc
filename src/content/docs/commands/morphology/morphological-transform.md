@@ -5,7 +5,7 @@ description: Dilate, erode, open, close, gradient or top-hat on the image or the
 
 The **Morphological Transform** command applies a structuring element to reshape regions. Before a segmentation it works on the image; after one (e.g. a [Threshold](/commands/segmentation/threshold/)) it works on the segmentation mask, typically to clean it up before the objects are extracted.
 
-All four operations boil down to sliding a small shape (the structuring element) across the image and asking either "does it fit entirely inside the bright region here?" (erosion) or "does it touch the bright region at all here?" (dilation) - opening and closing just chain the two in different orders to get asymmetric effects: shrink-then-grow erases anything too small to contain the structuring element at all, while grow-then-shrink bridges gaps that are narrower than it.
+All operations boil down to sliding a small shape (the structuring element) across the image and asking either "does it fit entirely inside the bright region here?" (erosion) or "does it touch the bright region at all here?" (dilation) - opening and closing just chain the two in different orders to get asymmetric effects: shrink-then-grow erases anything too small to contain the structuring element at all, while grow-then-shrink bridges gaps that are narrower than it.
 
 ![Dilate grows the bright region outward; erode shrinks it inward](../../../../assets/figures/cmd-morphological-transform.svg)
 
@@ -28,17 +28,26 @@ Pixels outside the image are ignored: nothing darkens or shrinks from the image 
 | Parameter        | Description                                                                                                         |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------- |
 | **Operation**    | _Dilate_ (default), _Erode_, _Open_, _Close_, _Gradient_, _White Top Hat_ or _Black Top Hat_ |
-| **Kernel size**  | Diameter of the structuring element in pixels: an odd number from 3 to 101 (default 3). An even size stops the step with an error - the kernel would have no centre pixel and shift the objects. |
-| **Kernel shape** | _(advanced)_ _Box_ (square, default), _Ellipse_ (disk) or _Cross_ (plus)                                            |
+| **Kernel shape** | The shape of the structuring element, _Disk_ by default - see [Kernel shapes](#kernel-shapes) <span class="evx-new">NEW</span> |
+| **Size** | _Radius_ (default): how far the kernel reaches from its centre pixel, 0 to 2048 px, default 1. _Kernel size_: its **Width** and **Height** in pixels, odd numbers from 1 to 4097 <span class="evx-new">NEW</span> |
 | **Works on**     | Read-only: **Image** or **Segmentation mask**, set by the step's place (see below)                                   |
 
 ### Kernel shapes
 
-| Shape       | Description                                                                                         |
-| ----------- | --------------------------------------------------------------------------------------------------- |
-| **Box**     | All pixels in a square neighbourhood are included (8-connectivity)                                  |
-| **Ellipse** | Pixels inside a disk centred on the pixel - keeps round objects round. Size 3 is the same as a box. |
-| **Cross**   | Only horizontal and vertical neighbours (plus pattern, 4-connectivity)                              |
+| Shape | Description |
+| --- | --- |
+| **Disk** | Every pixel within the radius - keeps round objects round (default). The same disk as in scikit-image and CellProfiler: radius 1 is a plus of 5 pixels. |
+| **Ellipse** | The ellipse of the width and height |
+| **Square** | All pixels of a square (8-connectivity) |
+| **Rectangle** | All pixels of the width and height |
+| **Diamond** | A square standing on its corner |
+| **Octagon** | A square with its corners cut; close to a disk |
+| **Star** | A square and a diamond together: eight points |
+| **Cross** | Only the centre row and column |
+| **Line Horizontal**, **Line Vertical** | A line of pixels, left to right or top to bottom |
+| **Line Diagonal 45**, **Line Diagonal 135** | A diagonal line, rising or falling to the right |
+
+Lines act in one direction only. **Close** with a horizontal line joins the bands of a row into one region; **Open** with a vertical line keeps only tall structures.
 
 For a stronger effect, use a larger kernel or add the step twice.
 
@@ -73,6 +82,8 @@ A mask with a single class (the usual case after a Threshold) is plain binary mo
 - **Close** - fill small holes inside detected objects.
 
 ## Notes
+
+Projects of earlier versions keep their kernel: the former **Box** is now **Square**, and their size is kept as a width and height. The rim of an ellipse can differ by a pixel.
 
 Older project files with the former **Use grayscale** switch still load: the migration to project schema version 4 drops the switch (and a module parameter bound to it), and the step's place decides what it works on.
 
