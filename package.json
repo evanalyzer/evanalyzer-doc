@@ -3,14 +3,15 @@
   "type": "module",
   "version": "0.0.1",
   "scripts": {
+    "predev": "node scripts/fetch-content.mjs --cached",
     "dev": "astro dev",
-    "start": "astro dev",
-    "prebuild": "node scripts/fetch-schema.mjs && node scripts/fetch-script-reference.mjs && node scripts/fetch-templates.mjs && node scripts/fetch-models.mjs",
+    "start": "npm run dev",
+    "prebuild": "node scripts/fetch-content.mjs && node scripts/fetch-schema.mjs && node scripts/fetch-templates.mjs && node scripts/fetch-models.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
     "fetch-schema": "node scripts/fetch-schema.mjs",
-    "fetch-script-reference": "node scripts/fetch-script-reference.mjs",
+    "fetch-content": "node scripts/fetch-content.mjs",
     "fetch-templates": "node scripts/fetch-templates.mjs",
     "fetch-models": "node scripts/fetch-models.mjs"
   },

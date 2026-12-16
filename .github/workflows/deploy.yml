@@ -35,6 +35,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # `prebuild` first copies the user manual from the app repo at APP_REF
+      # (scripts/fetch-content.mjs) and fails the build if it can't.
       - name: Build
         run: npm run build
 

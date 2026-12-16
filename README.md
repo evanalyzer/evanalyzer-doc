@@ -6,6 +6,42 @@ Run in devel mode
 npm run dev -- --host
 ```
 
+## Where the manual lives
+
+The user manual is written in the app repo,
+[evanalyzer/evanalyzer](https://github.com/evanalyzer/evanalyzer), under
+[`docs/manual/`](https://github.com/evanalyzer/evanalyzer/tree/main/docs/manual).
+Its README explains how pages are written there.
+
+This repo holds only the site: the theme, the start page and the site's own
+pages (`index.mdx`, `add-ons.mdx`, `getting-started/installation.mdx`,
+`about.md`, `citation.md`, `support.md`, `comparison.md`). Everything else under
+`src/content/docs/` is copied from the app repo by `scripts/fetch-content.mjs`
+and is gitignored. The script also builds `scripting/command-reference.md` from
+the app repo's `docs/reference/script_reference.md`.
+
+- `npm run build` downloads the manual every time (`prebuild`). CI does the same.
+- `npm run dev` downloads it only if no copy of the pinned version is there, so
+  it works offline after the first run. `npm run fetch-content` refreshes it.
+- `node scripts/fetch-content.mjs --from ../evanalyzer` copies from a local
+  checkout of the app repo, to preview manual changes before pushing them.
+
+**Text changes go to the app repo.** Don't edit the copied pages here: they are
+overwritten on the next fetch. "Edit page" on a manual page opens it in the app
+repo.
+
+### Bumping the manual's version
+
+The app repo version is pinned in one place, `APP_REF` in
+[`scripts/app-ref.mjs`](scripts/app-ref.mjs). It sets the manual, the command
+reference and the project schema. Set it to a commit SHA or a release tag (for
+now it is the `llm-integration` branch), then run `npm run build`. A page that
+moved or was removed in the app repo needs a redirect in `astro.config.mjs`,
+and a new page needs a sidebar entry there.
+
+A new page of this site's own must also be added to the `!` exceptions in
+`.gitignore`; otherwise git ignores it.
+
 Documentation of EVAnalyzer
 All files are created. Here's what was set up:
 
