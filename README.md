@@ -34,8 +34,8 @@ repo.
 
 The app repo version is pinned in one place, `APP_REF` in
 [`scripts/app-ref.mjs`](scripts/app-ref.mjs). It sets the manual, the command
-reference and the project schema. Set it to a commit SHA or a release tag (for
-now it is the `llm-integration` branch), then run `npm run build`. A page that
+reference and the project schema. Set it to a commit SHA or a release tag
+of the app repo, then run `npm run build`. A page that
 moved or was removed in the app repo needs a redirect in `astro.config.mjs`,
 and a new page needs a sidebar entry there.
 

@@ -66,6 +66,15 @@ export default defineConfig({
     // The developer pages are now the app repo's CONTRIBUTING.md.
     "/development/building": "https://github.com/evanalyzer/evanalyzer/blob/main/CONTRIBUTING.md",
     "/development/testing": "https://github.com/evanalyzer/evanalyzer/blob/main/CONTRIBUTING.md",
+    // The AI pages split into AI Analysis (the models in a pipeline) and the AI Assistant.
+    "/ai/overview": "/ai-analysis/overview",
+    "/ai/spotnet": "/ai-analysis/spotnet",
+    "/ai/training": "/ai-analysis/training",
+    "/ai/training-networks": "/ai-analysis/training-networks",
+    "/ai/random-forest": "/ai-analysis/random-forest",
+    "/ai/k-nearest-neighbors": "/ai-analysis/k-nearest-neighbors",
+    "/ai/neural-network-mlp": "/ai-analysis/neural-network-mlp",
+    "/guide/ai-assistant": "/ai-assistant/overview",
   },
   // starlight-image-zoom doesn't support Astro's newer default "satteri"
   // markdown processor yet - stay on the remark/rehype pipeline until it does.
@@ -173,7 +182,6 @@ export default defineConfig({
             { label: "Results", slug: "guide/results" },
             { label: "Exports", slug: "guide/exports" },
             { label: "Settings", slug: "guide/settings" },
-            { label: "AI Assistant", slug: "guide/ai-assistant" },
           ],
         },
         {
@@ -214,22 +222,30 @@ export default defineConfig({
           ],
         },
         {
-          label: "AI",
+          label: "AI Analysis",
           collapsed: true,
           items: [
-            { label: "AI Models", slug: "ai/overview" },
-            { label: "SpotNet", slug: "ai/spotnet" },
-            { label: "Training a Classifier", slug: "ai/training" },
-            { label: "Training a Network", slug: "ai/training-networks" },
-            { label: "Random Forest", slug: "ai/random-forest" },
+            { label: "AI Models", slug: "ai-analysis/overview" },
+            { label: "SpotNet", slug: "ai-analysis/spotnet" },
+            { label: "Training a Classifier", slug: "ai-analysis/training" },
+            { label: "Training a Network", slug: "ai-analysis/training-networks" },
+            { label: "Random Forest", slug: "ai-analysis/random-forest" },
             {
               label: "k-Nearest Neighbors",
-              slug: "ai/k-nearest-neighbors",
+              slug: "ai-analysis/k-nearest-neighbors",
             },
             {
               label: "Neural Network (MLP)",
-              slug: "ai/neural-network-mlp",
+              slug: "ai-analysis/neural-network-mlp",
             },
+          ],
+        },
+        {
+          label: "AI Assistant",
+          collapsed: true,
+          items: [
+            { label: "Overview", slug: "ai-assistant/overview" },
+            { label: "Open Models with Ollama", slug: "ai-assistant/ollama" },
           ],
         },
         {

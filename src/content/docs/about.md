@@ -23,7 +23,7 @@ EVAnalyzer is provided for Windows and Linux (x86-64 and ARM64) and for macOS (A
 
 ### Fast
 
-EVAnalyzer has a focus on really high-throughput image processing. It's written in Rust, balancing C/C++-level performance with memory safety, and the AI segmentation steps run on a [discrete GPU](/ai/overview/#where-ai-models-run) when there is one. In our [benchmark](/comparison/#benchmark), the same spot analysis on 81 two-channel 2048 × 2048 images took 10.1 s - 13× to 52× faster than the other tools we measured.
+EVAnalyzer has a focus on really high-throughput image processing. It's written in Rust, balancing C/C++-level performance with memory safety, and the AI segmentation steps run on a [discrete GPU](/ai-analysis/overview/#where-ai-models-run) when there is one. In our [benchmark](/comparison/#benchmark), the same spot analysis on 81 two-channel 2048 × 2048 images took 10.1 s - 13× to 52× faster than the other tools we measured.
 
 A side effect of this approach is that EVAnalyzer can be used on standard laptops, eliminating the need for expensive hardware even for complex pipelines.
 
