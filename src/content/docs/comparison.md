@@ -98,11 +98,11 @@ Rows where a checkmark hides a gap like this carry a footnote.
 
 \*No 3D volume support.
 
-† [Pearson, Manders M1/M2, overlap, K1/K2, RWC and Costes' thresholds](/commands/measure/measure-colocalization/), per image or per object, value for value as CellProfiler's MeasureColocalization. No cytofluorogram plot.
+† [Pearson, Manders M1/M2, overlap, K1/K2, RWC and Costes' thresholds](/commands/measure/colocalization/), per image or per object, value for value as CellProfiler's MeasureColocalization. No cytofluorogram plot.
 
-‡ [Vesselness](/commands/edge-detection/vesselness/) for thin fibres, [Skeletonize Objects](/commands/object/skeletonize-objects/) and [Measure Object Skeleton](/commands/measure/measure-object-skeleton/) (branches, branch and end points, lengths), [Trace Filaments](/commands/object/trace-filaments/) and [Measure Filament Tree](/commands/measure/measure-filament-tree/) for neurons traced from their soma (branch levels, Strahler order, a [dendrogram per neuron](/guide/results/#trees)), and [Sholl analysis](/commands/measure/measure-object-sholl/). 2D only.
+‡ [Vesselness](/commands/filters/vesselness/) for thin fibres, [Skeletonize Objects](/commands/object/skeletonize-objects/) and [Measure Object Skeleton](/commands/measure/object-skeleton/) (branches, branch and end points, lengths), [Trace Filaments](/commands/object/trace-filaments/) and [Measure Filament Tree](/commands/measure/object-filament-tree/) for neurons traced from their soma (branch levels, Strahler order, a [dendrogram per neuron](/guide/results/#trees)), and [Sholl analysis](/commands/measure/object-sholl/). 2D only.
 
-\*\* [Neighbour counts and first/second closest distances](/commands/measure/measure-object-neighbors/), [distance to the parent's centre and edge](/commands/measure/measure-distance-to-parent/), and [Voronoi](/commands/object/voronoi/) tessellation. No Delaunay triangulation.
+\*\* [Neighbour counts and first/second closest distances](/commands/measure/object-neighbors/), [distance to the parent's centre and edge](/commands/measure/object-distance-to-parent/), and [Voronoi](/commands/object/voronoi/) tessellation. No Delaunay triangulation.
 
 ---
 
@@ -116,11 +116,11 @@ Rows where a checkmark hides a gap like this carry a footnote.
 | **Track Visualization**           | Track table and trails drawn on the image, stepping or playing through the time points.                    | ✅         | ⚠️           | ✅     | -      |
 | **Manual Track Editing UX**       | Interactive track visualization with easy manual link breaking, joining, path deletion, and spot tweaking. | -          | -            | ✅     | -      |
 
-\*[Track LAP](/commands/dataset/track-lap/) (linear assignment, Jaqaman et al. 2008), [Track Kalman](/commands/dataset/track-kalman/) (Kalman motion model), [Track Overlap](/commands/dataset/track-overlap/) (mask overlap) and [Track Nearest Neighbor](/commands/dataset/track-nearest-neighbor/) (greedy nearest neighbour). The first three close gaps and detect merges and splits.
+\*[Track LAP](/commands/dataset/tracking/track-lap/) (linear assignment, Jaqaman et al. 2008), [Track Kalman](/commands/dataset/tracking/track-kalman/) (Kalman motion model), [Track Overlap](/commands/dataset/tracking/track-overlap/) (mask overlap) and [Track Nearest Neighbor](/commands/dataset/tracking/track-nearest-neighbor/) (greedy nearest neighbour). The first three close gaps and detect merges and splits.
 
 ‡ Divisions and fusions are detected and the [tracks](/guide/results/#tracks) show each track's parent and child tracks, its lineage and generation, drawn on the image. No lineage tree view.
 
-†[Measure Track Motion](/commands/dataset/measure-track-motion/) measures per track the path length, displacement, the speeds VCL, VSL and VAP (px/frame, µm/min or µm/s), the ratios LIN, STR, WOB, ALH, BCF, turning angle, angular speed and the MSD exponent α and diffusion coefficient D, shown as track columns and in the [Paths](/guide/results/#paths) view's motion map. No confinement index.
+†[Measure Track Motion](/commands/dataset/tracking/measure-track-motion/) measures per track the path length, displacement, the speeds VCL, VSL and VAP (px/frame, µm/min or µm/s), the ratios LIN, STR, WOB, ALH, BCF, turning angle, angular speed and the MSD exponent α and diffusion coefficient D, shown as track columns and in the [Paths](/guide/results/#paths) view's motion map. No confinement index.
 
 ---
 
@@ -140,7 +140,7 @@ Rows where a checkmark hides a gap like this carry a footnote.
 
 \*CellProfiler parallelizes across images within a single run, but real throughput on large images in practice means manually tiling images and orchestrating multiple CellProfiler instances yourself.
 
-\*\*[Script](/commands/image-processing/script/) steps are written in a [subset of Python](/scripting/limits/) that EVAnalyzer runs itself, so they have no access to the Python package ecosystem. Scripts in an [export](/guide/exports/#script) can also run in an installed Python or R.
+\*\*[Script](/commands/script/) steps are written in a [subset of Python](/scripting/limits/) that EVAnalyzer runs itself, so they have no access to the Python package ecosystem. Scripts in an [export](/guide/exports/#script) can also run in an installed Python or R.
 
 ---
 

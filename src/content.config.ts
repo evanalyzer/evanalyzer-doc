@@ -26,6 +26,11 @@ const downloads = defineCollection({
 });
 
 export const collections = {
-  docs: defineCollection({ loader: docsLoader(), schema: docsSchema() }),
+  docs: defineCollection({
+    loader: docsLoader(),
+    // `commands`: the command types (the app's TYPE names) a command page
+    // describes, set in the front matter of the manual's command pages.
+    schema: docsSchema({ extend: z.object({ commands: z.array(z.string()).optional() }) }),
+  }),
   downloads,
 };

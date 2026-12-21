@@ -13,7 +13,68 @@ export default defineConfig({
     "/guide/command-groups": "/guide/modules",
     // The Downloads page became Add-ons, so "Download" means only the app.
     "/downloads": "/add-ons",
-    "/commands/dataset/simple-tracker": "/commands/dataset/track-nearest-neighbor",
+    "/commands/dataset/simple-tracker": "/commands/dataset/tracking/track-nearest-neighbor",
+    // Command pages that moved when the manual went to the app repo (docs/manual/).
+    "/commands/dataset/measure-track-motion": "/commands/dataset/tracking/measure-track-motion",
+    "/commands/dataset/track-kalman": "/commands/dataset/tracking/track-kalman",
+    "/commands/dataset/track-lap": "/commands/dataset/tracking/track-lap",
+    "/commands/dataset/track-nearest-neighbor": "/commands/dataset/tracking/track-nearest-neighbor",
+    "/commands/dataset/track-overlap": "/commands/dataset/tracking/track-overlap",
+    "/commands/edge-detection/canny": "/commands/filters/edge-detection-canny",
+    "/commands/edge-detection/sobel": "/commands/filters/edge-detection-sobel",
+    "/commands/edge-detection/difference-of-gaussians": "/commands/filters/difference-of-gaussians",
+    "/commands/edge-detection/hessian": "/commands/filters/hessian",
+    "/commands/edge-detection/laplacian-of-gaussian": "/commands/filters/laplacian-of-gaussian",
+    "/commands/edge-detection/laplacian": "/commands/filters/laplacian",
+    "/commands/edge-detection/structure-tensor": "/commands/filters/structure-tensor",
+    "/commands/edge-detection/vesselness": "/commands/filters/vesselness",
+    "/commands/edge-detection/wavelet-spots": "/commands/filters/wavelet-spots",
+    "/commands/edge-detection/weighted-deviation": "/commands/filters/weighted-deviation",
+    "/commands/image-processing/bandpass": "/commands/filters/bandpass",
+    "/commands/image-processing/blur": "/commands/filters/blur",
+    "/commands/image-processing/color-deconvolution": "/commands/filters/color-deconvolution",
+    "/commands/image-processing/color-filter": "/commands/filters/color-filter",
+    "/commands/image-processing/color-to-grayscale": "/commands/filters/color-to-grayscale",
+    "/commands/image-processing/enhance-contrast": "/commands/filters/enhance-contrast",
+    "/commands/image-processing/illumination-correction": "/commands/filters/illumination-correction",
+    "/commands/image-processing/intensity-transform": "/commands/filters/intensity-transform",
+    "/commands/image-processing/rank-filter": "/commands/filters/rank-filter",
+    "/commands/image-processing/rolling-ball": "/commands/filters/rolling-ball",
+    "/commands/image-processing/gaussian-blur": "/commands/filters/blur-gaussian",
+    "/commands/image-processing/image-cache": "/commands/math/image-cache",
+    "/commands/image-processing/image-math": "/commands/math/image-math",
+    "/commands/image-processing/median-subtract": "/commands/math/median-subtract",
+    "/commands/image-processing/subtract-reference-channel": "/commands/math/subtract-reference-channel",
+    "/commands/image-processing/load-image-channel": "/commands/math/load-channel",
+    "/commands/image-processing/script": "/commands/script",
+    "/commands/image-processing/translate-image": "/commands/spatial-transform/translate-image",
+    "/commands/measure/area-occupied": "/commands/measure/image-area-occupied",
+    "/commands/measure/measure-colocalization": "/commands/measure/colocalization",
+    "/commands/measure/measure-distance-to-parent": "/commands/measure/object-distance-to-parent",
+    "/commands/measure/measure-filament-tree": "/commands/measure/object-filament-tree",
+    "/commands/measure/measure-object-neighbors": "/commands/measure/object-neighbors",
+    "/commands/measure/measure-object-shape": "/commands/measure/object-shape",
+    "/commands/measure/measure-object-sholl": "/commands/measure/object-sholl",
+    "/commands/measure/measure-object-skeleton": "/commands/measure/object-skeleton",
+    "/commands/measure/measure-texture": "/commands/measure/texture",
+    "/commands/morphology/morphological-transform": "/commands/morphology/morphological-transformation",
+    "/commands/object/colocalization": "/commands/object/coloc-objects",
+    "/commands/object/distance-transform": "/commands/spatial-transform/edm",
+    "/commands/object/fill-holes": "/commands/morphology/fill-holes",
+    "/commands/object/fill-object-holes": "/commands/morphology/fill-object-holes",
+    "/commands/object/save-image": "/commands/math/save-image",
+    // The developer pages are now the app repo's CONTRIBUTING.md.
+    "/development/building": "https://github.com/evanalyzer/evanalyzer/blob/main/CONTRIBUTING.md",
+    "/development/testing": "https://github.com/evanalyzer/evanalyzer/blob/main/CONTRIBUTING.md",
+    // The AI pages split into AI Analysis (the models in a pipeline) and the AI Assistant.
+    "/ai/overview": "/ai-analysis/overview",
+    "/ai/spotnet": "/ai-analysis/spotnet",
+    "/ai/training": "/ai-analysis/training",
+    "/ai/training-networks": "/ai-analysis/training-networks",
+    "/ai/random-forest": "/ai-analysis/random-forest",
+    "/ai/k-nearest-neighbors": "/ai-analysis/k-nearest-neighbors",
+    "/ai/neural-network-mlp": "/ai-analysis/neural-network-mlp",
+    "/guide/ai-assistant": "/ai-assistant/overview",
   },
   // starlight-image-zoom doesn't support Astro's newer default "satteri"
   // markdown processor yet - stay on the remark/rehype pipeline until it does.
@@ -84,6 +145,12 @@ export default defineConfig({
         "katex/dist/katex.min.css",
         "./src/styles/custom.css",
       ],
+      // Site pages link to this repo; src/routeData.ts points the manual's
+      // pages to the app repo, where they are written.
+      editLink: {
+        baseUrl: "https://github.com/evanalyzer/evanalyzer-doc/edit/main/",
+      },
+      routeMiddleware: "./src/routeData.ts",
       components: {
         SiteTitle: "./src/components/overrides/SiteTitle.astro",
         ThemeSelect: "./src/components/overrides/ThemeSelect.astro",
@@ -155,22 +222,30 @@ export default defineConfig({
           ],
         },
         {
-          label: "AI",
+          label: "AI Analysis",
           collapsed: true,
           items: [
-            { label: "AI Models", slug: "ai/overview" },
-            { label: "SpotNet", slug: "ai/spotnet" },
-            { label: "Training a Classifier", slug: "ai/training" },
-            { label: "Training a Network", slug: "ai/training-networks" },
-            { label: "Random Forest", slug: "ai/random-forest" },
+            { label: "AI Models", slug: "ai-analysis/overview" },
+            { label: "SpotNet", slug: "ai-analysis/spotnet" },
+            { label: "Training a Classifier", slug: "ai-analysis/training" },
+            { label: "Training a Network", slug: "ai-analysis/training-networks" },
+            { label: "Random Forest", slug: "ai-analysis/random-forest" },
             {
               label: "k-Nearest Neighbors",
-              slug: "ai/k-nearest-neighbors",
+              slug: "ai-analysis/k-nearest-neighbors",
             },
             {
               label: "Neural Network (MLP)",
-              slug: "ai/neural-network-mlp",
+              slug: "ai-analysis/neural-network-mlp",
             },
+          ],
+        },
+        {
+          label: "AI Assistant",
+          collapsed: true,
+          items: [
+            { label: "Overview", slug: "ai-assistant/overview" },
+            { label: "Open Models with Ollama", slug: "ai-assistant/ollama" },
           ],
         },
         {
@@ -182,70 +257,70 @@ export default defineConfig({
               label: "Image Processing",
               collapsed: true,
               items: [
-                { label: "Blur", slug: "commands/image-processing/blur" },
+                { label: "Blur", slug: "commands/filters/blur" },
                 {
                   label: "Gaussian Blur",
-                  slug: "commands/image-processing/gaussian-blur",
+                  slug: "commands/filters/blur-gaussian",
                 },
                 {
                   label: "Rolling Ball",
-                  slug: "commands/image-processing/rolling-ball",
+                  slug: "commands/filters/rolling-ball",
                 },
                 {
                   label: "Bandpass",
-                  slug: "commands/image-processing/bandpass",
+                  slug: "commands/filters/bandpass",
                 },
                 {
                   label: "Illumination Correction",
-                  slug: "commands/image-processing/illumination-correction",
+                  slug: "commands/filters/illumination-correction",
                 },
                 {
                   label: "Rank Filter",
-                  slug: "commands/image-processing/rank-filter",
+                  slug: "commands/filters/rank-filter",
                 },
                 {
                   label: "Enhance Contrast",
-                  slug: "commands/image-processing/enhance-contrast",
+                  slug: "commands/filters/enhance-contrast",
                 },
                 {
                   label: "Color Filter",
-                  slug: "commands/image-processing/color-filter",
+                  slug: "commands/filters/color-filter",
                 },
                 {
                   label: "Color to Grayscale",
-                  slug: "commands/image-processing/color-to-grayscale",
+                  slug: "commands/filters/color-to-grayscale",
                 },
                 {
                   label: "Intensity Transform",
-                  slug: "commands/image-processing/intensity-transform",
+                  slug: "commands/filters/intensity-transform",
                 },
                 {
                   label: "Median Subtract",
-                  slug: "commands/image-processing/median-subtract",
+                  slug: "commands/math/median-subtract",
                 },
                 {
                   label: "Subtract Reference Channel",
-                  slug: "commands/image-processing/subtract-reference-channel",
+                  slug: "commands/math/subtract-reference-channel",
                 },
                 {
                   label: "Translate Image",
-                  slug: "commands/image-processing/translate-image",
+                  slug: "commands/spatial-transform/translate-image",
                 },
                 {
                   label: "Image Math",
-                  slug: "commands/image-processing/image-math",
+                  slug: "commands/math/image-math",
                 },
                 {
                   label: "Load Image Channel",
-                  slug: "commands/image-processing/load-image-channel",
+                  slug: "commands/math/load-channel",
                 },
                 {
                   label: "Color Deconvolution",
-                  slug: "commands/image-processing/color-deconvolution",
+                  slug: "commands/filters/color-deconvolution",
                 },
                 {
                   label: "Distance Transform",
-                  slug: "commands/object/distance-transform",
+                  slug: "commands/spatial-transform/edm",
                 },
               ],
             },
@@ -255,40 +330,40 @@ export default defineConfig({
               items: [
                 {
                   label: "Canny Edge Detection",
-                  slug: "commands/edge-detection/canny",
+                  slug: "commands/filters/edge-detection-canny",
                 },
                 {
                   label: "Sobel Edge Detection",
-                  slug: "commands/edge-detection/sobel",
+                  slug: "commands/filters/edge-detection-sobel",
                 },
-                { label: "Hessian", slug: "commands/edge-detection/hessian" },
+                { label: "Hessian", slug: "commands/filters/hessian" },
                 {
                   label: "Laplacian",
-                  slug: "commands/edge-detection/laplacian",
+                  slug: "commands/filters/laplacian",
                 },
                 {
                   label: "Laplacian of Gaussian",
-                  slug: "commands/edge-detection/laplacian-of-gaussian",
+                  slug: "commands/filters/laplacian-of-gaussian",
                 },
                 {
                   label: "Difference of Gaussians",
-                  slug: "commands/edge-detection/difference-of-gaussians",
+                  slug: "commands/filters/difference-of-gaussians",
                 },
                 {
                   label: "Wavelet Spots",
-                  slug: "commands/edge-detection/wavelet-spots",
+                  slug: "commands/filters/wavelet-spots",
                 },
                 {
                   label: "Structure Tensor",
-                  slug: "commands/edge-detection/structure-tensor",
+                  slug: "commands/filters/structure-tensor",
                 },
                 {
                   label: "Weighted Deviation",
-                  slug: "commands/edge-detection/weighted-deviation",
+                  slug: "commands/filters/weighted-deviation",
                 },
                 {
                   label: "Vesselness",
-                  slug: "commands/edge-detection/vesselness",
+                  slug: "commands/filters/vesselness",
                 },
               ],
             },
@@ -314,7 +389,7 @@ export default defineConfig({
               items: [
                 {
                   label: "Morphological Transform",
-                  slug: "commands/morphology/morphological-transform",
+                  slug: "commands/morphology/morphological-transformation",
                 },
               ],
             },
@@ -347,11 +422,11 @@ export default defineConfig({
               items: [
                 {
                   label: "Fill Holes",
-                  slug: "commands/object/fill-holes",
+                  slug: "commands/morphology/fill-holes",
                 },
                 {
                   label: "Fill Object Holes",
-                  slug: "commands/object/fill-object-holes",
+                  slug: "commands/morphology/fill-object-holes",
                 },
                 {
                   label: "Load Annotated Objects",
@@ -371,7 +446,7 @@ export default defineConfig({
                 },
                 {
                   label: "Colocalize Objects",
-                  slug: "commands/object/colocalization",
+                  slug: "commands/object/coloc-objects",
                 },
                 { label: "Voronoi", slug: "commands/object/voronoi" },
                 {
@@ -407,7 +482,7 @@ export default defineConfig({
               items: [
                 {
                   label: "Measure Image Area Occupied",
-                  slug: "commands/measure/area-occupied",
+                  slug: "commands/measure/image-area-occupied",
                 },
                 {
                   label: "Measure Image Intensity",
@@ -423,35 +498,35 @@ export default defineConfig({
                 },
                 {
                   label: "Measure Image & Object Colocalization",
-                  slug: "commands/measure/measure-colocalization",
+                  slug: "commands/measure/colocalization",
                 },
                 {
                   label: "Measure Image & Object Texture",
-                  slug: "commands/measure/measure-texture",
+                  slug: "commands/measure/texture",
                 },
                 {
                   label: "Measure Object Shape",
-                  slug: "commands/measure/measure-object-shape",
+                  slug: "commands/measure/object-shape",
                 },
                 {
                   label: "Measure Object Neighbors",
-                  slug: "commands/measure/measure-object-neighbors",
+                  slug: "commands/measure/object-neighbors",
                 },
                 {
                   label: "Measure Object Distance To Parent",
-                  slug: "commands/measure/measure-distance-to-parent",
+                  slug: "commands/measure/object-distance-to-parent",
                 },
                 {
                   label: "Measure Object Skeleton",
-                  slug: "commands/measure/measure-object-skeleton",
+                  slug: "commands/measure/object-skeleton",
                 },
                 {
                   label: "Measure Object Sholl",
-                  slug: "commands/measure/measure-object-sholl",
+                  slug: "commands/measure/object-sholl",
                 },
                 {
                   label: "Measure Filament Tree",
-                  slug: "commands/measure/measure-filament-tree",
+                  slug: "commands/measure/object-filament-tree",
                 },
               ],
             },
@@ -461,12 +536,12 @@ export default defineConfig({
               items: [
                 {
                   label: "Script",
-                  slug: "commands/image-processing/script",
+                  slug: "commands/script",
                 },
-                { label: "Save Image", slug: "commands/object/save-image" },
+                { label: "Save Image", slug: "commands/math/save-image" },
                 {
                   label: "Image Cache",
-                  slug: "commands/image-processing/image-cache",
+                  slug: "commands/math/image-cache",
                 },
               ],
             },
@@ -475,23 +550,23 @@ export default defineConfig({
               items: [
                 {
                   label: "Track Nearest Neighbor",
-                  slug: "commands/dataset/track-nearest-neighbor",
+                  slug: "commands/dataset/tracking/track-nearest-neighbor",
                 },
                 {
                   label: "Track LAP",
-                  slug: "commands/dataset/track-lap",
+                  slug: "commands/dataset/tracking/track-lap",
                 },
                 {
                   label: "Track Kalman",
-                  slug: "commands/dataset/track-kalman",
+                  slug: "commands/dataset/tracking/track-kalman",
                 },
                 {
                   label: "Track Overlap",
-                  slug: "commands/dataset/track-overlap",
+                  slug: "commands/dataset/tracking/track-overlap",
                 },
                 {
                   label: "Measure Track Motion",
-                  slug: "commands/dataset/measure-track-motion",
+                  slug: "commands/dataset/tracking/measure-track-motion",
                 },
               ],
             },
@@ -525,14 +600,6 @@ export default defineConfig({
               label: "Spot Colocalization",
               slug: "tutorials/spot-colocalization",
             },
-          ],
-        },
-        {
-          label: "Development",
-          collapsed: true,
-          items: [
-            { label: "Building", slug: "development/building" },
-            { label: "Testing", slug: "development/testing" },
           ],
         },
         {

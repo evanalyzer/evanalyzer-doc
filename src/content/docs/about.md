@@ -13,7 +13,7 @@ EVAnalyzer bridges the gap between tools like ImageJ, which excel at processing 
 
 ### Easy
 
-EVAnalyzer's focus is on as-simple-as-possible usage with a modern graphical user interface. We decided against a plugin mechanism to keep the application simple and harmonized, providing a well-selected and documented set of processing algorithms instead. Where those aren't enough, [modules](/guide/modules/) bundle several steps into one reusable step with its own parameters, and the [Script](/commands/image-processing/script/) command adds loops, conditions and calculated settings around the built-in commands, [in Python](/scripting/overview/).
+EVAnalyzer's focus is on as-simple-as-possible usage with a modern graphical user interface. We decided against a plugin mechanism to keep the application simple and harmonized, providing a well-selected and documented set of processing algorithms instead. Where those aren't enough, [modules](/guide/modules/) bundle several steps into one reusable step with its own parameters, and the [Script](/commands/script/) command adds loops, conditions and calculated settings around the built-in commands, [in Python](/scripting/overview/).
 
 ### Portable
 
@@ -23,7 +23,7 @@ EVAnalyzer is provided for Windows and Linux (x86-64 and ARM64) and for macOS (A
 
 ### Fast
 
-EVAnalyzer has a focus on really high-throughput image processing. It's written in Rust, balancing C/C++-level performance with memory safety, and the AI segmentation steps run on a [discrete GPU](/ai/overview/#where-ai-models-run) when there is one. In our [benchmark](/comparison/#benchmark), the same spot analysis on 81 two-channel 2048 × 2048 images took 10.1 s - 13× to 52× faster than the other tools we measured.
+EVAnalyzer has a focus on really high-throughput image processing. It's written in Rust, balancing C/C++-level performance with memory safety, and the AI segmentation steps run on a [discrete GPU](/ai-analysis/overview/#where-ai-models-run) when there is one. In our [benchmark](/comparison/#benchmark), the same spot analysis on 81 two-channel 2048 × 2048 images took 10.1 s - 13× to 52× faster than the other tools we measured.
 
 A side effect of this approach is that EVAnalyzer can be used on standard laptops, eliminating the need for expensive hardware even for complex pipelines.
 

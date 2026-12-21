@@ -28,3 +28,18 @@ crates
 /tools
 /.cache
 __pycache__/
+
+# The user manual, copied from the app repo by scripts/fetch-content.mjs.
+# Everything below src/content/docs/ is copied except this site's own pages,
+# which are listed here. A new site page must be added to this list.
+/src/content/docs/**/*.md
+/src/content/docs/**/*.mdx
+/src/content/docs/assets/
+/src/content/docs/.manual-files.json
+!/src/content/docs/index.mdx
+!/src/content/docs/add-ons.mdx
+!/src/content/docs/getting-started/installation.mdx
+!/src/content/docs/about.md
+!/src/content/docs/citation.md
+!/src/content/docs/support.md
+!/src/content/docs/comparison.md

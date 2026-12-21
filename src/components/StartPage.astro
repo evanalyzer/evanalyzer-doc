@@ -1,10 +1,10 @@
 ---
 // The start page below the hero (start-page.dc.html): the light/dark
-// screenshot, the formats strip, what EVAnalyzer is, the start cards, the
+// screenshot (copied with the manual), the formats strip, what EVAnalyzer is, the start cards, the
 // key features, the benchmark, the citation and the footer.
 import CompareSlider from "./CompareSlider.astro";
-import screenshotLight from "../assets/screenshots/screenshot-colors-light.png";
-import screenshotDark from "../assets/screenshots/screenshot-colors-dark.png";
+import screenshotLight from "../content/docs/assets/screenshots/screenshot-colors-light.webp";
+import screenshotDark from "../content/docs/assets/screenshots/screenshot-colors-dark.webp";
 
 const formats = ["CZI", "ND2", "LIF", "VSI", "OME-TIFF", "BIG-TIFF", "SLD", "SCN"];
 
@@ -17,6 +17,7 @@ const starts = [
 
 // [title, text, colour, link]
 const feats: [string, string, string, string][] = [
+  ["AI assistant", "Describe the analysis in a sentence and the assistant builds the pipeline, or ask it a question and it answers from this manual. Claude or an open model on your own server.", "#E0761F", "/ai-assistant/overview/"],
   ["Live preview", "Auto preview re-runs the pipeline on the visible part of the image each time you change a setting.", "#0EA5B7", "/guide/pipelines/#live-preview"],
   ["High throughput", "Written in Rust and uses every CPU core: faster than every other tool we measured.", "#2F7BD9", "/comparison/#benchmark"],
   ["Multiple pipelines", "Run independent pipelines per channel, or chain them so one feeds the next.", "#6366F1", "/guide/pipelines/"],
@@ -30,8 +31,8 @@ const feats: [string, string, string, string][] = [
   ["Charts and results database", "Histogram, scatter, box plot and plate heatmap. Export to XLSX, CSV or Parquet.", "#2F7BD9", "/guide/results/#charts"],
   ["Remote control", "Work in the GUI on your laptop while a server does the processing.", "#8A8F9C", "/remote/remote-control/"],
   ["Batch processing", "Queue thousands of images and let them run unattended.", "#8A8F9C", "/cli/cli/"],
-  ["Classical and AI segmentation", "Classical methods next to StarDist, U-Net and Cellpose, on the graphics card when there is one.", "#C04BD6", "/ai/overview/"],
-  ["Train your own classifiers", "Paint examples and train Random Forest, k-NN or neural-network classifiers.", "#2FA37C", "/ai/training/"],
+  ["Classical and AI segmentation", "Classical methods next to StarDist, U-Net and Cellpose, on the graphics card when there is one.", "#C04BD6", "/ai-analysis/overview/"],
+  ["Train your own classifiers", "Paint examples and train Random Forest, k-NN or neural-network classifiers.", "#2FA37C", "/ai-analysis/training/"],
   ["Light and dark themes", "The same pipeline in light, dark or dim, with the preview against the raw data.", "#E0761F", "/guide/settings/"],
 ];
 const tint = (hex: string) => {
