@@ -5,7 +5,7 @@ description: How to download and install EVAnalyzer on Linux, Windows, or macOS.
 
 import DownloadPicker from "../../../components/DownloadPicker.astro";
 
-EVAnalyzer is distributed as a pre-built binary for Linux and Windows (x86-64 and ARM64) and macOS (Apple Silicon).
+EVAnalyzer is distributed as a pre-built binary for Linux and Windows (x86-64 and ARM64) and macOS (Apple Silicon and Intel).
 No package manager or build toolchain is required to run the application.
 
 There is one package per platform. The AI models (Cellpose, StarDist, U-Net) run on the graphics card when EVAnalyzer finds a suitable one, and on the CPU otherwise - you don't pick a separate GPU build. See [Checking the GPU](#checking-the-gpu) below.
@@ -20,6 +20,8 @@ Pick your operating system and processor, and whether you want the desktop app, 
 
 :::tip[Not sure which to pick?]
 Most PCs have an x86-64 (Intel or AMD) processor. Choose **ARM64** for ARM machines such as Windows on Snapdragon laptops or a Raspberry Pi / ARM server running 64-bit Linux.
+
+On a Mac, open **Apple menu › About This Mac**: choose **ARM64** if it shows an Apple chip (M1 or newer), and **x86-64** if it shows an Intel processor.
 
 Choose the **Desktop app** unless you set EVAnalyzer up on a Linux server or compute cluster without a display - then **Command line only** or **Docker**. The desktop app also runs the [command line](/cli/cli/); the Docker image is described under [Docker and Compute Clusters](/cli/cli/#docker-and-compute-clusters).
 :::
@@ -80,7 +82,7 @@ The application opens to the start screen showing the project configuration pane
 
 ## Checking the GPU
 
-The AI steps run on every **discrete graphics card** (a separate GPU from NVIDIA, AMD or Intel Arc) that EVAnalyzer finds through its driver - via Vulkan on Windows and Linux. Without one they run on the CPU: every result is the same, only slower. GPUs built into the processor (integrated graphics, including Apple Silicon) and software renderers are not used.
+The AI steps run on every **discrete graphics card** (a separate GPU from NVIDIA, AMD or Intel Arc) that EVAnalyzer finds through its driver - via Vulkan on Windows and Linux, and via Metal on Intel Macs with a discrete AMD card (not tested yet). Without one they run on the CPU: every result is the same, only slower. GPUs built into the processor (integrated graphics, including Apple Silicon) and software renderers are not used.
 
 To see what EVAnalyzer uses, open **EVA › About** and select the **System** tab. The **GPU** row shows:
 
@@ -88,7 +90,7 @@ To see what EVAnalyzer uses, open **EVA › About** and select the **System** ta
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | The card's name, e.g. _NVIDIA GeForce RTX 4070_ - **AI runs on the GPU** | The driver works and the AI steps use this card (with several cards: _AI runs on these GPUs_).                                            |
 | **None found** - _AI runs on the CPU_                                  | No GPU was found through Vulkan: no discrete card, or its driver (or the Vulkan part of it) is missing or too old.                        |
-| _Integrated GPU_ - **Only discrete GPUs are used - AI runs on the CPU** | Only a GPU built into the processor was found - expected on most laptops without a separate card and on every Mac.                       |
+| _Integrated GPU_ - **Only discrete GPUs are used - AI runs on the CPU** | Only a GPU built into the processor was found - expected on most laptops without a separate card and on every Apple Silicon Mac.         |
 | The card's name - **Not in the AI devices - AI runs on the CPU**       | The card works, but EVAnalyzer was started with `--ai-devices cpu` (or GPU numbers that leave it out) - see [command line](/cli/cli/).    |
 
 ![The About dialog's System tab: the GPU row shows which GPU the AI models run on, or why they run on the CPU](../../../assets/screenshots/screenshot-about-system.png)

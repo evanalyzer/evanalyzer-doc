@@ -12,7 +12,7 @@
 const OSES = [
   { id: "windows", name: "Windows", sub: "x86-64 or ARM64" },
   { id: "linux", name: "Linux", sub: "x86-64 or ARM64" },
-  { id: "macos", name: "macOS", sub: "Apple Silicon" },
+  { id: "macos", name: "macOS", sub: "Apple Silicon or Intel" },
 ];
 const ARCHES = [
   { id: "x86_64", name: "x86-64 (Intel, AMD)" },
@@ -30,6 +30,7 @@ const PACKAGES = [
   { p: "Linux x86-64", app: "evanalyzer-linux-x86_64.tar.gz", cli: "evanalyzer-cli-linux-x86_64.tar.gz" },
   { p: "Linux ARM64", app: "evanalyzer-linux-arm64.tar.gz", cli: "evanalyzer-cli-linux-arm64.tar.gz" },
   { p: "macOS Apple Silicon", app: "evanalyzer-macos-arm64.tar.gz", cli: null },
+  { p: "macOS Intel", app: "evanalyzer-macos-x86_64.tar.gz", cli: null },
 ];
 
 type Step = { title: string; text: string; cmd?: string };
@@ -192,6 +193,8 @@ const STEP_OS: Record<string, string> = { windows: "Windows", linux: "Linux", "l
     const state = {
       os: ua.includes("mac") ? "macos" : ua.includes("win") ? "windows" : "linux",
       archChoice: /aarch64|arm64|armv8/.test(ua) ? "arm64" : "x86_64",
+      // Browsers report every Mac as Intel, so Macs start at Apple Silicon.
+      macArchChoice: "arm64",
       kindChoice: "app",
     };
 
@@ -222,13 +225,13 @@ const STEP_OS: Record<string, string> = { windows: "Windows", linux: "Linux", "l
     async function render() {
       const os = state.os;
       const mac = os === "macos";
-      const arch = mac ? "arm64" : state.archChoice;
+      const arch = mac ? state.macArchChoice : state.archChoice;
       const kind = state.kindChoice === "cli" && os !== "linux" ? "app" : state.kindChoice;
       const docker = kind === "docker";
-      archBtns.forEach((b) => (b.disabled = docker || (mac && b.dataset.arch === "x86_64")));
+      archBtns.forEach((b) => (b.disabled = docker));
       kindBtns.forEach((b) => (b.disabled = os !== "linux" && b.dataset.kind === "cli"));
       const archHint = $<HTMLElement>("[data-arch-hint]");
-      archHint.textContent = docker ? "The Docker image runs on x86-64 and ARM64: Docker picks the right one." : "macOS builds are for Apple Silicon (ARM64) only.";
+      archHint.textContent = docker ? "The Docker image runs on x86-64 and ARM64: Docker picks the right one." : "ARM64 is Apple Silicon (M1 or newer), x86-64 is an Intel Mac. Apple menu › About This Mac shows which one you have.";
       archHint.hidden = !(mac || docker);
       press(osBtns, "os", os);
       press(archBtns, "arch", docker ? "" : arch);
@@ -256,7 +259,7 @@ const STEP_OS: Record<string, string> = { windows: "Windows", linux: "Linux", "l
 
       const file = fileName(os, arch, kind);
       $("[data-pick-title]").textContent =
-        `${NAMES[os]} · ${mac ? "Apple Silicon" : arch === "arm64" ? "ARM64" : "x86-64"} · ${kind === "cli" ? "Command line" : "Desktop app"}`;
+        `${NAMES[os]} · ${mac ? (arch === "arm64" ? "Apple Silicon" : "Intel") : arch === "arm64" ? "ARM64" : "x86-64"} · ${kind === "cli" ? "Command line" : "Desktop app"}`;
       $("[data-pick-file]").textContent = file;
 
       const notes: string[] = [];
@@ -264,7 +267,7 @@ const STEP_OS: Record<string, string> = { windows: "Windows", linux: "Linux", "l
       if (os === "linux") notes.push("Needs glibc 2.39 or newer: Ubuntu 24.04+, Debian 13+ or Fedora 40+.");
       if (kind === "cli") notes.push("No display needed: the command line, the server and its workers.");
       if (os === "windows") notes.push("Most PCs are x86-64. ARM64 is for Windows on Snapdragon.");
-      if (mac) notes.push("Apple Silicon only. The app is not notarized: see the start steps below.");
+      if (mac) notes.push("Needs macOS 11 or newer. The app is not notarized: see the start steps below.");
       $("[data-pick-notes]").replaceChildren(...notes.map((n) => Object.assign(document.createElement("li"), { textContent: n })));
 
       link.href = LATEST;
@@ -290,7 +293,7 @@ const STEP_OS: Record<string, string> = { windows: "Windows", linux: "Linux", "l
     }
 
     osBtns.forEach((b) => b.addEventListener("click", () => { state.os = b.dataset.os!; render(); }));
-    archBtns.forEach((b) => b.addEventListener("click", () => { if (!b.disabled) { state.archChoice = b.dataset.arch!; render(); } }));
+    archBtns.forEach((b) => b.addEventListener("click", () => { if (!b.disabled) { state[state.os === "macos" ? "macArchChoice" : "archChoice"] = b.dataset.arch!; render(); } }));
     kindBtns.forEach((b) => b.addEventListener("click", () => { if (!b.disabled) { state.kindChoice = b.dataset.kind!; render(); } }));
     render();
   }
